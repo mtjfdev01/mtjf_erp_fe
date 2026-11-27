@@ -15,6 +15,7 @@ import PrimaryButton from '../../../common/buttons/primary';
 import TaskActionBar from './TaskActionBar';
 import TimeTracker from './TimeTracker';
 import ProgressUpdate from './ProgressUpdate';
+import TaskSubtasksList from './TaskSubtasksList';
 import StatusUpdateModal from './StatusUpdateModal';
 import QuickActionModal from './QuickActionModal';
 import {
@@ -30,6 +31,7 @@ import { FaExclamationTriangle } from 'react-icons/fa';
 import {
   FiArrowLeft,
   FiCalendar,
+  FiExternalLink,
   FiFileText,
   FiFlag,
   FiPaperclip,
@@ -336,6 +338,34 @@ const ViewTask = ({
   const [activeTab, setActiveTab] = useState('overview');
   const [dropActive, setDropActive] = useState(false);
 
+  // Subtasks state
+  const [subtasksTree, setSubtasksTree] = useState([]);
+  const [allSubtasks, setAllSubtasks] = useState([]);
+  const [subtasksTotal, setSubtasksTotal] = useState(0);
+  const [subtasksCompleted, setSubtasksCompleted] = useState(0);
+  const [subtasksLoading, setSubtasksLoading] = useState(false);
+  // Subtasks popup modal state
+  const [isSubtasksModalOpen, setIsSubtasksModalOpen] = useState(false);
+
+  const fetchSubtasks = useCallback(async (taskId) => {
+    if (!taskId) return;
+    try {
+      setSubtasksLoading(true);
+      const res = await axiosInstance.get(`/tasks/${taskId}/subtasks`);
+      const data = res.data?.data;
+      if (data) {
+        setSubtasksTree(Array.isArray(data.tree) ? data.tree : []);
+        setAllSubtasks(Array.isArray(data.subtasks) ? data.subtasks : []);
+        setSubtasksTotal(Number(data.total_count) || 0);
+        setSubtasksCompleted(Number(data.completed_count) || 0);
+      }
+    } catch (err) {
+      console.error('Failed to load subtasks:', err);
+    } finally {
+      setSubtasksLoading(false);
+    }
+  }, []);
+
   const getAttachmentHref = (urlStr) => {
     if (!urlStr) return '#';
     if (urlStr.startsWith('http://') || urlStr.startsWith('https://')) {
@@ -361,6 +391,7 @@ const ViewTask = ({
         if (!cancelled) {
           setTask(t);
           setAssignedUsersMeta(Array.isArray(t.assigned_users_meta) ? t.assigned_users_meta : []);
+          fetchSubtasks(t.id);
           // If it's not an approval workflow, immediately set approval loading to false
           const isApproval = String(t.workflow_type).toLowerCase() === 'approval_required';
           if (!isApproval) {
@@ -590,6 +621,10 @@ const ViewTask = ({
     if (t.code) return `#${t.code}`;
     const rawId = t.id != null ? String(t.id) : '';
     if (!rawId) return '-';
+    if (rawId.startsWith('subtask-')) {
+      const num = rawId.replace('subtask-', '');
+      return `#SUB-${num.padStart(4, '0')}`;
+    }
     const padded = rawId.padStart(4, '0');
     return `#ID-${padded}`;
   };
@@ -654,8 +689,12 @@ const ViewTask = ({
       onClose();
       return;
     }
+    if (task?.is_subtask && (task.parent_task_id || task.parent_task?.id)) {
+      navigate(`/tasks/view/${task.parent_task_id || task.parent_task?.id}`);
+      return;
+    }
     navigate(-1);
-  }, [navigate, isModal, onClose]);
+  }, [navigate, isModal, onClose, task]);
   const getUserDisplayName = (u) => {
     if (!u) return '-';
     const full = `${u.first_name || ''} ${u.last_name || ''}`.trim();
@@ -1026,7 +1065,13 @@ const ViewTask = ({
     if (!user || !task) return false;
     const taskCreatorId = Number(task.created_by_id ?? task.created_by?.id ?? task.createdBy);
     const uid = Number(user.id || user.user_id);
-    return taskCreatorId > 0 && taskCreatorId === uid;
+    const isDirectCreator = taskCreatorId > 0 && taskCreatorId === uid;
+    const isParentCreator = Boolean(
+      task.is_subtask &&
+      (task.parent_task?.created_by_id || task.parent_task?.created_by?.id) &&
+      Number(task.parent_task?.created_by_id || task.parent_task?.created_by?.id) === uid,
+    );
+    return isDirectCreator || isParentCreator;
   }, [user, task]);
 
   const isSuperAdmin = useMemo(
@@ -1296,6 +1341,10 @@ const ViewTask = ({
 
   const handleQuickAction = (key) => {
     setQuickActionsDropdownOpen(false);
+    if (key === 'SUBTASK') {
+      setIsSubtasksModalOpen(true);
+      return;
+    }
     setQuickActionKey(key);
     setQuickActionOpen(true);
   };
@@ -1856,6 +1905,10 @@ const ViewTask = ({
     { key: 'checklist', label: `Checklist ${movDone}/${movTotal}` },
     { key: 'files', label: `Files ${attachmentCount}` },
     { key: 'activity', label: `Activity ${activityCount}` },
+    {
+      key: 'subtasks',
+      label: subtasksTotal > 0 ? `Subtasks ${subtasksCompleted}/${subtasksTotal}` : 'Subtasks',
+    },
   ];
 
   const renderFileRow = (a, isInitial) => {
@@ -1925,13 +1978,126 @@ const ViewTask = ({
                   <button type="button" onClick={handleBack}>
                     <FiArrowLeft aria-hidden="true" /> Back
                   </button>
+                  {task.is_subtask && task.parent_task && (
+                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', color: '#94a3b8', fontSize: '13px' }}>
+                      <span>/</span>
+                      <button
+                        type="button"
+                        onClick={() => navigate(`/tasks/view/${task.parent_task_id || task.parent_task.id}`)}
+                        style={{ background: 'none', border: 'none', color: '#60a5fa', cursor: 'pointer', padding: 0, fontSize: '13px', textDecoration: 'underline' }}
+                        title={`Go to root task #${task.parent_task.id}`}
+                      >
+                        Parent Task #{task.parent_task.id}
+                      </button>
+                      {task.parent_subtask && (
+                        <>
+                          <span>&gt;</span>
+                          <button
+                            type="button"
+                            onClick={() => navigate(`/tasks/view/subtask-${task.parent_subtask.id}`)}
+                            style={{ background: 'none', border: 'none', color: '#93c5fd', cursor: 'pointer', padding: 0, fontSize: '13px', textDecoration: 'underline' }}
+                            title={`Go to parent subtask #${task.parent_subtask.id}`}
+                          >
+                            Subtask #{task.parent_subtask.id}
+                          </button>
+                        </>
+                      )}
+                      <span>/</span>
+                    </span>
+                  )}
                   <strong>{formatTaskId(task).replace(/^#/, '')}</strong>
                 </div>
+
+                {task.is_subtask && task.parent_task && (
+                  <div
+                    style={{
+                      background: 'rgba(59, 130, 246, 0.15)',
+                      border: '1px solid rgba(59, 130, 246, 0.3)',
+                      borderRadius: '8px',
+                      padding: '8px 14px',
+                      marginTop: '10px',
+                      marginBottom: '12px',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'space-between',
+                      flexWrap: 'wrap',
+                      gap: '10px',
+                    }}
+                  >
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap', fontSize: '13px' }}>
+                      <span style={{ color: '#93c5fd', fontWeight: 600 }}>Hierarchy:</span>
+                      <button
+                        type="button"
+                        onClick={() => navigate(`/tasks/view/${task.parent_task_id || task.parent_task.id}`)}
+                        style={{
+                          background: 'rgba(59, 130, 246, 0.3)',
+                          color: '#ffffff',
+                          border: '1px solid rgba(147, 197, 253, 0.4)',
+                          borderRadius: '4px',
+                          padding: '2px 8px',
+                          fontSize: '12px',
+                          cursor: 'pointer',
+                          fontWeight: 500,
+                        }}
+                      >
+                        Root Task #{task.parent_task.id}: {task.parent_task.title}
+                      </button>
+                      {task.parent_subtask && (
+                        <>
+                          <span style={{ color: '#94a3b8' }}>&gt;</span>
+                          <button
+                            type="button"
+                            onClick={() => navigate(`/tasks/view/subtask-${task.parent_subtask.id}`)}
+                            style={{
+                              background: 'rgba(99, 102, 241, 0.3)',
+                              color: '#ffffff',
+                              border: '1px solid rgba(165, 180, 252, 0.4)',
+                              borderRadius: '4px',
+                              padding: '2px 8px',
+                              fontSize: '12px',
+                              cursor: 'pointer',
+                              fontWeight: 500,
+                            }}
+                          >
+                            Parent Subtask #{task.parent_subtask.id}: {task.parent_subtask.title}
+                          </button>
+                        </>
+                      )}
+                      <span style={{ color: '#94a3b8' }}>&gt;</span>
+                      <span style={{ color: '#ffffff', fontWeight: 600 }}>
+                        Current Subtask #{task.raw_subtask_id || task.id}
+                      </span>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => navigate(`/tasks/view/${task.parent_task_id || task.parent_task.id}`)}
+                      style={{
+                        background: 'rgba(255, 255, 255, 0.12)',
+                        border: '1px solid rgba(255, 255, 255, 0.25)',
+                        borderRadius: '6px',
+                        padding: '4px 10px',
+                        fontSize: '12px',
+                        color: '#ffffff',
+                        cursor: 'pointer',
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        gap: '6px',
+                      }}
+                    >
+                      <FiExternalLink aria-hidden /> Open Root Task
+                    </button>
+                  </div>
+                )}
 
                 <div className="tv2-header-main">
                   <div className="tv2-header-title">
                     <h1 className="tv2-title">{task.title || 'Task Title'}</h1>
                     <div className="tv2-chips">
+                      {task.is_subtask && (
+                        <span className="tv2-chip" style={{ background: '#2563eb', color: '#ffffff', fontWeight: 600 }}>
+                          Subtask (Level {task.depth ? task.depth + 1 : 2})
+                        </span>
+                      )}
                       <span className={`tv2-chip tv2-chip--status tv2-chip--status-${statusLower}`}>
                         {statusLower === 'blocked'
                           ? '🚫 Blocked'
@@ -2263,8 +2429,11 @@ const ViewTask = ({
                       approvalLoading={approvalLoading}
                       onStatusAction={handleStatusActionClick}
                       onQuickAction={handleQuickAction}
+                      hasIncompleteSubtasks={subtasksTotal > 0 && subtasksCompleted < subtasksTotal}
+                      incompleteSubtasksCount={subtasksTotal - subtasksCompleted}
                       disabled={statusActionLoading}
                       align="top"
+                      hideQuickActions
                     />
                     {isModal && (
                       <button type="button" className="tv2-icon-btn" onClick={handleBack} aria-label="Close">
@@ -2275,21 +2444,54 @@ const ViewTask = ({
                 </div>
               </header>
 
-              {/* ================================ TABS ================================ */}
-              <nav className="tv2-tabs" role="tablist" aria-label="Task sections">
-                {tabs.map((t) => (
-                  <button
-                    key={t.key}
-                    type="button"
-                    role="tab"
-                    aria-selected={activeTab === t.key}
-                    className={`tv2-tab${activeTab === t.key ? ' tv2-tab--active' : ''}`}
-                    onClick={() => setActiveTab(t.key)}
-                  >
-                    {t.label}
-                  </button>
-                ))}
-              </nav>
+              {/* ================================ TABS BAR ================================ */}
+              <div className="tv2-tabs-bar">
+                <nav className="tv2-tabs" role="tablist" aria-label="Task sections">
+                  {tabs.map((t) => {
+                    const isSelected = activeTab === t.key;
+                    return (
+                      <button
+                        key={t.key}
+                        type="button"
+                        role="tab"
+                        aria-selected={isSelected}
+                        className={`tv2-tab${isSelected ? ' tv2-tab--active' : ''}`}
+                        onClick={() => {
+                          setActiveTab(t.key);
+                        }}
+                      >
+                        {t.label}
+                      </button>
+                    );
+                  })}
+                </nav>
+
+                <div className="tv2-tabs-actions">
+                  <TaskActionBar
+                    taskId={task.id}
+                    currentStatus={task.status}
+                    permissions={taskPerms}
+                    userDepartment={user?.department}
+                    taskDepartment={task.department}
+                    workflowType={task.workflow_type}
+                    userRole={user?.role}
+                    isAssignee={isCurrentUserAssignee}
+                    currentUserId={user?.id}
+                    createdByUserId={task?.created_by_id ?? task?.created_by?.id ?? task?.createdBy}
+                    reportedById={task.reported_to_id}
+                    reportedByIds={
+                      task.reported_to_ids || task.reported_to
+                    }
+                    approvalRequiredUserIds={task.approval_required_user_ids}
+                    approvalsMeta={approvalState?.approvals_meta}
+                    currentUserHasActedOnApproval={currentUserHasActedOnApproval}
+                    approvalLoading={approvalLoading}
+                    onQuickAction={handleQuickAction}
+                    disabled={statusActionLoading}
+                    onlyQuickActions
+                  />
+                </div>
+              </div>
 
               {/* ================================ BODY ================================ */}
               <div className="tv2-body">
@@ -2688,6 +2890,27 @@ const ViewTask = ({
                           <TaskActivityTimeline activities={task.activities || []} />
                         </div>
                       )}
+                    </section>
+                  )}
+
+                  {/* ---- Subtasks Tab Pane ---- */}
+                  {activeTab === 'subtasks' && (
+                    <section className="tv2-subtasks-tab-pane" style={{ marginBottom: 20 }}>
+                      <TaskSubtasksList
+                        isOpen={true}
+                        embedded={true}
+                        taskId={task.id}
+                        taskTitle={task.title}
+                        subtasksTree={subtasksTree}
+                        allSubtasks={allSubtasks}
+                        totalCount={subtasksTotal}
+                        completedCount={subtasksCompleted}
+                        canManage={isCurrentUserCreator || isSuperAdmin}
+                        isCurrentUserCreator={isCurrentUserCreator || isSuperAdmin}
+                        isCurrentUserAssignee={isCurrentUserAssignee}
+                        currentUser={user}
+                        onSubtasksChanged={() => fetchSubtasks(task.id)}
+                      />
                     </section>
                   )}
 
@@ -3360,6 +3583,23 @@ const ViewTask = ({
                 </div>
               </div>
             )}
+
+            {/* ---- Subtasks Popup Modal ---- */}
+            <TaskSubtasksList
+              isOpen={isSubtasksModalOpen}
+              onClose={() => setIsSubtasksModalOpen(false)}
+              taskId={task.id}
+              taskTitle={task.title}
+              subtasksTree={subtasksTree}
+              allSubtasks={allSubtasks}
+              totalCount={subtasksTotal}
+              completedCount={subtasksCompleted}
+              canManage={isCurrentUserCreator || isSuperAdmin}
+              isCurrentUserCreator={isCurrentUserCreator || isSuperAdmin}
+              isCurrentUserAssignee={isCurrentUserAssignee}
+              currentUser={user}
+              onSubtasksChanged={() => fetchSubtasks(task.id)}
+            />
 
             <QuickActionModal
               isOpen={quickActionOpen}

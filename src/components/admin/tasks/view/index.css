@@ -532,6 +532,61 @@
 
 /* -------------------------------------------------------------------- Tabs */
 
+.tv2-tabs-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #ffffff;
+  border-bottom: 1px solid var(--tv-line);
+  padding: 0 24px 0 0;
+  gap: 16px;
+}
+
+.tv2-tabs-bar .tv2-tabs {
+  border-bottom: none;
+  flex: 1;
+}
+
+.tv2-tabs-actions {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  position: relative;
+}
+
+.tv2-tabs-quick-btn {
+  height: 32px;
+  padding: 0 14px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+  color: #0f172a;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: all 0.15s ease;
+}
+
+.tv2-tabs-quick-btn:hover:not(:disabled) {
+  background: #f1f5f9;
+  border-color: #94a3b8;
+  color: #0f172a;
+}
+
+.tv2-tabs-quick-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.tv2-tabs-more .tv2-more-menu {
+  top: calc(100% + 4px);
+  right: 0;
+  z-index: 100;
+}
+
 .tv2-tabs {
   display: flex;
   gap: 22px;
@@ -600,7 +655,8 @@
   }
 
   .tv2-header,
-  .tv2-tabs {
+  .tv2-tabs,
+  .tv2-tabs-bar {
     padding-left: 16px;
     padding-right: 16px;
   }

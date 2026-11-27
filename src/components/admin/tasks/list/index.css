@@ -1316,3 +1316,214 @@
     -webkit-box-orient: vertical;
   }
 }
+
+/* Subtask expandable row inline styling (Decision #5) */
+.tlx-subtask-toggle-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: #f1f5f9;
+  border: 1px solid #e2e8f0;
+  border-radius: 9999px;
+  padding: 2px 7px;
+  font-size: 0.72rem;
+  color: #3b82f6;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  flex-shrink: 0;
+}
+
+.tlx-subtask-toggle-btn:hover {
+  background: #e0e7ff;
+  border-color: #c7d2fe;
+}
+
+.tlx-subtask-count-pill {
+  font-weight: 600;
+  font-size: 0.68rem;
+  color: #1e40af;
+}
+
+.tlx-subtasks-inline-container {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-left: 28px;
+  padding: 6px 0 10px 14px;
+  border-left: 2px dashed #cbd5e1;
+  background: #fbfcfe;
+  border-radius: 0 0 8px 8px;
+}
+
+.tlx-subtask-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  background: #ffffff;
+  border: 1px solid #eef2f6;
+  border-radius: 6px;
+  font-size: 0.82rem;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.tlx-subtask-row:hover {
+  background: #f8fafc;
+  border-color: #cbd5e1;
+}
+
+.tlx-subtask-row.is-completed {
+  opacity: 0.75;
+}
+
+.tlx-subtask-row.depth-2 {
+  margin-left: 18px;
+}
+
+.tlx-subtask-row.depth-3 {
+  margin-left: 36px;
+}
+
+.tlx-subtask-branch-icon {
+  color: #94a3b8;
+  font-size: 0.85rem;
+}
+
+.tlx-subtask-level-tag {
+  font-size: 0.65rem;
+  font-weight: 700;
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: #f1f5f9;
+  color: #64748b;
+  font-family: monospace;
+}
+
+.depth-2 .tlx-subtask-level-tag {
+  background: #ede9fe;
+  color: #6d28d9;
+}
+
+.depth-3 .tlx-subtask-level-tag {
+  background: #fee2e2;
+  color: #b91c1c;
+}
+
+.tlx-subtask-title {
+  flex: 1;
+  min-width: 0;
+  font-weight: 600;
+  color: #1e293b;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.tlx-subtask-title.st-done {
+  text-decoration: line-through;
+  color: #64748b;
+}
+
+.tlx-subtask-prio-tag {
+  font-size: 0.65rem;
+  font-weight: 600;
+  padding: 2px 6px;
+  border-radius: 9999px;
+  text-transform: capitalize;
+  background: #f1f5f9;
+  color: #475569;
+}
+
+.tlx-subtask-prio-tag[data-prio="high"] {
+  background: #fed7aa;
+  color: #c2410c;
+}
+
+.tlx-subtask-prio-tag[data-prio="critical"] {
+  background: #fee2e2;
+  color: #b91c1c;
+}
+
+.tlx-subtask-status-tag {
+  font-size: 0.65rem;
+  font-weight: 600;
+  padding: 2px 6px;
+  border-radius: 9999px;
+  text-transform: capitalize;
+  background: #e0f2fe;
+  color: #0369a1;
+}
+
+.tlx-subtask-status-tag[data-status="completed"] {
+  background: #dcfce7;
+  color: #15803d;
+}
+
+.tlx-subtask-status-tag[data-status="blocked"] {
+  background: #fee2e2;
+  color: #b91c1c;
+}
+
+.tlx-subtask-date {
+  font-size: 0.72rem;
+  color: #64748b;
+}
+
+.tlx-subtasks-loading,
+.tlx-subtasks-empty {
+  font-size: 0.78rem;
+  color: #94a3b8;
+  padding: 4px 8px;
+}
+
+/* Assigned Subtask Row & Badge in Task List */
+.tlx-row.is-subtask-item {
+  border-left: 3px solid #6366f1;
+  background-color: #fafbfc;
+}
+
+.tlx-row.is-subtask-item:hover {
+  background-color: #f5f7ff;
+}
+
+.tlx-subtask-badge {
+  display: inline-flex;
+  align-items: center;
+  font-size: 0.65rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding: 2px 7px;
+  border-radius: 4px;
+  background: #ede9fe;
+  color: #6d28d9;
+  border: 1px solid #ddd6fe;
+  flex-shrink: 0;
+  margin-right: 6px;
+}
+
+.tlx-subtask-parent-ref {
+  display: inline-flex;
+  align-items: center;
+  font-size: 0.72rem;
+  font-weight: 500;
+  color: #64748b;
+  background: #f1f5f9;
+  border: 1px solid #e2e8f0;
+  padding: 1px 8px;
+  border-radius: 9999px;
+  margin-left: 8px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  white-space: nowrap;
+  max-width: 240px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.tlx-subtask-parent-ref:hover {
+  background: #e2e8f0;
+  color: #334155;
+  border-color: #cbd5e1;
+}

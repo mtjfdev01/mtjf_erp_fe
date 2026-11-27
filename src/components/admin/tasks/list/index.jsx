@@ -3,7 +3,7 @@ import { useNavigate, useLocation } from 'react-router-dom';
 import {
   FiEye, FiEdit2, FiTrash2, FiThumbsUp, FiUserCheck, FiPlus, FiClock, FiList, FiUsers, FiLayers,
   FiMoreHorizontal, FiCheckCircle, FiArrowUp, FiArrowDown, FiMinus, FiPlay, FiRotateCcw,
-  FiX, FiExternalLink, FiFilter, FiSearch, FiChevronDown, FiChevronUp,
+  FiX, FiExternalLink, FiFilter, FiSearch, FiChevronDown, FiChevronUp, FiChevronRight,
 } from 'react-icons/fi';
 import { toast } from 'react-toastify';
 import axiosInstance from '../../../../utils/axios';
@@ -200,6 +200,38 @@ const TasksList = ({ viewMode = 'kanban', onViewModeChange, refreshNonce = 0 }) 
   const [expandedGroups, setExpandedGroups] = useState({});
   const [openCompleted, setOpenCompleted] = useState({});
 
+  // Subtask expandable state (Decision #5)
+  const [expandedSubtasksMap, setExpandedSubtasksMap] = useState({});
+  const [subtasksLoadingMap, setSubtasksLoadingMap] = useState({});
+  const [taskSubtasksCache, setTaskSubtasksCache] = useState({});
+
+  const toggleTaskSubtasks = useCallback(async (taskId) => {
+    setExpandedSubtasksMap((prev) => {
+      const next = !prev[taskId];
+      if (next && !taskSubtasksCache[taskId]) {
+        setSubtasksLoadingMap((lPrev) => ({ ...lPrev, [taskId]: true }));
+        axiosInstance
+          .get(`/tasks/${taskId}/subtasks`)
+          .then((res) => {
+            const data = res.data?.data;
+            if (data) {
+              setTaskSubtasksCache((cPrev) => ({
+                ...cPrev,
+                [taskId]: Array.isArray(data.subtasks) ? data.subtasks : [],
+              }));
+            }
+          })
+          .catch((err) => {
+            console.error('Failed to load subtasks for list:', err);
+          })
+          .finally(() => {
+            setSubtasksLoadingMap((lPrev) => ({ ...lPrev, [taskId]: false }));
+          });
+      }
+      return { ...prev, [taskId]: next };
+    });
+  }, [taskSubtasksCache]);
+
   const {
     tasks,
     setTasks,
@@ -336,6 +368,8 @@ const TasksList = ({ viewMode = 'kanban', onViewModeChange, refreshNonce = 0 }) 
     if (!currentUserId) return [];
     if (!Array.isArray(myApprovals) || myApprovals.length === 0) return [];
 
+    const NON_SUBMITTED_STATUSES = ['open', 'assigned', 'in_progress', 'blocked', 'paused', 'draft', 'cancelled'];
+
     const results = [];
     myApprovals.forEach((approval) => {
       const taskIdNum = Number(approval.task_id);
@@ -344,6 +378,11 @@ const TasksList = ({ viewMode = 'kanban', onViewModeChange, refreshNonce = 0 }) 
       if (!task) return;
       const workflow = String(task.workflow_type || '').toLowerCase();
       if (workflow !== 'approval_required') return;
+
+      const taskStatusLower = String(task.status || '').toLowerCase();
+      // Approval-based tasks should not appear in the Approver's Approvals tab before an approval request is submitted
+      if (NON_SUBMITTED_STATUSES.includes(taskStatusLower)) return;
+
       const approverIds = Array.isArray(approval.approval_required_user_ids)
         ? approval.approval_required_user_ids
           .map((v) => Number(v))
@@ -354,16 +393,16 @@ const TasksList = ({ viewMode = 'kanban', onViewModeChange, refreshNonce = 0 }) 
       const myMeta = approvalsMeta.find((m) => m && Number(m.user_id) === Number(currentUserId));
       const myDecision = myMeta ? String(myMeta.decision || 'pending').toLowerCase() : 'pending';
       const statusLower = String(approval.approval_status || '').toLowerCase();
-      const isTaskFullyApproved = statusLower === 'approved' || statusLower === 'closed';
+      const isTaskFullyApproved = statusLower === 'approved' || statusLower === 'closed' || taskStatusLower === 'approved';
 
       let isPendingAction = false;
       if (!isTaskFullyApproved && myDecision === 'pending') {
-        if (statusLower === 'pending_approval' || statusLower === 'rejected') {
+        if (taskStatusLower === 'pending_approval' || statusLower === 'pending_approval') {
           isPendingAction = true;
         }
       }
       const hasUserActed = myDecision !== 'pending';
-      if (!isPendingAction && !hasUserActed) return;
+      if (!isPendingAction && !hasUserActed && taskStatusLower !== 'pending_approval') return;
 
       results.push({
         ...task,
@@ -752,6 +791,39 @@ const TasksList = ({ viewMode = 'kanban', onViewModeChange, refreshNonce = 0 }) 
 
   /* ---------- Row action menu items (same rules as before) ---------- */
   const getActionMenuItems = (task) => {
+    if (task.is_subtask) {
+      const parentTaskId = task.parent_task_id || task.task_id;
+      const subtaskId =
+        task.raw_subtask_id ||
+        task.subtask_raw?.id ||
+        (typeof task.id === 'string' && task.id.startsWith('subtask-')
+          ? task.id.replace('subtask-', '')
+          : task.id);
+      return [
+        {
+          icon: <FiEye />,
+          label: 'View Subtask Details',
+          color: '#16a34a',
+          onClick: () => {
+            navigate(`${tasksRouteBase}/view/subtask-${subtaskId}`);
+          },
+          visible: true,
+          disabled: false,
+          title: 'View Subtask Details',
+        },
+        {
+          icon: <FiExternalLink />,
+          label: 'Open Parent Task',
+          color: '#3b82f6',
+          onClick: () => navigate(`${tasksRouteBase}/view/${parentTaskId}`),
+          visible: Boolean(parentTaskId),
+          disabled: false,
+          title: 'Open Parent Task',
+          divider: true,
+        },
+      ];
+    }
+
     const status = String(task.status).toLowerCase();
     const canViewDetail = taskPerms.canViewDetail === true;
     const canUpdate = taskPerms.canUpdate === true;
@@ -948,35 +1020,134 @@ const TasksList = ({ viewMode = 'kanban', onViewModeChange, refreshNonce = 0 }) 
   };
 
   const renderTaskRow = (t) => {
+    const isSubtask = t.is_subtask === true;
     const due = getDueMeta(t);
     const selected = selectedTaskId === t.id;
     const needsAction = activeTab === 'approval_tasks' && pendingApprovalIds.has(Number(t.id));
+    const subtaskTotal = Number(t.subtasks_total_count) || 0;
+    const subtaskCompleted = Number(t.subtasks_completed_count) || 0;
+    const hasSubtasks = subtaskTotal > 0 && !isSubtask;
+    const isExpanded = expandedSubtasksMap[t.id] === true;
+    const cachedSubtasks = taskSubtasksCache[t.id] || [];
+    const isLoadingSubtasks = subtasksLoadingMap[t.id] === true;
+
+    const handleRowClick = () => {
+      if (isSubtask) {
+        const subtaskId =
+          t.raw_subtask_id ||
+          t.subtask_raw?.id ||
+          (typeof t.id === 'string' && t.id.startsWith('subtask-')
+            ? t.id.replace('subtask-', '')
+            : t.id);
+        navigate(`${tasksRouteBase}/view/subtask-${subtaskId}`);
+        return;
+      }
+      setSelectedTaskId(t.id);
+    };
+
     return (
-      <div
-        key={t.id}
-        role="button"
-        tabIndex={0}
-        aria-pressed={selected}
-        className={`tlx-row ${selected ? 'is-selected' : ''} ${due.kind === 'overdue' ? 'is-overdue' : ''}`}
-        onClick={() => setSelectedTaskId(t.id)}
-        onKeyDown={(e) => {
-          if (e.target !== e.currentTarget) return;
-          if (e.key === 'Enter' || e.key === ' ') {
-            e.preventDefault();
-            setSelectedTaskId(t.id);
-          }
-        }}
-      >
-        {renderPriorityIcon(t.priority)}
-        <div className="tlx-row__main">
-          <span className="tlx-row__title" dir="auto" title={t.title}>{t.title}</span>
-          {needsAction && <span className="tlx-row__flag">Needs your approval</span>}
+      <React.Fragment key={t.id}>
+        <div
+          role="button"
+          tabIndex={0}
+          aria-pressed={selected}
+          className={`tlx-row ${selected ? 'is-selected' : ''} ${due.kind === 'overdue' ? 'is-overdue' : ''} ${hasSubtasks ? 'has-subtasks' : ''} ${isSubtask ? 'is-subtask-item' : ''}`}
+          onClick={handleRowClick}
+          onKeyDown={(e) => {
+            if (e.target !== e.currentTarget) return;
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              handleRowClick();
+            }
+          }}
+        >
+          {renderPriorityIcon(t.priority)}
+          <div className="tlx-row__main">
+            {isSubtask && (
+              <span className="tlx-subtask-badge">Subtask</span>
+            )}
+            {hasSubtasks && (
+              <button
+                type="button"
+                className={`tlx-subtask-toggle-btn ${isExpanded ? 'is-expanded' : ''}`}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  toggleTaskSubtasks(t.id);
+                }}
+                title={isExpanded ? 'Collapse subtasks' : 'Expand subtasks inline'}
+                aria-label="Toggle subtasks"
+              >
+                {isExpanded ? <FiChevronDown size={13} /> : <FiChevronRight size={13} />}
+                <span className="tlx-subtask-count-pill">
+                  {subtaskCompleted}/{subtaskTotal} subtasks
+                </span>
+              </button>
+            )}
+            <span className="tlx-row__title" dir="auto" title={t.title}>{t.title}</span>
+            {isSubtask && t.parent_task_title && (
+              <span
+                className="tlx-subtask-parent-ref"
+                title={`Parent Task #${t.parent_task_id || t.task_id}: ${t.parent_task_title}`}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  navigate(`${tasksRouteBase}/view/${t.parent_task_id || t.task_id}`);
+                }}
+              >
+                Root: #{t.parent_task_id || t.task_id} {t.parent_task_title}
+              </span>
+            )}
+            {needsAction && <span className="tlx-row__flag">Needs your approval</span>}
+          </div>
+          <div className="tlx-row__assignees">{renderAssignees(t)}</div>
+          {renderStatusPill(t)}
+          <span className={`tlx-due tlx-due--${due.kind}`}>{due.text}</span>
+          {renderRowMenu(t)}
         </div>
-        <div className="tlx-row__assignees">{renderAssignees(t)}</div>
-        {renderStatusPill(t)}
-        <span className={`tlx-due tlx-due--${due.kind}`}>{due.text}</span>
-        {renderRowMenu(t)}
-      </div>
+
+        {/* Inline Subtasks Dropdown (Decision #5) */}
+        {hasSubtasks && isExpanded && (
+          <div className="tlx-subtasks-inline-container">
+            {isLoadingSubtasks ? (
+              <div className="tlx-subtasks-loading">Loading subtasks...</div>
+            ) : cachedSubtasks.length > 0 ? (
+              cachedSubtasks.map((st) => {
+                const stLevel = (st.depth || 1) + 1;
+                const stCompleted = st.status === 'completed' || st.status === 'closed';
+                return (
+                  <div
+                    key={st.id}
+                    className={`tlx-subtask-row depth-${st.depth || 1} ${stCompleted ? 'is-completed' : ''}`}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      navigate(`${tasksRouteBase}/view/subtask-${st.id}`);
+                    }}
+                    title="Click to view subtask"
+                  >
+                    <span className="tlx-subtask-branch-icon">↳</span>
+                    <span className="tlx-subtask-level-tag">L{stLevel}</span>
+                    <span className={`tlx-subtask-title ${stCompleted ? 'st-done' : ''}`} title={st.title}>
+                      {st.title}
+                    </span>
+                    <span className="tlx-subtask-prio-tag" data-prio={st.priority || 'medium'}>
+                      {st.priority || 'medium'}
+                    </span>
+                    <span className="tlx-subtask-status-tag" data-status={st.status || 'open'}>
+                      {st.status ? st.status.replace('_', ' ') : 'open'}
+                    </span>
+                    {st.due_date && (
+                      <span className="tlx-subtask-date">
+                        {st.due_date.split('T')[0]}
+                      </span>
+                    )}
+                  </div>
+                );
+              })
+            ) : (
+              <div className="tlx-subtasks-empty">No subtasks found.</div>
+            )}
+          </div>
+        )}
+      </React.Fragment>
     );
   };
 

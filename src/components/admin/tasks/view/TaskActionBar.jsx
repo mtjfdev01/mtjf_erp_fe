@@ -1,4 +1,5 @@
-import React, { useMemo, useState } from 'react';
+import React, { useMemo, useState, useRef, useEffect } from 'react';
+import { FiChevronDown } from 'react-icons/fi';
 import {
   STATUS_BUTTON_CONFIG,
   QUICK_ACTIONS,
@@ -27,9 +28,25 @@ const TaskActionBar = ({
   approvalsMeta,
   currentUserHasActedOnApproval,
   approvalLoading = false,
+  hasIncompleteSubtasks = false,
+  incompleteSubtasksCount = 0,
+  hideQuickActions = false,
+  onlyQuickActions = false,
 }) => {
   const [isQuickOpen, setIsQuickOpen] = useState(false);
   const [isFabMenuOpen, setIsFabMenuOpen] = useState(false);
+  const quickMenuRef = useRef(null);
+
+  useEffect(() => {
+    if (!isQuickOpen) return;
+    const handleClickOutside = (e) => {
+      if (quickMenuRef.current && !quickMenuRef.current.contains(e.target)) {
+        setIsQuickOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, [isQuickOpen]);
 
   // Multi-manager support: resolve all reporting manager IDs from reportedByIds array or legacy reportedById
   const effectiveReporterIds = useMemo(() => {
@@ -268,92 +285,25 @@ const TaskActionBar = ({
   //   isAssignee
   // });
 
-  const containerClass =
-    align === 'bottom'
-      ? 'task-action-bar-container task-action-bar-container--bottom'
-      : 'task-action-bar-container';
-
-  return (
-    <div className={containerClass}>
-      <div className="task-action-bar">
-        <div className="task-action-bar-primary">
-          {availableButtons.map((btn) => (
-            <button
-              key={btn.action}
-              type="button"
-              className={`task-action-button task-action-button--${btn.color}`}
-              onClick={() => handleStatusClick(btn.action)}
-              disabled={disabled}
-            >
-              {btn.label}
-            </button>
-          ))}
-        </div>
-        <div className="tv2-more">
-          <button
-            type="button"
-            className="tv2-btn tv2-btn--ghost"
-            onClick={() => setIsQuickOpen((prev) => !prev)}
-            disabled={disabled}
-            aria-haspopup="true"
-            aria-expanded={isQuickOpen}
-          >
-            Quick Actions
-          </button>
-          {isQuickOpen && (
-            <div className="task-action-quick-menu">
-              {visibleQuickActions.map((item) => (
-                <button
-                  key={item.key}
-                  type="button"
-                  className="tv2-more-item"
-                  onClick={() => handleQuickClick(item.key)}
-                  disabled={disabled}
-                >
-                  {item.label}
-                </button>
-              ))}
-              {disabledReassignTooltip && (
-                <button
-                  type="button"
-                  className="task-action-quick-item"
-                  disabled
-                  title={disabledReassignTooltip}
-                >
-                  {reassignLabel}
-                </button>
-              )}
-            </div>
-          )}
-        </div>
-      </div>
-
-      <button
-        type="button"
-        className="task-action-fab"
-        aria-label="Task actions"
-        onClick={() => setIsFabMenuOpen((prev) => !prev)}
-        disabled={disabled}
-      >
-        ⋮
-      </button>
-
-      {isFabMenuOpen && (
-        <div className="task-action-fab-menu">
-          <div className="task-action-fab-section">
-            {availableButtons.map((btn) => (
-              <button
-                key={btn.action}
-                type="button"
-                className={`task-action-button task-action-button--${btn.color}`}
-                onClick={() => handleStatusClick(btn.action)}
-                disabled={disabled}
-              >
-                {btn.label}
-              </button>
-            ))}
-          </div>
-          <div className="task-action-fab-section">
+  if (onlyQuickActions) {
+    if (visibleQuickActions.length === 0 && !disabledReassignTooltip) {
+      return null;
+    }
+    return (
+      <div className="tv2-more tv2-tabs-more" ref={quickMenuRef}>
+        <button
+          type="button"
+          className="tv2-tabs-quick-btn"
+          onClick={() => setIsQuickOpen((prev) => !prev)}
+          disabled={disabled}
+          aria-haspopup="true"
+          aria-expanded={isQuickOpen}
+        >
+          <span>Quick Actions</span>
+          <FiChevronDown size={14} />
+        </button>
+        {isQuickOpen && (
+          <div className="task-action-quick-menu tv2-more-menu">
             {visibleQuickActions.map((item) => (
               <button
                 key={item.key}
@@ -376,6 +326,149 @@ const TaskActionBar = ({
               </button>
             )}
           </div>
+        )}
+      </div>
+    );
+  }
+
+  const containerClass =
+    align === 'bottom'
+      ? 'task-action-bar-container task-action-bar-container--bottom'
+      : 'task-action-bar-container';
+
+  return (
+    <div className={containerClass}>
+      <div className="task-action-bar">
+        <div className="task-action-bar-primary">
+          {availableButtons.map((btn) => {
+            const rawRole = String(userRole || '').toLowerCase();
+            const isAdminRole = rawRole === 'super_admin' || rawRole === 'admin';
+            const isBlockedBySubtasks =
+              hasIncompleteSubtasks &&
+              (btn.action === 'COMPLETE' || btn.action === 'CLOSE') &&
+              !isAdminRole;
+            return (
+              <button
+                key={btn.action}
+                type="button"
+                className={`task-action-button task-action-button--${btn.color}`}
+                onClick={() => handleStatusClick(btn.action)}
+                disabled={disabled || isBlockedBySubtasks}
+                title={
+                  isBlockedBySubtasks
+                    ? `Cannot ${btn.action === 'CLOSE' ? 'close' : 'complete'} task while ${incompleteSubtasksCount || 'some'} subtask(s) are incomplete.`
+                    : undefined
+                }
+              >
+                {btn.label}
+              </button>
+            );
+          })}
+        </div>
+        {!hideQuickActions && (
+          <div className="tv2-more" ref={quickMenuRef}>
+            <button
+              type="button"
+              className="tv2-btn tv2-btn--ghost"
+              onClick={() => setIsQuickOpen((prev) => !prev)}
+              disabled={disabled}
+              aria-haspopup="true"
+              aria-expanded={isQuickOpen}
+            >
+              Quick Actions
+            </button>
+            {isQuickOpen && (
+              <div className="task-action-quick-menu tv2-more-menu">
+                {visibleQuickActions.map((item) => (
+                  <button
+                    key={item.key}
+                    type="button"
+                    className="tv2-more-item"
+                    onClick={() => handleQuickClick(item.key)}
+                    disabled={disabled}
+                  >
+                    {item.label}
+                  </button>
+                ))}
+                {disabledReassignTooltip && (
+                  <button
+                    type="button"
+                    className="tv2-more-item"
+                    disabled
+                    title={disabledReassignTooltip}
+                  >
+                    {reassignLabel}
+                  </button>
+                )}
+              </div>
+            )}
+          </div>
+        )}
+      </div>
+
+      <button
+        type="button"
+        className="task-action-fab"
+        aria-label="Task actions"
+        onClick={() => setIsFabMenuOpen((prev) => !prev)}
+        disabled={disabled}
+      >
+        ⋮
+      </button>
+
+      {isFabMenuOpen && (
+        <div className="task-action-fab-menu">
+          <div className="task-action-fab-section">
+            {availableButtons.map((btn) => {
+              const rawRole = String(userRole || '').toLowerCase();
+              const isAdminRole = rawRole === 'super_admin' || rawRole === 'admin';
+              const isBlockedBySubtasks =
+                hasIncompleteSubtasks &&
+                (btn.action === 'COMPLETE' || btn.action === 'CLOSE') &&
+                !isAdminRole;
+              return (
+                <button
+                  key={btn.action}
+                  type="button"
+                  className={`task-action-button task-action-button--${btn.color}`}
+                  onClick={() => handleStatusClick(btn.action)}
+                  disabled={disabled || isBlockedBySubtasks}
+                  title={
+                    isBlockedBySubtasks
+                      ? `Cannot ${btn.action === 'CLOSE' ? 'close' : 'complete'} task while ${incompleteSubtasksCount || 'some'} subtask(s) are incomplete.`
+                      : undefined
+                  }
+                >
+                  {btn.label}
+                </button>
+              );
+            })}
+          </div>
+          {!hideQuickActions && (
+            <div className="task-action-fab-section">
+              {visibleQuickActions.map((item) => (
+                <button
+                  key={item.key}
+                  type="button"
+                  className="tv2-more-item"
+                  onClick={() => handleQuickClick(item.key)}
+                  disabled={disabled}
+                >
+                  {item.label}
+                </button>
+              ))}
+              {disabledReassignTooltip && (
+                <button
+                  type="button"
+                  className="tv2-more-item"
+                  disabled
+                  title={disabledReassignTooltip}
+                >
+                  {reassignLabel}
+                </button>
+              )}
+            </div>
+          )}
         </div>
       )}
     </div>
