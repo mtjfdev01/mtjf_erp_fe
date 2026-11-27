@@ -621,11 +621,8 @@ const ViewTask = ({
     if (t.code) return `#${t.code}`;
     const rawId = t.id != null ? String(t.id) : '';
     if (!rawId) return '-';
-    if (rawId.startsWith('subtask-')) {
-      const num = rawId.replace('subtask-', '');
-      return `#SUB-${num.padStart(4, '0')}`;
-    }
-    const padded = rawId.padStart(4, '0');
+    const num = rawId.startsWith('subtask-') ? rawId.replace('subtask-', '') : rawId;
+    const padded = num.padStart(4, '0');
     return `#ID-${padded}`;
   };
 
@@ -689,12 +686,8 @@ const ViewTask = ({
       onClose();
       return;
     }
-    if (task?.is_subtask && (task.parent_task_id || task.parent_task?.id)) {
-      navigate(`/tasks/view/${task.parent_task_id || task.parent_task?.id}`);
-      return;
-    }
     navigate(-1);
-  }, [navigate, isModal, onClose, task]);
+  }, [navigate, isModal, onClose]);
   const getUserDisplayName = (u) => {
     if (!u) return '-';
     const full = `${u.first_name || ''} ${u.last_name || ''}`.trim();
@@ -1978,126 +1971,13 @@ const ViewTask = ({
                   <button type="button" onClick={handleBack}>
                     <FiArrowLeft aria-hidden="true" /> Back
                   </button>
-                  {task.is_subtask && task.parent_task && (
-                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', color: '#94a3b8', fontSize: '13px' }}>
-                      <span>/</span>
-                      <button
-                        type="button"
-                        onClick={() => navigate(`/tasks/view/${task.parent_task_id || task.parent_task.id}`)}
-                        style={{ background: 'none', border: 'none', color: '#60a5fa', cursor: 'pointer', padding: 0, fontSize: '13px', textDecoration: 'underline' }}
-                        title={`Go to root task #${task.parent_task.id}`}
-                      >
-                        Parent Task #{task.parent_task.id}
-                      </button>
-                      {task.parent_subtask && (
-                        <>
-                          <span>&gt;</span>
-                          <button
-                            type="button"
-                            onClick={() => navigate(`/tasks/view/subtask-${task.parent_subtask.id}`)}
-                            style={{ background: 'none', border: 'none', color: '#93c5fd', cursor: 'pointer', padding: 0, fontSize: '13px', textDecoration: 'underline' }}
-                            title={`Go to parent subtask #${task.parent_subtask.id}`}
-                          >
-                            Subtask #{task.parent_subtask.id}
-                          </button>
-                        </>
-                      )}
-                      <span>/</span>
-                    </span>
-                  )}
                   <strong>{formatTaskId(task).replace(/^#/, '')}</strong>
                 </div>
-
-                {task.is_subtask && task.parent_task && (
-                  <div
-                    style={{
-                      background: 'rgba(59, 130, 246, 0.15)',
-                      border: '1px solid rgba(59, 130, 246, 0.3)',
-                      borderRadius: '8px',
-                      padding: '8px 14px',
-                      marginTop: '10px',
-                      marginBottom: '12px',
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'space-between',
-                      flexWrap: 'wrap',
-                      gap: '10px',
-                    }}
-                  >
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap', fontSize: '13px' }}>
-                      <span style={{ color: '#93c5fd', fontWeight: 600 }}>Hierarchy:</span>
-                      <button
-                        type="button"
-                        onClick={() => navigate(`/tasks/view/${task.parent_task_id || task.parent_task.id}`)}
-                        style={{
-                          background: 'rgba(59, 130, 246, 0.3)',
-                          color: '#ffffff',
-                          border: '1px solid rgba(147, 197, 253, 0.4)',
-                          borderRadius: '4px',
-                          padding: '2px 8px',
-                          fontSize: '12px',
-                          cursor: 'pointer',
-                          fontWeight: 500,
-                        }}
-                      >
-                        Root Task #{task.parent_task.id}: {task.parent_task.title}
-                      </button>
-                      {task.parent_subtask && (
-                        <>
-                          <span style={{ color: '#94a3b8' }}>&gt;</span>
-                          <button
-                            type="button"
-                            onClick={() => navigate(`/tasks/view/subtask-${task.parent_subtask.id}`)}
-                            style={{
-                              background: 'rgba(99, 102, 241, 0.3)',
-                              color: '#ffffff',
-                              border: '1px solid rgba(165, 180, 252, 0.4)',
-                              borderRadius: '4px',
-                              padding: '2px 8px',
-                              fontSize: '12px',
-                              cursor: 'pointer',
-                              fontWeight: 500,
-                            }}
-                          >
-                            Parent Subtask #{task.parent_subtask.id}: {task.parent_subtask.title}
-                          </button>
-                        </>
-                      )}
-                      <span style={{ color: '#94a3b8' }}>&gt;</span>
-                      <span style={{ color: '#ffffff', fontWeight: 600 }}>
-                        Current Subtask #{task.raw_subtask_id || task.id}
-                      </span>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => navigate(`/tasks/view/${task.parent_task_id || task.parent_task.id}`)}
-                      style={{
-                        background: 'rgba(255, 255, 255, 0.12)',
-                        border: '1px solid rgba(255, 255, 255, 0.25)',
-                        borderRadius: '6px',
-                        padding: '4px 10px',
-                        fontSize: '12px',
-                        color: '#ffffff',
-                        cursor: 'pointer',
-                        display: 'inline-flex',
-                        alignItems: 'center',
-                        gap: '6px',
-                      }}
-                    >
-                      <FiExternalLink aria-hidden /> Open Root Task
-                    </button>
-                  </div>
-                )}
 
                 <div className="tv2-header-main">
                   <div className="tv2-header-title">
                     <h1 className="tv2-title">{task.title || 'Task Title'}</h1>
                     <div className="tv2-chips">
-                      {task.is_subtask && (
-                        <span className="tv2-chip" style={{ background: '#2563eb', color: '#ffffff', fontWeight: 600 }}>
-                          Subtask (Level {task.depth ? task.depth + 1 : 2})
-                        </span>
-                      )}
                       <span className={`tv2-chip tv2-chip--status tv2-chip--status-${statusLower}`}>
                         {statusLower === 'blocked'
                           ? '🚫 Blocked'

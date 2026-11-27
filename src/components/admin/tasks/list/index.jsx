@@ -792,7 +792,6 @@ const TasksList = ({ viewMode = 'kanban', onViewModeChange, refreshNonce = 0 }) 
   /* ---------- Row action menu items (same rules as before) ---------- */
   const getActionMenuItems = (task) => {
     if (task.is_subtask) {
-      const parentTaskId = task.parent_task_id || task.task_id;
       const subtaskId =
         task.raw_subtask_id ||
         task.subtask_raw?.id ||
@@ -802,24 +801,14 @@ const TasksList = ({ viewMode = 'kanban', onViewModeChange, refreshNonce = 0 }) 
       return [
         {
           icon: <FiEye />,
-          label: 'View Subtask Details',
+          label: 'View',
           color: '#16a34a',
           onClick: () => {
             navigate(`${tasksRouteBase}/view/subtask-${subtaskId}`);
           },
           visible: true,
           disabled: false,
-          title: 'View Subtask Details',
-        },
-        {
-          icon: <FiExternalLink />,
-          label: 'Open Parent Task',
-          color: '#3b82f6',
-          onClick: () => navigate(`${tasksRouteBase}/view/${parentTaskId}`),
-          visible: Boolean(parentTaskId),
-          disabled: false,
-          title: 'Open Parent Task',
-          divider: true,
+          title: 'View',
         },
       ];
     }
@@ -1051,7 +1040,7 @@ const TasksList = ({ viewMode = 'kanban', onViewModeChange, refreshNonce = 0 }) 
           role="button"
           tabIndex={0}
           aria-pressed={selected}
-          className={`tlx-row ${selected ? 'is-selected' : ''} ${due.kind === 'overdue' ? 'is-overdue' : ''} ${hasSubtasks ? 'has-subtasks' : ''} ${isSubtask ? 'is-subtask-item' : ''}`}
+          className={`tlx-row ${selected ? 'is-selected' : ''} ${due.kind === 'overdue' ? 'is-overdue' : ''} ${hasSubtasks ? 'has-subtasks' : ''}`}
           onClick={handleRowClick}
           onKeyDown={(e) => {
             if (e.target !== e.currentTarget) return;
@@ -1063,9 +1052,6 @@ const TasksList = ({ viewMode = 'kanban', onViewModeChange, refreshNonce = 0 }) 
         >
           {renderPriorityIcon(t.priority)}
           <div className="tlx-row__main">
-            {isSubtask && (
-              <span className="tlx-subtask-badge">Subtask</span>
-            )}
             {hasSubtasks && (
               <button
                 type="button"
@@ -1084,18 +1070,6 @@ const TasksList = ({ viewMode = 'kanban', onViewModeChange, refreshNonce = 0 }) 
               </button>
             )}
             <span className="tlx-row__title" dir="auto" title={t.title}>{t.title}</span>
-            {isSubtask && t.parent_task_title && (
-              <span
-                className="tlx-subtask-parent-ref"
-                title={`Parent Task #${t.parent_task_id || t.task_id}: ${t.parent_task_title}`}
-                onClick={(e) => {
-                  e.stopPropagation();
-                  navigate(`${tasksRouteBase}/view/${t.parent_task_id || t.task_id}`);
-                }}
-              >
-                Root: #{t.parent_task_id || t.task_id} {t.parent_task_title}
-              </span>
-            )}
             {needsAction && <span className="tlx-row__flag">Needs your approval</span>}
           </div>
           <div className="tlx-row__assignees">{renderAssignees(t)}</div>
