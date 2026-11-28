@@ -362,7 +362,18 @@ const TaskSubtasksList = ({
     }
   };
 
-  // Helper for due badge
+  const formatSubtaskDate = (dateStr) => {
+    if (!dateStr) return '';
+    try {
+      const d = new Date(dateStr);
+      if (isNaN(d.getTime())) return dateStr.split('T')[0];
+      return d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+    } catch {
+      return dateStr.split('T')[0];
+    }
+  };
+
+  // Helper for due badge - Displays due date and urgency, never duplicates the status label
   const renderDueBadge = (dueDateStr, isDone) => {
     if (!dueDateStr) return null;
     const due = new Date(dueDateStr);
@@ -370,31 +381,32 @@ const TaskSubtasksList = ({
     today.setHours(0, 0, 0, 0);
     due.setHours(0, 0, 0, 0);
     const diffDays = Math.ceil((due - today) / (1000 * 60 * 60 * 24));
+    const formattedDate = formatSubtaskDate(dueDateStr);
 
     if (isDone) {
       return (
-        <span className="subtask-due-chip done">
-          <FiCheck size={11} /> Completed
+        <span className="subtask-due-chip done" title={`Due Date: ${dueDateStr.split('T')[0]}`}>
+          <FiCalendar size={11} /> Due {formattedDate}
         </span>
       );
     }
     if (diffDays < 0) {
       return (
-        <span className="subtask-due-chip overdue" title={`Due: ${dueDateStr.split('T')[0]}`}>
+        <span className="subtask-due-chip overdue" title={`Due Date: ${dueDateStr.split('T')[0]}`}>
           <FiAlertCircle size={11} /> Overdue ({Math.abs(diffDays)}d)
         </span>
       );
     }
     if (diffDays === 0) {
       return (
-        <span className="subtask-due-chip today">
+        <span className="subtask-due-chip today" title={`Due Date: ${dueDateStr.split('T')[0]}`}>
           <FiClock size={11} /> Due Today
         </span>
       );
     }
     return (
-      <span className="subtask-due-chip pending">
-        <FiCalendar size={11} /> Due {dueDateStr.split('T')[0]}
+      <span className="subtask-due-chip pending" title={`Due Date: ${dueDateStr.split('T')[0]}`}>
+        <FiCalendar size={11} /> Due {formattedDate}
       </span>
     );
   };
@@ -415,6 +427,20 @@ const TaskSubtasksList = ({
     if (filterTab === 'in_progress' && node.status !== 'in_progress') {
       const hasMatchingChild = (c) =>
         c.status === 'in_progress' || (Array.isArray(c.children) && c.children.some(hasMatchingChild));
+      if (!Array.isArray(node.children) || !node.children.some(hasMatchingChild)) {
+        return null;
+      }
+    }
+    if (filterTab === 'open' && node.status !== 'open' && node.status) {
+      const hasMatchingChild = (c) =>
+        (c.status === 'open' || !c.status) || (Array.isArray(c.children) && c.children.some(hasMatchingChild));
+      if (!Array.isArray(node.children) || !node.children.some(hasMatchingChild)) {
+        return null;
+      }
+    }
+    if (filterTab === 'completed' && node.status !== 'completed' && node.status !== 'closed') {
+      const hasMatchingChild = (c) =>
+        (c.status === 'completed' || c.status === 'closed') || (Array.isArray(c.children) && c.children.some(hasMatchingChild));
       if (!Array.isArray(node.children) || !node.children.some(hasMatchingChild)) {
         return null;
       }
@@ -516,20 +542,29 @@ const TaskSubtasksList = ({
             {/* Priority Badge */}
             <span
               className="subtask-priority-badge"
-              style={{ background: priorityMeta.bg, color: priorityMeta.color }}
+              style={{
+                background: priorityMeta.bg,
+                color: priorityMeta.color,
+                border: `1px solid ${priorityMeta.border}`,
+              }}
             >
               {priorityMeta.label}
             </span>
 
-            {/* Status Badge */}
+            {/* Status Badge (Shown once) */}
             <span
               className="subtask-status-badge"
-              style={{ background: statusMeta.bg, color: statusMeta.color }}
+              style={{
+                background: statusMeta.bg,
+                color: statusMeta.color,
+                border: `1px solid ${statusMeta.border}`,
+              }}
             >
+              {isCompleted ? <FiCheck size={11} style={{ marginRight: 3 }} /> : null}
               {statusMeta.label}
             </span>
 
-            {/* Due Date */}
+            {/* Due Date (Displays calendar & date, never duplicates status) */}
             {renderDueBadge(node.due_date, isCompleted || isClosed)}
 
             {/* Assignees avatars */}
@@ -834,7 +869,7 @@ const TaskSubtasksList = ({
       role={embedded ? "region" : "dialog"}
       aria-modal={embedded ? undefined : "true"}
     >
-      {/* Popup Header */}
+      {/* Popup / Embedded Header */}
       <div className="subtasks-popup-header">
         <div className="subtasks-popup-header-title-box">
           <div className="subtasks-popup-header-icon-wrap">
@@ -843,171 +878,170 @@ const TaskSubtasksList = ({
           <div>
             <h3 className="subtasks-popup-title">Subtasks &amp; Hierarchy</h3>
             <span className="subtask-popup-task-ref">
-              Task: <strong>{taskTitle || `#${taskId}`}</strong>
+              Parent Task: <strong>{taskTitle || `#${taskId}`}</strong>
             </span>
           </div>
         </div>
-        {!embedded && handleClose && (
-          <button
-            type="button"
-            className="subtasks-popup-close-btn"
-            onClick={handleClose}
-            aria-label="Close subtasks popup"
-          >
-            <FiX size={18} />
-          </button>
-        )}
-      </div>
-
-          {/* Scrollable Body */}
-          <div className="subtasks-popup-scrollable-body">
-            <div className="subtasks-container">
-              {/* ========================================================= */}
-              {/* DUAL PROGRESS INDICATOR & ROLE IDENTITY (Decision #4)     */}
-              {/* ========================================================= */}
-              <div className="subtask-progress-card">
-        <div className="subtask-progress-header">
-          <div className="subtask-progress-main">
-            <div className="subtask-role-badge-row">
-              {isCreatorRole && !isTaskAssignee && (
-                <span className="role-tag creator">
-                  <FiShield size={13} /> Task Creator (Management Mode)
-                </span>
-              )}
-              {isTaskAssignee && !isCreatorRole && (
-                <span className="role-tag assignee">
-                  <FiTool size={13} /> Task Assignee (Execution Mode)
-                </span>
-              )}
-              {isCreatorRole && isTaskAssignee && (
-                <span className="role-tag both">
-                  <FiShield size={13} /> Task Creator & Assignee
-                </span>
-              )}
-            </div>
-
-            <div className="subtask-progress-label">SUBTASKS COMPLETION PROGRESS</div>
-            <div className="subtask-progress-value">
-              <span className="subtask-progress-count">
-                {completedCount} of {totalCount} completed
-              </span>
-              {totalCount > 0 && (
-                <>
-                  <span className="subtask-progress-sep">·</span>
-                  <span className="subtask-progress-percent">{percentage}%</span>
-                </>
-              )}
-              {isTaskAssignee && myTotalCount > 0 && (
-                <span className="subtask-my-stat">
-                  (Your work: {myCompletedCount}/{myTotalCount} completed)
-                </span>
-              )}
-            </div>
-          </div>
-
-          <div className="subtask-header-actions-group">
-            {(canManage || isCreatorRole || isTaskAssignee) && (
-              <button
-                type="button"
-                className="subtask-add-btn"
-                onClick={handleOpenAddRoot}
-              >
-                <FiPlus size={15} />
-                <span>Add Subtask</span>
-              </button>
-            )}
-            {handleClose && (
-              <button
-                type="button"
-                className="subtask-close-section-btn"
-                onClick={handleClose}
-                title="Close Subtasks popup"
-                aria-label="Close Subtasks popup"
-              >
-                <FiX size={15} />
-                <span>Close</span>
-              </button>
-            )}
-          </div>
-        </div>
-
-        <div className="subtask-progress-track">
-          <div
-            className="subtask-progress-fill"
-            style={{ width: `${percentage}%` }}
-          />
-        </div>
-
-        {/* Quick KPI Counters & Filter Tabs */}
-        <div className="subtask-kpi-filter-bar">
-          <div className="subtask-filter-pills">
+        <div className="subtasks-header-actions-group">
+          {(canManage || isCreatorRole || isTaskAssignee) && (
             <button
               type="button"
-              className={`filter-pill ${filterTab === 'all' ? 'active' : ''}`}
-              onClick={() => setFilterTab('all')}
+              className="subtask-add-btn"
+              onClick={handleOpenAddRoot}
             >
-              <FiList size={12} />
-              <span>All Subtasks ({totalCount})</span>
+              <FiPlus size={14} />
+              <span>Add Subtask</span>
             </button>
-
-            {isTaskAssignee && myTotalCount > 0 && (
-              <button
-                type="button"
-                className={`filter-pill ${filterTab === 'my' ? 'active' : ''}`}
-                onClick={() => setFilterTab('my')}
-              >
-                <FiUser size={12} />
-                <span>My Assigned ({myTotalCount})</span>
-              </button>
-            )}
-
-            {inProgressCount > 0 && (
-              <button
-                type="button"
-                className={`filter-pill ${filterTab === 'in_progress' ? 'active' : ''}`}
-                onClick={() => setFilterTab('in_progress')}
-              >
-                <FiPlay size={12} />
-                <span>In Progress ({inProgressCount})</span>
-              </button>
-            )}
-
-            {blockedCount > 0 && (
-              <button
-                type="button"
-                className={`filter-pill pill-blocked ${filterTab === 'blocked' ? 'active' : ''}`}
-                onClick={() => setFilterTab('blocked')}
-              >
-                <FiAlertCircle size={12} />
-                <span>Blocked ({blockedCount})</span>
-              </button>
-            )}
-          </div>
-
-          <div className="subtask-summary-chips">
-            <span className="chip chip-open">{openCount} Assigned</span>
-            <span className="chip chip-progress">{inProgressCount} In Progress</span>
-            <span className="chip chip-done">{completedCount} Completed</span>
-            {closedCount > 0 && <span className="chip chip-closed">{closedCount} Closed</span>}
-          </div>
+          )}
+          {!embedded && handleClose && (
+            <button
+              type="button"
+              className="subtasks-popup-close-btn"
+              onClick={handleClose}
+              aria-label="Close subtasks popup"
+            >
+              <FiX size={18} />
+            </button>
+          )}
         </div>
       </div>
 
-      {/* ========================================================= */}
-      {/* SUBTASK HIERARCHY TREE LIST (Visible to Assignee & Creator) */}
-      {/* ========================================================= */}
-      <div className="subtask-tree-card">
-        <div className="subtask-tree-header">
-          <h4 className="subtask-tree-title">
-            Subtask Hierarchy
-            <span className="subtask-tree-count-badge">
-              {totalCount} {totalCount === 1 ? 'item' : 'items'}
-            </span>
-          </h4>
-          <span className="subtask-hierarchy-hint">
-            Supports 4 levels: Root Task → Subtask → Nested Subtask → Level 4
-          </span>
-        </div>
+      {/* Scrollable Body */}
+      <div className="subtasks-popup-scrollable-body">
+        <div className="subtasks-container">
+          {/* ========================================================= */}
+          {/* PROGRESS & FILTERS                                        */}
+          {/* ========================================================= */}
+          <div className="subtask-progress-card">
+            <div className="subtask-progress-header">
+              <div className="subtask-progress-main">
+                <div className="subtask-role-badge-row">
+                  {isTaskAssignee && (
+                    <span className="role-tag assignee">
+                      <FiUser size={12} /> Assigned to You
+                    </span>
+                  )}
+                  {isCreatorRole && !isTaskAssignee && (
+                    <span className="role-tag creator">
+                      <FiShield size={12} /> Task Creator
+                    </span>
+                  )}
+                  {isCreatorRole && isTaskAssignee && (
+                    <span className="role-tag both">
+                      <FiShield size={12} /> Creator &amp; Assignee
+                    </span>
+                  )}
+                </div>
+
+                <div className="subtask-progress-stat-line">
+                  <span className="subtask-progress-title">Completion Progress</span>
+                  <span className="subtask-progress-sep">·</span>
+                  <span className="subtask-progress-count">
+                    <strong>{completedCount}</strong> of <strong>{totalCount}</strong> completed
+                  </span>
+                  {totalCount > 0 && (
+                    <>
+                      <span className="subtask-progress-sep">·</span>
+                      <span className="subtask-progress-percent">{percentage}%</span>
+                    </>
+                  )}
+                  {isTaskAssignee && myTotalCount > 0 && myTotalCount !== totalCount && (
+                    <span className="subtask-my-stat">
+                      (Your tasks: {myCompletedCount}/{myTotalCount})
+                    </span>
+                  )}
+                </div>
+              </div>
+            </div>
+
+            <div className="subtask-progress-track">
+              <div
+                className={`subtask-progress-fill ${percentage === 100 ? 'is-complete' : ''}`}
+                style={{ width: `${percentage}%` }}
+              />
+            </div>
+
+            {/* Interactive Filter Pills */}
+            <div className="subtask-kpi-filter-bar">
+              <div className="subtask-filter-pills">
+                <button
+                  type="button"
+                  className={`filter-pill ${filterTab === 'all' ? 'active' : ''}`}
+                  onClick={() => setFilterTab('all')}
+                >
+                  <span>All</span>
+                  <span className="filter-count">{totalCount}</span>
+                </button>
+
+                {isTaskAssignee && myTotalCount > 0 && myTotalCount !== totalCount && (
+                  <button
+                    type="button"
+                    className={`filter-pill ${filterTab === 'my' ? 'active' : ''}`}
+                    onClick={() => setFilterTab('my')}
+                  >
+                    <span>My Assigned</span>
+                    <span className="filter-count">{myTotalCount}</span>
+                  </button>
+                )}
+
+                <button
+                  type="button"
+                  className={`filter-pill ${filterTab === 'open' ? 'active' : ''}`}
+                  onClick={() => setFilterTab('open')}
+                >
+                  <span>Assigned</span>
+                  <span className="filter-count">{openCount}</span>
+                </button>
+
+                <button
+                  type="button"
+                  className={`filter-pill ${filterTab === 'in_progress' ? 'active' : ''}`}
+                  onClick={() => setFilterTab('in_progress')}
+                >
+                  <span>In Progress</span>
+                  <span className="filter-count">{inProgressCount}</span>
+                </button>
+
+                <button
+                  type="button"
+                  className={`filter-pill ${filterTab === 'completed' ? 'active' : ''}`}
+                  onClick={() => setFilterTab('completed')}
+                >
+                  <span>Completed</span>
+                  <span className="filter-count">{completedCount}</span>
+                </button>
+
+                {blockedCount > 0 && (
+                  <button
+                    type="button"
+                    className={`filter-pill pill-blocked ${filterTab === 'blocked' ? 'active' : ''}`}
+                    onClick={() => setFilterTab('blocked')}
+                  >
+                    <span>Blocked</span>
+                    <span className="filter-count">{blockedCount}</span>
+                  </button>
+                )}
+              </div>
+            </div>
+          </div>
+
+          {/* ========================================================= */}
+          {/* SUBTASK HIERARCHY TREE LIST                               */}
+          {/* ========================================================= */}
+          <div className="subtask-tree-card">
+            <div className="subtask-tree-header">
+              <div className="subtask-tree-header-left">
+                <h4 className="subtask-tree-title">
+                  Subtask Hierarchy
+                </h4>
+                <span className="subtask-tree-count-badge">
+                  {totalCount} {totalCount === 1 ? 'task' : 'tasks'}
+                </span>
+              </div>
+              <span className="subtask-hierarchy-hint">
+                Nested hierarchy up to 4 levels
+              </span>
+            </div>
 
         {subtasksTree.length > 0 ? (
           <div className="subtask-tree-body">

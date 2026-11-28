@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState, useCallback } from 'react';
-import { FaArrowDown, FaArrowUp, FaBan, FaCalendarAlt, FaChartLine, FaCheckCircle, FaCheckDouble, FaExclamationCircle, FaExclamationTriangle, FaFolderOpen, FaGripLines, FaHourglassHalf, FaLayerGroup, FaLock, FaDownload, FaSpinner, FaTimesCircle, FaUserCircle, FaUserClock, FaTasks, FaFlag, FaChartPie, FaBuilding, FaUsers, FaRegFolderOpen, FaProjectDiagram, FaClipboard, FaEllipsisH, FaChevronLeft, FaChevronRight, FaChevronUp, FaChevronDown, FaCheck } from 'react-icons/fa';
+import { FaArrowDown, FaArrowUp, FaBan, FaCalendarAlt, FaChartLine, FaCheckCircle, FaCheckDouble, FaExclamationCircle, FaExclamationTriangle, FaFolderOpen, FaGripLines, FaHourglassHalf, FaLayerGroup, FaLock, FaDownload, FaSpinner, FaTimesCircle, FaUserCircle, FaUserClock, FaTasks, FaFlag, FaChartPie, FaBuilding, FaUsers, FaRegFolderOpen, FaProjectDiagram, FaClipboard, FaEllipsisH, FaChevronLeft, FaChevronRight, FaChevronUp, FaChevronDown, FaCheck, FaSearch, FaTimes } from 'react-icons/fa';
 import Navbar from '../../../Navbar';
 import PageHeader from '../../../common/PageHeader';
 import Loader from '../../../common/loader/Loader';
@@ -11,6 +11,7 @@ import { getTaskPermissions, isSuperAdmin } from '../../../../utils/permissions'
 import ReloadButton from '../../../common/buttons/reload';
 import useNotificationListRefresh from '../../../../hooks/useNotificationListRefresh';
 import { NotificationRefreshPresets } from '../../../../utils/notifications/events';
+import Pagination, { VIEW_ALL_PAGE_SIZE } from '../../../common/Pagination';
 import '../../../../styles/components.css';
 import './index.css';
 import TeamPerformance from './team-performance';
@@ -18,6 +19,16 @@ import TaskViewModal from '../view/TaskViewModal';
 import KpiDetailsModal from './KpiDetailsModal';
 
 Chart.register(...registerables);
+
+/** Sort options for scheduled tasks / overview table in reports dashboard */
+const SCHEDULED_TASKS_SORT_OPTIONS = [
+  { value: 'id', label: 'Task ID' },
+  { value: 'title', label: 'Title' },
+  { value: 'priority', label: 'Priority' },
+  { value: 'status', label: 'Status' },
+  { value: 'task_type', label: 'Type' },
+  { value: 'project_name', label: 'Project' }
+];
 
 const getResponsiveTooltipSizes = () => {
   const width = window.innerWidth;
@@ -955,14 +966,18 @@ const TaskReports = () => {
   const handleCloseKpiModal = useCallback(() => {
     setActiveKpiModal(null);
   }, []);
-  // Controls expand / collapse state for scheduled tasks table (limits to 5 items when collapsed)
-  const [isScheduledTasksExpanded, setIsScheduledTasksExpanded] = useState(false);
+  // Pagination & filter state for Scheduled Tasks / Tasks Overview card
+  const [scheduledPage, setScheduledPage] = useState(1);
+  const [scheduledPageSize, setScheduledPageSize] = useState(10);
+  const [scheduledSortField, setScheduledSortField] = useState('id');
+  const [scheduledSortOrder, setScheduledSortOrder] = useState('DESC');
+  const [scheduledSearchQuery, setScheduledSearchQuery] = useState('');
   const dashboardRef = useRef(null);
 
-  // Reset table expand/collapse state whenever the user selects a different calendar date
+  // Reset scheduled tasks pagination when calendar date, duration, filters, or search change
   useEffect(() => {
-    setIsScheduledTasksExpanded(false);
-  }, [selectedDay]);
+    setScheduledPage(1);
+  }, [selectedDay, duration, scheduledSearchQuery, scheduledSortField, scheduledSortOrder]);
 
   const checkUserScrollability = () => {
     if (userReportSliderRef.current) {
@@ -1239,6 +1254,67 @@ const TaskReports = () => {
   }, [selectedDay, taskStats, calendarDaysMap]);
 
   const selectedDayTasks = displayTasks;
+
+  // Filtered & sorted tasks for the Scheduled Tasks / Overview card
+  const filteredScheduledTasks = useMemo(() => {
+    let list = displayTasks;
+    if (scheduledSearchQuery.trim()) {
+      const q = scheduledSearchQuery.toLowerCase().trim();
+      list = list.filter((t) => {
+        const titleMatch = t.title?.toLowerCase().includes(q);
+        const idMatch = String(t.id).includes(q);
+        const deptMatch = t.department?.toLowerCase().includes(q);
+        const projectMatch = t.project_name?.toLowerCase().includes(q);
+        const statusMatch = t.status?.toLowerCase().includes(q);
+        const priorityMatch = t.priority?.toLowerCase().includes(q);
+        const assigneeMatch = Array.isArray(t.assigned_users_meta) &&
+          t.assigned_users_meta.some((u) => u.name?.toLowerCase().includes(q) || String(u.user_id).includes(q));
+        return titleMatch || idMatch || deptMatch || projectMatch || statusMatch || priorityMatch || assigneeMatch;
+      });
+    }
+
+    const sorted = [...list].sort((a, b) => {
+      let aVal = a[scheduledSortField];
+      let bVal = b[scheduledSortField];
+
+      if (scheduledSortField === 'id') {
+        aVal = Number(aVal) || 0;
+        bVal = Number(bVal) || 0;
+      } else if (scheduledSortField === 'priority') {
+        const priorityWeight = { urgent: 4, high: 3, medium: 2, low: 1 };
+        aVal = priorityWeight[String(aVal).toLowerCase()] || 0;
+        bVal = priorityWeight[String(bVal).toLowerCase()] || 0;
+      } else {
+        aVal = String(aVal || '').toLowerCase();
+        bVal = String(bVal || '').toLowerCase();
+      }
+
+      if (aVal < bVal) return scheduledSortOrder === 'ASC' ? -1 : 1;
+      if (aVal > bVal) return scheduledSortOrder === 'ASC' ? 1 : -1;
+      return 0;
+    });
+
+    return sorted;
+  }, [displayTasks, scheduledSearchQuery, scheduledSortField, scheduledSortOrder]);
+
+  const scheduledTotalItems = filteredScheduledTasks.length;
+  const isViewingAllScheduled = scheduledPageSize >= VIEW_ALL_PAGE_SIZE;
+  const scheduledEffectivePageSize = isViewingAllScheduled ? Math.max(scheduledTotalItems, 1) : scheduledPageSize;
+  const scheduledTotalPages = Math.max(1, Math.ceil(scheduledTotalItems / scheduledEffectivePageSize));
+
+  useEffect(() => {
+    if (scheduledPage > scheduledTotalPages && scheduledTotalPages > 0) {
+      setScheduledPage(scheduledTotalPages);
+    }
+  }, [scheduledPage, scheduledTotalPages]);
+
+  const paginatedScheduledTasks = useMemo(() => {
+    if (isViewingAllScheduled) {
+      return filteredScheduledTasks;
+    }
+    const start = (scheduledPage - 1) * scheduledPageSize;
+    return filteredScheduledTasks.slice(start, start + scheduledPageSize);
+  }, [filteredScheduledTasks, scheduledPage, scheduledPageSize, isViewingAllScheduled]);
 
   const statsSummary = useMemo(() => {
     let total = 0;
@@ -3179,9 +3255,33 @@ const TaskReports = () => {
                             <FaTasks /> {selectedDay ? `Tasks Scheduled for ${selectedDayLabel}` : `Tasks Overview · ${durationLabel}`}
                           </h3>
                           <span className="task-scheduled-badge">
-                            {displayTasks.length} {displayTasks.length === 1 ? 'Task' : 'Tasks'}
+                            {scheduledTotalItems} {scheduledTotalItems === 1 ? 'Task' : 'Tasks'}
+                            {displayTasks.length !== scheduledTotalItems && ` (of ${displayTasks.length})`}
                           </span>
                         </div>
+
+                        {displayTasks.length > 0 && (
+                          <div className="task-scheduled-search-wrap">
+                            <FaSearch className="task-scheduled-search-icon" />
+                            <input
+                              type="text"
+                              className="task-scheduled-search-input"
+                              placeholder="Search tasks..."
+                              value={scheduledSearchQuery}
+                              onChange={(e) => setScheduledSearchQuery(e.target.value)}
+                            />
+                            {scheduledSearchQuery && (
+                              <button
+                                type="button"
+                                className="task-scheduled-search-clear"
+                                onClick={() => setScheduledSearchQuery('')}
+                                title="Clear search"
+                              >
+                                <FaTimes />
+                              </button>
+                            )}
+                          </div>
+                        )}
                       </div>
 
                       {taskStatsLoading ? (
@@ -3193,6 +3293,19 @@ const TaskReports = () => {
                           <FaRegFolderOpen className="task-empty-icon" />
                           <h4>{selectedDay ? 'No tasks scheduled for this date' : 'No tasks found'}</h4>
                           <p>{selectedDay ? `There are no tasks due or recurring on ${selectedDayLabel}.` : 'There are no tasks scheduled for the selected duration.'}</p>
+                        </div>
+                      ) : filteredScheduledTasks.length === 0 ? (
+                        <div className="task-scheduled-empty">
+                          <FaRegFolderOpen className="task-empty-icon" />
+                          <h4>No tasks match your search</h4>
+                          <p>No tasks matched &ldquo;{scheduledSearchQuery}&rdquo;. Try a different keyword.</p>
+                          <button
+                            type="button"
+                            className="task-scheduled-clear-search-btn"
+                            onClick={() => setScheduledSearchQuery('')}
+                          >
+                            Clear Search
+                          </button>
                         </div>
                       ) : (
                         <>
@@ -3210,8 +3323,7 @@ const TaskReports = () => {
                                 </tr>
                               </thead>
                               <tbody>
-                                {/* Clamped to initial 5 rows when collapsed; shows full list when isScheduledTasksExpanded is true */}
-                                {(isScheduledTasksExpanded ? displayTasks : displayTasks.slice(0, 5)).map((task) => (
+                                {paginatedScheduledTasks.map((task) => (
                                   <tr
                                     key={task.id}
                                     className="task-scheduled-row"
@@ -3278,26 +3390,24 @@ const TaskReports = () => {
                               </tbody>
                             </table>
                           </div>
-                          {/* Expand / Collapse toggle for lists exceeding 5 records */}
-                          {displayTasks.length > 5 && (
-                            <div className="task-scheduled-more-wrap">
-                              <button
-                                type="button"
-                                className="task-scheduled-more-btn"
-                                onClick={() => setIsScheduledTasksExpanded((prev) => !prev)}
-                                aria-expanded={isScheduledTasksExpanded}
-                              >
-                                <span>
-                                  {isScheduledTasksExpanded
-                                    ? 'Collapse'
-                                    : `See More (${displayTasks.length - 5} more ${displayTasks.length - 5 === 1 ? 'record' : 'records'})`}
-                                </span>
-                                {isScheduledTasksExpanded ? (
-                                  <FaChevronUp className="task-scheduled-more-icon" />
-                                ) : (
-                                  <FaChevronDown className="task-scheduled-more-icon" />
-                                )}
-                              </button>
+
+                          {scheduledTotalItems > 0 && (
+                            <div className="task-scheduled-pagination-wrap">
+                              <Pagination
+                                currentPage={scheduledPage}
+                                totalPages={scheduledTotalPages}
+                                totalItems={scheduledTotalItems}
+                                pageSize={scheduledPageSize}
+                                onPageChange={setScheduledPage}
+                                onPageSizeChange={setScheduledPageSize}
+                                onSortChange={(field, order) => {
+                                  setScheduledSortField(field);
+                                  setScheduledSortOrder(order);
+                                }}
+                                sortField={scheduledSortField}
+                                sortOrder={scheduledSortOrder}
+                                sortOptions={SCHEDULED_TASKS_SORT_OPTIONS}
+                              />
                             </div>
                           )}
                         </>
