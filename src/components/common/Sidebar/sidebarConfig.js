@@ -799,13 +799,6 @@ const fundRaisingDepartmentItems = (isUser = false) => [
         module: 'organizations',
         icon: FiBriefcase,
       },
-      {
-        label: 'Corporate Contacts',
-        path: '/dms/csr-pocs/list',
-        type: 'list',
-        module: 'csr_pocs',
-        icon: FiUsers,
-      },
     ],
   },
   {
@@ -886,6 +879,13 @@ const fundRaisingDepartmentItems = (isUser = false) => [
         type: 'list',
         module: 'donation_box',
         icon: FiBox,
+      },
+      {
+        label: 'Collection Unit POCs',
+        path: '/dms/collection-unit-pocs/list',
+        type: 'list',
+        module: 'csr_pocs',
+        icon: FiUsers,
       },
       {
         label: 'Box Collections',
@@ -1238,6 +1238,17 @@ const todosItems = () => [
   },
 ];
 
+/** Independent Operational Queries section (outside CRD). */
+const operationalQueriesItems = () => [
+  {
+    label: 'Operational Queries',
+    path: '/dms/operational-queries/list',
+    type: 'list',
+    module: 'operational_queries',
+    icon: FiClipboard,
+  },
+];
+
 // All department items for permission-based access
 const allDepartmentItems = (isUser = false) => [
   {
@@ -1257,6 +1268,12 @@ const allDepartmentItems = (isUser = false) => [
     label: 'My To-Dos',
     icon: FiCheckSquare,
     items: todosItems()
+  },
+  {
+    id: 'operational_queries',
+    label: 'Operational Queries',
+    icon: FiClipboard,
+    items: operationalQueriesItems()
   },
   // {
   //   id: 'store',
@@ -1353,6 +1370,12 @@ ceo_office: (isUser = false) => ({
     label: 'My To-Dos',
     icon: FiCheckSquare,
     items: todosItems()
+  }),
+  operational_queries: () => ({
+    id: 'operational_queries',
+    label: 'Operational Queries',
+    icon: FiClipboard,
+    items: operationalQueriesItems()
   }),
   program: (isUser = false) => ({
     id: 'program',
@@ -1551,6 +1574,7 @@ export const getSidebarConfig = (user, permissions = null) => {
       departmentConfigs.admin(false),
       departmentConfigs.fund_raising(false),
       departmentConfigs.todos(),
+      departmentConfigs.operational_queries(),
       departmentConfigs.ceo_office(false),
     ];
     sections.push(buildSuperAdminTaskingGroup());
