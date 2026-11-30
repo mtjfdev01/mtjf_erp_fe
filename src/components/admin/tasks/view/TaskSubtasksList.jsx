@@ -19,7 +19,6 @@ import {
   FiPlay,
   FiSend,
   FiCheck,
-  FiPause,
   FiLock,
   FiRotateCcw,
   FiShield,
@@ -43,8 +42,48 @@ const STATUS_CONFIG = {
   in_progress: { label: 'In Progress', color: '#d97706', bg: '#fef3c7', border: '#fde68a' },
   blocked: { label: 'Blocked', color: '#dc2626', bg: '#fee2e2', border: '#fca5a5' },
   paused: { label: 'Paused', color: '#ea580c', bg: '#ffedd5', border: '#fed7aa' },
+  pending_approval: { label: 'Pending Approval', color: '#7c3aed', bg: '#ede9fe', border: '#ddd6fe' },
+  approved: { label: 'Approved', color: '#16a34a', bg: '#dcfce7', border: '#bbf7d0' },
+  rejected: { label: 'Rejected', color: '#dc2626', bg: '#fee2e2', border: '#fca5a5' },
+  cancelled: { label: 'Cancelled', color: '#4b5563', bg: '#f3f4f6', border: '#e5e7eb' },
   completed: { label: 'Completed', color: '#16a34a', bg: '#dcfce7', border: '#bbf7d0' },
   closed: { label: 'Closed', color: '#4b5563', bg: '#f3f4f6', border: '#e5e7eb' },
+};
+
+const parseMovProgress = (notes = '') => {
+  const indicesMatch = notes.match(/\[indices:([^\]]*)\]/);
+  const ownershipMatch = notes.match(/\[ownership:([^\]]*)\]/);
+  return {
+    indices: new Set(
+      (indicesMatch?.[1] || '')
+        .split(',')
+        .filter(Boolean)
+        .map(Number)
+        .filter(Number.isInteger),
+    ),
+    ownership: Object.fromEntries(
+      (ownershipMatch?.[1] || '')
+        .split(',')
+        .filter(Boolean)
+        .map((pair) => pair.split('=').map(Number))
+        .filter(([index, userId]) => Number.isInteger(index) && Number.isInteger(userId)),
+    ),
+  };
+};
+
+const getMovNoteText = (notes = '') =>
+  notes.replace(/\s*\[indices:[^\]]*\](?:\[ownership:[^\]]*\])?/, '').trim();
+
+const formatMovProgress = (noteText, indices, ownership) => {
+  const ownershipText = Object.entries(ownership)
+    .filter(([index]) => indices.has(Number(index)))
+    .sort(([left], [right]) => Number(left) - Number(right))
+    .map(([index, userId]) => `${index}=${userId}`)
+    .join(',');
+  const checkedIndices = [...indices].sort((left, right) => left - right).join(',');
+  return `${noteText}${noteText ? ' ' : ''}[indices:${checkedIndices}]${
+    ownershipText ? `[ownership:${ownershipText}]` : ''
+  }`;
 };
 
 const TaskSubtasksList = ({
@@ -53,11 +92,12 @@ const TaskSubtasksList = ({
   onClose,
   taskId,
   taskTitle = '',
+  workflowType = 'standard',
   subtasksTree = [],
   allSubtasks = [],
   totalCount = 0,
   completedCount = 0,
-  canManage = true,
+  taskPermissions = {},
   isCurrentUserCreator = false,
   isCurrentUserAssignee = false,
   currentUser = null,
@@ -76,6 +116,11 @@ const TaskSubtasksList = ({
   // Role definitions matching main task view
   const isCreatorRole = isCurrentUserCreator || isSuperAdmin;
   const isTaskAssignee = isCurrentUserAssignee;
+  const canCreateSubtasks = () =>
+    taskPermissions.canCreate === true ||
+    (isCreatorRole && taskPermissions.canUpdate === true);
+  const isApprovalWorkflow =
+    String(workflowType || '').toLowerCase() === 'approval_required';
 
   // Filter tab state ('all' | 'my' | 'in_progress' | 'blocked')
   const [filterTab, setFilterTab] = useState('all');
@@ -83,6 +128,7 @@ const TaskSubtasksList = ({
   // Modal States
   const [modalOpen, setModalOpen] = useState(false);
   const [editingSubtask, setEditingSubtask] = useState(null);
+  const [assignmentOnly, setAssignmentOnly] = useState(false);
   const [defaultParentId, setDefaultParentId] = useState(null);
   const [collapsedNodes, setCollapsedNodes] = useState({});
   const [expandedDesc, setExpandedDesc] = useState({});
@@ -124,6 +170,13 @@ const TaskSubtasksList = ({
       return true;
     }
     return false;
+  };
+
+  const canAssignSubtask = (subtask = null) => {
+    if (taskPermissions.canAssign === true) return true;
+    if (taskPermissions.canUpdate !== true) return false;
+    if (isTaskAssignee && !isCreatorRole) return false;
+    return !subtask || !isSubtaskAssignedToMe(subtask) || isCreatorRole;
   };
 
   // Subtasks assigned to the logged-in user
@@ -169,6 +222,7 @@ const TaskSubtasksList = ({
   };
 
   const handleOpenAddRoot = () => {
+    if (!canCreateSubtasks()) return;
     if (contextParentSubtask?.depth >= 3) {
       toast.error('Maximum nesting depth of 4 levels reached. Cannot add deeper subtasks.');
       return;
@@ -179,6 +233,7 @@ const TaskSubtasksList = ({
   };
 
   const handleOpenAddChild = (parentSubtask) => {
+    if (!canCreateSubtasks()) return;
     if (parentSubtask.depth >= 3) {
       toast.error('Maximum nesting depth of 4 levels reached. Cannot add deeper subtasks.');
       return;
@@ -189,6 +244,20 @@ const TaskSubtasksList = ({
   };
 
   const handleOpenEdit = (subtask) => {
+    const assignedToMe = isSubtaskAssignedToMe(subtask);
+    if (
+      taskPermissions.canUpdate !== true ||
+      (assignedToMe && !isCreatorRole)
+    ) return;
+    setAssignmentOnly(false);
+    setEditingSubtask(subtask);
+    setDefaultParentId(null);
+    setModalOpen(true);
+  };
+
+  const handleOpenAssignment = (subtask) => {
+    if (!canAssignSubtask(subtask)) return;
+    setAssignmentOnly(true);
     setEditingSubtask(subtask);
     setDefaultParentId(null);
     setModalOpen(true);
@@ -208,6 +277,33 @@ const TaskSubtasksList = ({
 
   // Status transition handler matching main task view rules
   const handleUpdateStatus = async (subtask, nextStatus, forceReason = null) => {
+    const assignedToMe = isSubtaskAssignedToMe(subtask);
+    const isCreatorOnlyAction =
+      nextStatus === 'closed' ||
+      ((subtask.status === 'closed' || subtask.status === 'completed') &&
+        nextStatus !== subtask.status);
+    if (!assignedToMe && !(isCreatorRole && isCreatorOnlyAction)) {
+      toast.error('You are not authorized to change this subtask status.');
+      return;
+    }
+
+    let transitionReason = forceReason;
+    if (
+      isCreatorOnlyAction &&
+      ['in_progress', 'open'].includes(nextStatus) &&
+      !transitionReason
+    ) {
+      transitionReason = window.prompt(
+        `Please enter a reason for reopening "${subtask.title}":`,
+      );
+      if (transitionReason === null) return;
+      if (!transitionReason.trim()) {
+        toast.error('A reason is required to reopen a subtask.');
+        return;
+      }
+    }
+
+    let forceComplete = false;
     // Restriction: Cannot complete subtask if child subtasks are incomplete
     if (nextStatus === 'completed' || nextStatus === 'closed') {
       const incompleteNested = allSubtasks.filter(
@@ -216,11 +312,17 @@ const TaskSubtasksList = ({
           s.status !== 'completed' &&
           s.status !== 'closed',
       );
-      if (incompleteNested.length > 0 && !isSuperAdmin) {
-        toast.error(
-          `Cannot complete subtask because ${incompleteNested.length} nested child subtask(s) are incomplete.`,
+      if (incompleteNested.length > 0) {
+        if (!isSuperAdmin) {
+          toast.error(
+            `Cannot complete subtask because ${incompleteNested.length} nested child subtask(s) are incomplete.`,
+          );
+          return;
+        }
+        forceComplete = window.confirm(
+          `This subtask has ${incompleteNested.length} incomplete child subtask(s). Force completion?`,
         );
-        return;
+        if (!forceComplete) return;
       }
     }
 
@@ -238,18 +340,14 @@ const TaskSubtasksList = ({
 
     setActionLoadingId(subtask.id);
     try {
-      const payload = {
-        status: nextStatus,
-        progress:
-          nextStatus === 'completed' || nextStatus === 'closed'
-            ? 100
-            : nextStatus === 'open'
-              ? 0
-              : Math.max(subtask.progress || 25, 25),
-      };
-      if (forceReason) payload.reason = forceReason;
+      const payload = { status: nextStatus };
+      if (transitionReason) payload.reason = transitionReason.trim();
+      if (forceComplete) payload.force_complete = true;
 
-      await axiosInstance.patch(`/tasks/${taskId}/subtasks/${subtask.id}`, payload);
+      await axiosInstance.post(
+        `/tasks/${taskId}/subtasks/${subtask.id}/status-transition`,
+        payload,
+      );
       toast.success(`Subtask status updated to ${STATUS_CONFIG[nextStatus]?.label || nextStatus}`);
       if (onSubtasksChanged) onSubtasksChanged();
     } catch (err) {
@@ -264,7 +362,7 @@ const TaskSubtasksList = ({
   const handleReportBlocker = async (subtask) => {
     const reason = window.prompt(
       `Please enter reason for blocking "${subtask.title}":`,
-      subtask.last_progress_notes || '',
+      getMovNoteText(subtask.last_progress_notes || ''),
     );
     if (reason === null) return;
     await handleUpdateStatus(subtask, 'blocked', reason.trim() || 'Work is currently blocked');
@@ -272,14 +370,22 @@ const TaskSubtasksList = ({
 
   // Assignee: Update Progress Percentage Slider
   const handleUpdateProgressPercent = async (subtask, newPercent) => {
+    if (!isSubtaskAssignedToMe(subtask)) return;
     setActionLoadingId(subtask.id);
     try {
+      const isApprovalStatus =
+        isApprovalWorkflow &&
+        ['in_progress', 'approved'].includes(subtask.status);
       const nextStatus =
-        newPercent === 100
-          ? 'completed'
-          : subtask.status === 'open'
-            ? 'in_progress'
-            : subtask.status;
+        newPercent === 100 && isApprovalStatus
+          ? subtask.status === 'approved'
+            ? 'completed'
+            : 'pending_approval'
+          : newPercent === 100 && subtask.status === 'in_progress'
+            ? 'completed'
+            : subtask.status === 'open'
+              ? 'in_progress'
+              : subtask.status;
 
       await axiosInstance.patch(`/tasks/${taskId}/subtasks/${subtask.id}`, {
         progress: newPercent,
@@ -296,6 +402,7 @@ const TaskSubtasksList = ({
 
   // Assignee: Save Progress Work Remark
   const handleSaveQuickNote = async (subtask) => {
+    if (!isSubtaskAssignedToMe(subtask)) return;
     const noteText = (quickNotes[subtask.id] || '').trim();
     if (!noteText) {
       toast.info('Please enter a note or remark to save.');
@@ -303,8 +410,14 @@ const TaskSubtasksList = ({
     }
     setSavingNoteId(subtask.id);
     try {
+      const { indices, ownership } = parseMovProgress(
+        subtask.last_progress_notes || '',
+      );
+      const noteWithProgress = Array.isArray(subtask.mov_items) && subtask.mov_items.length > 0
+        ? formatMovProgress(noteText, indices, ownership)
+        : noteText;
       await axiosInstance.patch(`/tasks/${taskId}/subtasks/${subtask.id}`, {
-        last_progress_notes: noteText,
+        last_progress_notes: noteWithProgress,
       });
       toast.success('Work remark saved');
       setQuickNotes((prev) => ({ ...prev, [subtask.id]: '' }));
@@ -318,29 +431,47 @@ const TaskSubtasksList = ({
 
   // Toggle Deliverable item checkbox
   const handleToggleDeliverable = async (subtask, itemIndex) => {
-    if (!Array.isArray(subtask.mov_items)) return;
-    const items = [...subtask.mov_items];
-    const curr = items[itemIndex];
-    if (typeof curr === 'string') {
-      items[itemIndex] = { title: curr, checked: true };
-    } else {
-      items[itemIndex] = { ...curr, checked: !curr.checked };
+    if (!isSubtaskAssignedToMe(subtask) || !Array.isArray(subtask.mov_items)) return;
+    const { indices, ownership } = parseMovProgress(
+      subtask.last_progress_notes || '',
+    );
+    if (indices.has(itemIndex) && ownership[itemIndex] &&
+        Number(ownership[itemIndex]) !== currentUserId) {
+      toast.error('You cannot change a deliverable completed by another assignee.');
+      return;
     }
+    const nextIndices = new Set(indices);
+    const nextOwnership = { ...ownership };
+    if (nextIndices.has(itemIndex)) {
+      nextIndices.delete(itemIndex);
+      delete nextOwnership[itemIndex];
+    } else {
+      nextIndices.add(itemIndex);
+      nextOwnership[itemIndex] = currentUserId;
+    }
+    const noteText = getMovNoteText(subtask.last_progress_notes || '');
+    const nextNotes = formatMovProgress(noteText, nextIndices, nextOwnership);
+    setActionLoadingId(subtask.id);
     try {
       await axiosInstance.patch(`/tasks/${taskId}/subtasks/${subtask.id}`, {
-        mov_items: items,
+        last_progress_notes: nextNotes,
       });
       if (onSubtasksChanged) onSubtasksChanged();
     } catch (err) {
-      toast.error('Failed to update deliverable item.');
+      toast.error(err.response?.data?.message || 'Failed to update deliverable item.');
+    } finally {
+      setActionLoadingId(null);
     }
   };
 
-  // Creator: Delete Subtask (Restrictive)
+  // Delete Subtask (Restrictive)
   const handleDelete = async (subtask) => {
-    const isAuthor = Number(subtask.created_by_id) === currentUserId;
-    if (!isCreatorRole && !isAuthor) {
-      toast.error('Only task creators, administrators, or the subtask author can delete this subtask.');
+    const assignedToMe = isSubtaskAssignedToMe(subtask);
+    if (
+      taskPermissions.canDelete !== true ||
+      (assignedToMe && !isCreatorRole)
+    ) {
+      toast.error('You do not have permission to delete this subtask.');
       return;
     }
 
@@ -462,6 +593,7 @@ const TaskSubtasksList = ({
     const isCollapsed = collapsedNodes[node.id] === true;
     const isCompleted = node.status === 'completed';
     const isClosed = node.status === 'closed';
+    const isCancelled = node.status === 'cancelled';
     const isBlocked = node.status === 'blocked';
     const isPaused = node.status === 'paused';
     const isInProgress = node.status === 'in_progress';
@@ -475,8 +607,18 @@ const TaskSubtasksList = ({
     const levelNumber = (node.depth || 1) + 1;
 
     const assignedToMe = isSubtaskAssignedToMe(node);
-    const hasAssigneeActions = assignedToMe || isTaskAssignee;
-    const isAuthor = Number(node.created_by_id) === currentUserId;
+    const hasAssigneeActions = assignedToMe;
+    const canEditSubtask =
+      taskPermissions.canUpdate === true &&
+      (!isTaskAssignee || isCreatorRole) &&
+      (!assignedToMe || isCreatorRole);
+    const canDeleteSubtask =
+      taskPermissions.canDelete === true &&
+      (!isTaskAssignee || isCreatorRole) &&
+      (!assignedToMe || isCreatorRole);
+    const { indices: checkedMovIndices } = parseMovProgress(
+      node.last_progress_notes || '',
+    );
 
     return (
       <div
@@ -600,7 +742,11 @@ const TaskSubtasksList = ({
             {/* ========================================================= */}
             <div className="subtask-actions-group">
               {/* ASSIGNEE STATUS ACTIONS (Matches START, COMPLETE, BLOCK, PAUSE, RESUME) */}
-              {hasAssigneeActions && !isClosed && !isCompleted && (
+              {hasAssigneeActions &&
+                !isClosed &&
+                !isCompleted &&
+                !isCancelled &&
+                !['pending_approval', 'approved'].includes(node.status) && (
                 <>
                   {/* START: when OPEN / ASSIGNED */}
                   {isOpenStatus && (
@@ -616,19 +762,32 @@ const TaskSubtasksList = ({
                     </button>
                   )}
 
-                  {/* COMPLETE, BLOCK, PAUSE: when IN_PROGRESS */}
+                  {/* Work status actions when IN_PROGRESS */}
                   {isInProgress && (
                     <>
-                      <button
-                        type="button"
-                        className="subtask-btn-action subtask-btn--complete"
-                        onClick={() => handleUpdateStatus(node, 'completed')}
-                        disabled={isLoading}
-                        title="Mark subtask as completed"
-                      >
-                        <FiCheck size={12} />
-                        <span>Complete</span>
-                      </button>
+                      {isApprovalWorkflow ? (
+                        <button
+                          type="button"
+                          className="subtask-btn-action subtask-btn--complete"
+                          onClick={() => handleUpdateStatus(node, 'pending_approval')}
+                          disabled={isLoading}
+                          title="Submit this subtask for approval"
+                        >
+                          <FiSend size={12} />
+                          <span>Submit</span>
+                        </button>
+                      ) : (
+                        <button
+                          type="button"
+                          className="subtask-btn-action subtask-btn--complete"
+                          onClick={() => handleUpdateStatus(node, 'completed')}
+                          disabled={isLoading}
+                          title="Mark subtask as completed"
+                        >
+                          <FiCheck size={12} />
+                          <span>Complete</span>
+                        </button>
+                      )}
 
                       <button
                         type="button"
@@ -641,17 +800,20 @@ const TaskSubtasksList = ({
                         <span>Block</span>
                       </button>
 
-                      <button
-                        type="button"
-                        className="subtask-btn-action subtask-btn--pause"
-                        onClick={() => handleUpdateStatus(node, 'paused')}
-                        disabled={isLoading}
-                        title="Pause work on this subtask"
-                      >
-                        <FiPause size={12} />
-                        <span>Pause</span>
-                      </button>
                     </>
+                  )}
+
+                  {node.status === 'approved' && (
+                    <button
+                      type="button"
+                      className="subtask-btn-action subtask-btn--complete"
+                      onClick={() => handleUpdateStatus(node, 'completed')}
+                      disabled={isLoading}
+                      title="Mark the approved subtask as completed"
+                    >
+                      <FiCheck size={12} />
+                      <span>Complete</span>
+                    </button>
                   )}
 
                   {/* UNBLOCK / RESUME: when BLOCKED or PAUSED */}
@@ -713,8 +875,8 @@ const TaskSubtasksList = ({
                 </>
               )}
 
-              {/* ADD NESTED CHILD (+ Subtask): Creator or Assignee can add step if depth < 3 */}
-              {(isCreatorRole || hasAssigneeActions) && (node.depth || 1) < 3 && !isClosed && (
+              {/* ADD NESTED CHILD (+ Subtask): Users with create permission can add a step */}
+              {canCreateSubtasks() && (node.depth || 1) < 3 && !isClosed && (
                 <button
                   type="button"
                   className="subtask-action-btn subtask-action-btn--add"
@@ -726,8 +888,8 @@ const TaskSubtasksList = ({
                 </button>
               )}
 
-              {/* EDIT: Creator or Subtask Author */}
-              {(isCreatorRole || isAuthor) && !isClosed && (
+              {/* EDIT: Creator or users with task update permission */}
+              {canEditSubtask && !isClosed && (
                 <button
                   type="button"
                   className="subtask-action-icon-btn"
@@ -738,8 +900,19 @@ const TaskSubtasksList = ({
                 </button>
               )}
 
-              {/* DELETE: Creator or Subtask Author (Assignee cannot delete creator's subtasks) */}
-              {(isCreatorRole || isAuthor) && (
+              {canAssignSubtask(node) && !isClosed && !isCompleted && !isCancelled && (
+                <button
+                  type="button"
+                  className="subtask-action-icon-btn"
+                  onClick={() => handleOpenAssignment(node)}
+                  title="Manage subtask assignees"
+                >
+                  <FiUser size={13} />
+                </button>
+              )}
+
+              {/* DELETE: Creator or users with task delete permission */}
+              {canDeleteSubtask && (
                 <button
                   type="button"
                   className="subtask-action-icon-btn subtask-action-icon-btn--danger"
@@ -767,7 +940,12 @@ const TaskSubtasksList = ({
         {/* ========================================================= */}
         {/* INLINE WORK & PROGRESS PANEL (When Assignee clicks Tool)  */}
         {/* ========================================================= */}
-        {isWorkPanelOpen && !isClosed && !isCompleted && (
+        {isWorkPanelOpen &&
+          assignedToMe &&
+          !isClosed &&
+          !isCompleted &&
+          !isCancelled &&
+          !['pending_approval', 'approved'].includes(node.status) && (
           <div className="subtask-inline-work-panel">
             <div className="inline-work-header">
               <span className="inline-work-title">Work Progress & Deliverables ({node.title})</span>
@@ -804,14 +982,19 @@ const TaskSubtasksList = ({
               <div className="inline-deliverables-list">
                 <span className="deliverables-heading">Deliverables Checklist:</span>
                 {node.mov_items.map((mItem, mIdx) => {
-                  const isChecked = typeof mItem === 'object' ? Boolean(mItem.checked) : false;
+                  const isChecked = checkedMovIndices.has(mIdx);
                   const label = typeof mItem === 'string' ? mItem : mItem.title || mItem.label;
+                  const ownerId = parseMovProgress(node.last_progress_notes || '').ownership[mIdx];
                   return (
                     <label key={mIdx} className="inline-deliverable-item">
                       <input
                         type="checkbox"
                         checked={isChecked}
                         onChange={() => handleToggleDeliverable(node, mIdx)}
+                        disabled={
+                          isLoading ||
+                          (isChecked && ownerId && Number(ownerId) !== currentUserId)
+                        }
                       />
                       <span className={isChecked ? 'deliverable-done' : ''}>{label}</span>
                     </label>
@@ -849,7 +1032,7 @@ const TaskSubtasksList = ({
             </div>
             {node.last_progress_notes && (
               <p className="inline-last-note">
-                <strong>Latest remark:</strong> {node.last_progress_notes}
+                <strong>Latest remark:</strong> {getMovNoteText(node.last_progress_notes)}
               </p>
             )}
           </div>
@@ -888,7 +1071,7 @@ const TaskSubtasksList = ({
           </div>
         </div>
         <div className="subtasks-header-actions-group">
-          {(canManage || isCreatorRole || isTaskAssignee) && (
+          {canCreateSubtasks() && (
             <button
               type="button"
               className="subtask-add-btn"
@@ -1095,13 +1278,22 @@ const TaskSubtasksList = ({
       {/* ========================================================= */}
       <AddEditSubtaskModal
         isOpen={modalOpen}
-        onClose={() => setModalOpen(false)}
+        onClose={() => {
+          setModalOpen(false);
+          setAssignmentOnly(false);
+        }}
         onSaved={() => {
           if (onSubtasksChanged) onSubtasksChanged();
         }}
         taskId={taskId}
         subtaskToEdit={editingSubtask}
         defaultParentId={defaultParentId}
+        canAssign={
+          editingSubtask
+            ? canAssignSubtask(editingSubtask)
+            : canCreateSubtasks()
+        }
+        assignmentOnly={assignmentOnly}
         existingSubtasks={
           contextParentSubtask
             ? [...allSubtasks, contextParentSubtask]

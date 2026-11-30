@@ -1031,6 +1031,23 @@ const ViewTask = ({
     return allIds.includes(currentUid);
   }, [user, task]);
 
+  const isCurrentUserParentTaskAssignee = useMemo(() => {
+    if (!user || !task) return false;
+    if (!task.is_subtask) return isCurrentUserAssignee;
+    const currentUid = Number(user.id || user.user_id || 0);
+    if (!currentUid) return false;
+    const parentTask = task.parent_task;
+    const assignedIds = Array.isArray(parentTask?.assigned_user_ids)
+      ? parentTask.assigned_user_ids.map(Number)
+      : [];
+    const metaIds = Array.isArray(parentTask?.assigned_users_meta)
+      ? parentTask.assigned_users_meta
+          .map((item) => Number(item?.user_id || item?.id))
+          .filter((id) => Number.isInteger(id) && id > 0)
+      : [];
+    return [...assignedIds, ...metaIds].includes(currentUid);
+  }, [user, task, isCurrentUserAssignee]);
+
   const canEditTaskByCurrentUser =
     canUpdate && !(isCurrentUserAssignee && Number(task?.created_by_id) !== Number(user?.id));
   const canView = taskPerms.canView === true;
@@ -1058,16 +1075,17 @@ const ViewTask = ({
 
   const isCurrentUserCreator = useMemo(() => {
     if (!user || !task) return false;
-    const taskCreatorId = Number(task.created_by_id ?? task.created_by?.id ?? task.createdBy);
+    const creatorId = task.is_subtask
+      ? task.parent_task?.created_by_id ?? task.parent_task?.created_by?.id
+      : task.created_by_id ?? task.created_by?.id ?? task.createdBy;
+    const taskCreatorId = Number(creatorId);
     const uid = Number(user.id || user.user_id);
-    const isDirectCreator = taskCreatorId > 0 && taskCreatorId === uid;
-    const isParentCreator = Boolean(
-      task.is_subtask &&
-      (task.parent_task?.created_by_id || task.parent_task?.created_by?.id) &&
-      Number(task.parent_task?.created_by_id || task.parent_task?.created_by?.id) === uid,
-    );
-    return isDirectCreator || isParentCreator;
+    return taskCreatorId > 0 && taskCreatorId === uid;
   }, [user, task]);
+
+  const taskCreatorId = task?.is_subtask
+    ? task.parent_task?.created_by_id ?? task.parent_task?.created_by?.id
+    : task?.created_by_id ?? task?.created_by?.id ?? task?.createdBy;
 
   const isSuperAdmin = useMemo(
     () => String(user?.role || '').toLowerCase() === 'super_admin',
@@ -1336,6 +1354,7 @@ const ViewTask = ({
 
   const handleQuickAction = (key) => {
     setQuickActionsDropdownOpen(false);
+    if (task?.is_subtask) return;
     if (key === 'SUBTASK') {
       setIsSubtasksModalOpen(true);
       return;
@@ -1484,7 +1503,7 @@ const ViewTask = ({
   }, [task?.status, isApprovalWorkflow, isCurrentUserCreator, user?.role]);
 
   const availableQuickActions = useMemo(() => {
-    if (!task || approvalLoading) return [];
+    if (!task || task.is_subtask || approvalLoading) return [];
 
     const availabilityContext = {
       permissions: taskPerms,
@@ -1495,7 +1514,7 @@ const ViewTask = ({
       workflowType: String(task?.workflow_type || '').toUpperCase(),
       currentStatus: String(task?.status || '').toLowerCase(),
       currentUserId: user?.id,
-      createdByUserId: task?.created_by_id ?? task?.created_by?.id ?? task?.createdBy,
+      createdByUserId: taskCreatorId,
       reportedById: task?.reported_to_id,
       // Array of all reporting manager IDs for multi-manager action authorization
       reportedByIds: task?.reported_to_ids || task?.reported_to,
@@ -1509,6 +1528,7 @@ const ViewTask = ({
     ).map((q) => q.key);
   }, [
     task,
+    taskCreatorId,
     approvalLoading,
     taskPerms,
     user?.department,
@@ -2299,7 +2319,7 @@ const ViewTask = ({
                       userRole={user?.role}
                       isAssignee={isCurrentUserAssignee}
                       currentUserId={user?.id}
-                      createdByUserId={task?.created_by_id ?? task?.created_by?.id ?? task?.createdBy}
+                      createdByUserId={taskCreatorId}
                       reportedById={task.reported_to_id}
                       reportedByIds={
                         // Pass array of all reporting manager IDs for multi-manager action controls
@@ -2348,7 +2368,7 @@ const ViewTask = ({
                   })}
                 </nav>
 
-                <div className="tv2-tabs-actions">
+                {!task.is_subtask && <div className="tv2-tabs-actions">
                   <TaskActionBar
                     taskId={task.id}
                     currentStatus={task.status}
@@ -2359,7 +2379,7 @@ const ViewTask = ({
                     userRole={user?.role}
                     isAssignee={isCurrentUserAssignee}
                     currentUserId={user?.id}
-                    createdByUserId={task?.created_by_id ?? task?.created_by?.id ?? task?.createdBy}
+                    createdByUserId={taskCreatorId}
                     reportedById={task.reported_to_id}
                     reportedByIds={
                       task.reported_to_ids || task.reported_to
@@ -2372,7 +2392,7 @@ const ViewTask = ({
                     disabled={statusActionLoading}
                     onlyQuickActions
                   />
-                </div>
+                </div>}
               </div>
 
               {/* ================================ BODY ================================ */}
@@ -2783,17 +2803,24 @@ const ViewTask = ({
                         embedded={true}
                         taskId={task.is_subtask ? task.parent_task_id : task.id}
                         taskTitle={task.title}
+                        workflowType={task.workflow_type}
                         subtasksTree={subtasksTree}
                         allSubtasks={allSubtasks}
                         totalCount={subtasksTotal}
                         completedCount={subtasksCompleted}
-                        canManage={isCurrentUserCreator || isSuperAdmin}
+                        taskPermissions={taskPerms}
                         isCurrentUserCreator={isCurrentUserCreator || isSuperAdmin}
-                        isCurrentUserAssignee={isCurrentUserAssignee}
+                        isCurrentUserAssignee={isCurrentUserParentTaskAssignee}
                         currentUser={user}
                         contextParentSubtask={
                           task.is_subtask
-                            ? { id: task.raw_subtask_id, depth: task.depth, title: task.title }
+                            ? {
+                                id: task.raw_subtask_id,
+                                depth: task.depth,
+                                title: task.title,
+                                assigned_user_ids: task.assigned_user_ids,
+                                assigned_users_meta: task.assigned_users_meta,
+                              }
                             : null
                         }
                         onSubtasksChanged={() => fetchSubtasks(task.id)}
@@ -3479,24 +3506,31 @@ const ViewTask = ({
               onClose={() => setIsSubtasksModalOpen(false)}
               taskId={task.is_subtask ? task.parent_task_id : task.id}
               taskTitle={task.title}
+              workflowType={task.workflow_type}
               subtasksTree={subtasksTree}
               allSubtasks={allSubtasks}
               totalCount={subtasksTotal}
               completedCount={subtasksCompleted}
-              canManage={isCurrentUserCreator || isSuperAdmin}
+              taskPermissions={taskPerms}
               isCurrentUserCreator={isCurrentUserCreator || isSuperAdmin}
-              isCurrentUserAssignee={isCurrentUserAssignee}
+              isCurrentUserAssignee={isCurrentUserParentTaskAssignee}
               currentUser={user}
               contextParentSubtask={
                 task.is_subtask
-                  ? { id: task.raw_subtask_id, depth: task.depth, title: task.title }
+                  ? {
+                      id: task.raw_subtask_id,
+                      depth: task.depth,
+                      title: task.title,
+                      assigned_user_ids: task.assigned_user_ids,
+                      assigned_users_meta: task.assigned_users_meta,
+                    }
                   : null
               }
               onSubtasksChanged={() => fetchSubtasks(task.id)}
             />
 
             <QuickActionModal
-              isOpen={quickActionOpen}
+              isOpen={quickActionOpen && !task.is_subtask}
               taskId={task.id}
               task={task}
               actionKey={quickActionKey}

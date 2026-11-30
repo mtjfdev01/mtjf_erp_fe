@@ -19,6 +19,8 @@ const AddEditSubtaskModal = ({
   taskId,
   subtaskToEdit = null,
   defaultParentId = null,
+  canAssign = false,
+  assignmentOnly = false,
   existingSubtasks = [],
 }) => {
   const isEditing = Boolean(subtaskToEdit);
@@ -72,7 +74,19 @@ const AddEditSubtaskModal = ({
               department: u.department || '',
             }))
           : [];
-        setSelectedUsers(meta);
+        const assignedUserIds = Array.isArray(subtaskToEdit.assigned_user_ids)
+          ? subtaskToEdit.assigned_user_ids
+          : [];
+        setSelectedUsers(
+          meta.length > 0
+            ? meta
+            : assignedUserIds.map((id) => ({
+                id,
+                first_name: `User #${id}`,
+                last_name: '',
+                department: '',
+              })),
+        );
       } else {
         setTitle('');
         setDescription('');
@@ -104,7 +118,7 @@ const AddEditSubtaskModal = ({
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!title.trim()) {
+    if (!assignmentOnly && !title.trim()) {
       toast.error('Subtask title is required.');
       return;
     }
@@ -123,18 +137,27 @@ const AddEditSubtaskModal = ({
       }));
       const cleanMovItems = movItems.map((item) => item.trim()).filter(Boolean);
 
-      const payload = {
-        title: title.trim(),
-        description: description.trim() || undefined,
-        parent_subtask_id: parentSubtaskId ? Number(parentSubtaskId) : null,
-        priority,
-        status,
-        start_date: startDate || undefined,
-        due_date: dueDate || undefined,
-        assigned_user_ids: assignedIds,
-        assigned_users_meta: assignedMeta,
-        mov_items: cleanMovItems,
-      };
+      const payload = assignmentOnly
+        ? {
+            assigned_user_ids: assignedIds,
+            assigned_users_meta: assignedMeta,
+          }
+        : {
+            title: title.trim(),
+            description: description.trim() || undefined,
+            parent_subtask_id: parentSubtaskId ? Number(parentSubtaskId) : null,
+            priority,
+            status,
+            start_date: startDate || undefined,
+            due_date: dueDate || undefined,
+            mov_items: cleanMovItems,
+            ...(canAssign
+              ? {
+                  assigned_user_ids: assignedIds,
+                  assigned_users_meta: assignedMeta,
+                }
+              : {}),
+          };
 
       let result;
       if (isEditing) {
@@ -143,7 +166,7 @@ const AddEditSubtaskModal = ({
           payload,
         );
         result = res.data?.data;
-        toast.success('Subtask updated successfully');
+        toast.success(assignmentOnly ? 'Subtask assignees updated' : 'Subtask updated successfully');
       } else {
         const res = await axiosInstance.post(
           `/tasks/${taskId}/subtasks`,
@@ -171,7 +194,11 @@ const AddEditSubtaskModal = ({
         <div className="subtask-modal-header">
           <div className="subtask-modal-title-wrap">
             <h2 className="subtask-modal-title">
-              {isEditing ? 'Edit Subtask' : 'Add New Subtask'}
+              {assignmentOnly
+                ? 'Assign Subtask Members'
+                : isEditing
+                  ? 'Edit Subtask'
+                  : 'Add New Subtask'}
             </h2>
             <span className="subtask-depth-pill">
               {levelLabels[targetDepth] || `Level ${targetDepth + 1}`}
@@ -198,8 +225,8 @@ const AddEditSubtaskModal = ({
               </div>
             )}
 
-            <div className="subtask-form-row-header">
-              <div className="subtask-form-group">
+            <div className="subtask-form-row-header" hidden={assignmentOnly}>
+              <div className="subtask-form-group" hidden={assignmentOnly}>
                 <label className="subtask-form-label" htmlFor="subtask-title">
                   Title <span className="required-star">*</span>
                 </label>
@@ -211,7 +238,7 @@ const AddEditSubtaskModal = ({
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
                   required
-                  autoFocus
+                  autoFocus={!assignmentOnly}
                 />
               </div>
             </div>
@@ -230,7 +257,7 @@ const AddEditSubtaskModal = ({
               />
             </div>
 
-            <div className="subtask-form-row-meta">
+            <div className="subtask-form-row-meta" hidden={assignmentOnly}>
               <div className="subtask-form-group">
                 <label className="subtask-form-label" htmlFor="subtask-priority">
                   Priority
@@ -303,6 +330,7 @@ const AddEditSubtaskModal = ({
                 onSelect={(users) => setSelectedUsers(users)}
                 onClear={() => setSelectedUsers([])}
                 value={selectedUsers}
+                disabled={!canAssign}
                 displayKey="first_name"
                 valueKey="id"
                 itemRenderer={(user) => {
@@ -326,7 +354,7 @@ const AddEditSubtaskModal = ({
               />
             </div>
 
-            <div className="subtask-mov-section">
+            <div className="subtask-mov-section" hidden={assignmentOnly}>
               <button
                 type="button"
                 className="subtask-mov-toggle"
@@ -404,7 +432,13 @@ const AddEditSubtaskModal = ({
               className="subtask-btn subtask-btn-primary"
               disabled={loading}
             >
-              {loading ? 'Saving...' : isEditing ? 'Save Changes' : 'Create Subtask'}
+              {loading
+                ? 'Saving...'
+                : assignmentOnly
+                  ? 'Save Assignees'
+                  : isEditing
+                    ? 'Save Changes'
+                    : 'Create Subtask'}
             </button>
           </div>
         </form>
