@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useNavigate, useParams, useLocation } from 'react-router-dom';
 import axiosInstance from '../../../../utils/axios';
 import { toast } from 'react-toastify';
 import Navbar from '../../../Navbar';
@@ -31,7 +31,6 @@ import { FaExclamationTriangle } from 'react-icons/fa';
 import {
   FiArrowLeft,
   FiCalendar,
-  FiExternalLink,
   FiFileText,
   FiFlag,
   FiPaperclip,
@@ -309,7 +308,10 @@ const ViewTask = ({
   onOpenRelatedTask,
 } = {}) => {
   const { id: routeId } = useParams();
-  const id = taskIdProp ?? routeId;
+  const { pathname } = useLocation();
+  const isSubtaskRoute = pathname.includes('/view/subtask-');
+  const subtaskRouteId = routeId?.startsWith('subtask-') ? routeId : `subtask-${routeId}`;
+  const id = taskIdProp ?? (isSubtaskRoute ? subtaskRouteId : routeId);
   const navigate = useNavigate();
   const { user, permissions } = useAuth();
   const [task, setTask] = useState(null);
@@ -378,7 +380,7 @@ const ViewTask = ({
 
   useEffect(() => {
     setShowFullDescription(false);
-  }, [task?.id]);
+  }, [id]);
 
   useEffect(() => {
     let cancelled = false;
@@ -1680,7 +1682,7 @@ const ViewTask = ({
   }, [progressActivities.length]);
 
   useEffect(() => {
-    if (!task?.id) {
+    if (!task?.id || task.is_subtask) {
       setTotalTimeSeconds(null);
       return;
     }
@@ -1698,7 +1700,7 @@ const ViewTask = ({
     return () => {
       cancelled = true;
     };
-  }, [task?.id]);
+  }, [task?.id, task?.is_subtask]);
 
   const primaryAssigneeChip = useMemo(() => {
     if (!assignedUsers?.length) return null;
@@ -2779,7 +2781,7 @@ const ViewTask = ({
                       <TaskSubtasksList
                         isOpen={true}
                         embedded={true}
-                        taskId={task.id}
+                        taskId={task.is_subtask ? task.parent_task_id : task.id}
                         taskTitle={task.title}
                         subtasksTree={subtasksTree}
                         allSubtasks={allSubtasks}
@@ -2789,6 +2791,11 @@ const ViewTask = ({
                         isCurrentUserCreator={isCurrentUserCreator || isSuperAdmin}
                         isCurrentUserAssignee={isCurrentUserAssignee}
                         currentUser={user}
+                        contextParentSubtask={
+                          task.is_subtask
+                            ? { id: task.raw_subtask_id, depth: task.depth, title: task.title }
+                            : null
+                        }
                         onSubtasksChanged={() => fetchSubtasks(task.id)}
                       />
                     </section>
@@ -3192,7 +3199,7 @@ const ViewTask = ({
                     </dl>
                   </div>
 
-                  {!isApproverView && (
+                  {!isApproverView && !task.is_subtask && (
                     <div className="tv2-time">
                       <div className="tv2-time-head">
                         <span className="tv2-label">Time logged</span>
@@ -3204,14 +3211,16 @@ const ViewTask = ({
                     </div>
                   )}
 
-                  <div className="tv2-card tv2-reminder">
-                    <TaskDueRemindersPanel
-                      taskId={task.id}
-                      dueDate={task.due_date}
-                      isAssignee={isCurrentUserAssignee}
-                      disabled={!canInteractWithNotes}
-                    />
-                  </div>
+                  {!task.is_subtask && (
+                    <div className="tv2-card tv2-reminder">
+                      <TaskDueRemindersPanel
+                        taskId={task.id}
+                        dueDate={task.due_date}
+                        isAssignee={isCurrentUserAssignee}
+                        disabled={!canInteractWithNotes}
+                      />
+                    </div>
+                  )}
                 </aside>
               </div>
 
@@ -3468,7 +3477,7 @@ const ViewTask = ({
             <TaskSubtasksList
               isOpen={isSubtasksModalOpen}
               onClose={() => setIsSubtasksModalOpen(false)}
-              taskId={task.id}
+              taskId={task.is_subtask ? task.parent_task_id : task.id}
               taskTitle={task.title}
               subtasksTree={subtasksTree}
               allSubtasks={allSubtasks}
@@ -3478,6 +3487,11 @@ const ViewTask = ({
               isCurrentUserCreator={isCurrentUserCreator || isSuperAdmin}
               isCurrentUserAssignee={isCurrentUserAssignee}
               currentUser={user}
+              contextParentSubtask={
+                task.is_subtask
+                  ? { id: task.raw_subtask_id, depth: task.depth, title: task.title }
+                  : null
+              }
               onSubtasksChanged={() => fetchSubtasks(task.id)}
             />
 

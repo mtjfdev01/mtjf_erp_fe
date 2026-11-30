@@ -61,6 +61,7 @@ const TaskSubtasksList = ({
   isCurrentUserCreator = false,
   isCurrentUserAssignee = false,
   currentUser = null,
+  contextParentSubtask = null,
   onSubtasksChanged,
   onCloseSection,
 }) => {
@@ -168,8 +169,12 @@ const TaskSubtasksList = ({
   };
 
   const handleOpenAddRoot = () => {
+    if (contextParentSubtask?.depth >= 3) {
+      toast.error('Maximum nesting depth of 4 levels reached. Cannot add deeper subtasks.');
+      return;
+    }
     setEditingSubtask(null);
-    setDefaultParentId(null);
+    setDefaultParentId(contextParentSubtask?.id || null);
     setModalOpen(true);
   };
 
@@ -1053,19 +1058,6 @@ const TaskSubtasksList = ({
               <FiCornerDownRight size={24} />
             </div>
             <p className="subtask-empty-title">No subtasks added yet</p>
-            <p className="subtask-empty-sub">
-              Break down this task into smaller nested subtasks with their own assignees, priorities, and deadlines.
-            </p>
-            {(canManage || isCreatorRole || isTaskAssignee) && (
-              <button
-                type="button"
-                className="btn btn-primary subtask-empty-add-btn"
-                onClick={handleOpenAddRoot}
-              >
-                <FiPlus size={15} />
-                <span>Add First Subtask</span>
-              </button>
-            )}
           </div>
         )}
       </div>
@@ -1110,7 +1102,11 @@ const TaskSubtasksList = ({
         taskId={taskId}
         subtaskToEdit={editingSubtask}
         defaultParentId={defaultParentId}
-        existingSubtasks={allSubtasks}
+        existingSubtasks={
+          contextParentSubtask
+            ? [...allSubtasks, contextParentSubtask]
+            : allSubtasks
+        }
       />
     </>
   );

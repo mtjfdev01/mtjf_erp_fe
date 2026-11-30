@@ -2,7 +2,14 @@ import React, { useState, useEffect, useMemo } from 'react';
 import axiosInstance from '../../../../utils/axios';
 import { toast } from 'react-toastify';
 import SearchableMultiSelect from '../../../common/SearchableMultiSelect';
-import { FiX, FiCornerDownRight, FiAlertCircle } from 'react-icons/fi';
+import {
+  FiAlertCircle,
+  FiChevronDown,
+  FiChevronRight,
+  FiPlus,
+  FiTrash2,
+  FiX,
+} from 'react-icons/fi';
 import './AddEditSubtaskModal.css';
 
 const AddEditSubtaskModal = ({
@@ -24,6 +31,8 @@ const AddEditSubtaskModal = ({
   const [startDate, setStartDate] = useState('');
   const [dueDate, setDueDate] = useState('');
   const [selectedUsers, setSelectedUsers] = useState([]);
+  const [movItems, setMovItems] = useState([]);
+  const [showMovSection, setShowMovSection] = useState(false);
   const [loading, setLoading] = useState(false);
 
   // Filter candidate parents:
@@ -48,6 +57,13 @@ const AddEditSubtaskModal = ({
         setStatus(subtaskToEdit.status || 'open');
         setStartDate(subtaskToEdit.start_date ? subtaskToEdit.start_date.split('T')[0] : '');
         setDueDate(subtaskToEdit.due_date ? subtaskToEdit.due_date.split('T')[0] : '');
+        const existingMovItems = Array.isArray(subtaskToEdit.mov_items)
+          ? subtaskToEdit.mov_items
+              .map((item) => (typeof item === 'string' ? item : item?.text || ''))
+              .filter((item) => item.trim())
+          : [];
+        setMovItems(existingMovItems);
+        setShowMovSection(existingMovItems.length > 0);
         const meta = Array.isArray(subtaskToEdit.assigned_users_meta)
           ? subtaskToEdit.assigned_users_meta.map((u) => ({
               id: u.user_id,
@@ -66,6 +82,8 @@ const AddEditSubtaskModal = ({
         setStartDate('');
         setDueDate('');
         setSelectedUsers([]);
+        setMovItems([]);
+        setShowMovSection(false);
       }
     }
   }, [isOpen, subtaskToEdit, defaultParentId]);
@@ -79,9 +97,9 @@ const AddEditSubtaskModal = ({
   // Compute hierarchy level
   const targetDepth = selectedParent ? selectedParent.depth + 1 : 1;
   const levelLabels = {
-    1: 'Level 2: Direct Subtask (Under Root Task)',
-    2: 'Level 3: Nested Subtask',
-    3: 'Level 4: Deepest Subtask (Max Allowed)',
+    // 1: 'Level 2: Direct Subtask (Under Root Task)',
+    // 2: 'Level 3: Nested Subtask',
+    // 3: 'Level 4: Deepest Subtask (Max Allowed)',
   };
 
   const handleSubmit = async (e) => {
@@ -103,6 +121,7 @@ const AddEditSubtaskModal = ({
         last_name: u.last_name || '',
         department: u.department || '',
       }));
+      const cleanMovItems = movItems.map((item) => item.trim()).filter(Boolean);
 
       const payload = {
         title: title.trim(),
@@ -114,6 +133,7 @@ const AddEditSubtaskModal = ({
         due_date: dueDate || undefined,
         assigned_user_ids: assignedIds,
         assigned_users_meta: assignedMeta,
+        mov_items: cleanMovItems,
       };
 
       let result;
@@ -178,7 +198,6 @@ const AddEditSubtaskModal = ({
               </div>
             )}
 
-            {/* Row 1: Title (primary) and Parent Hierarchy (placement) */}
             <div className="subtask-form-row-header">
               <div className="subtask-form-group">
                 <label className="subtask-form-label" htmlFor="subtask-title">
@@ -195,30 +214,22 @@ const AddEditSubtaskModal = ({
                   autoFocus
                 />
               </div>
-
-              <div className="subtask-form-group">
-                <label className="subtask-form-label" htmlFor="subtask-parent">
-                  Parent Hierarchy
-                </label>
-                <div className="subtask-select-wrapper">
-                  <select
-                    id="subtask-parent"
-                    className="subtask-form-input subtask-form-select"
-                    value={parentSubtaskId}
-                    onChange={(e) => setParentSubtaskId(e.target.value)}
-                  >
-                    <option value="">None (Direct child of Root Task - Level 2)</option>
-                    {eligibleParents.map((p) => (
-                      <option key={p.id} value={p.id}>
-                        {'— '.repeat(p.depth - 1)}└─ {p.title} (Level {p.depth + 1})
-                      </option>
-                    ))}
-                  </select>
-                </div>
-              </div>
             </div>
 
-            {/* Row 2: Priority, Status, Start Date, Due Date (4-column cohesive metadata row) */}
+            <div className="subtask-form-group">
+              <label className="subtask-form-label" htmlFor="subtask-description">
+                Description
+              </label>
+              <textarea
+                id="subtask-description"
+                className="subtask-form-input subtask-form-textarea"
+                rows={3}
+                placeholder="Optional details, instructions or scope for this subtask..."
+                value={description}
+                onChange={(e) => setDescription(e.target.value)}
+              />
+            </div>
+
             <div className="subtask-form-row-meta">
               <div className="subtask-form-group">
                 <label className="subtask-form-label" htmlFor="subtask-priority">
@@ -237,7 +248,7 @@ const AddEditSubtaskModal = ({
                 </select>
               </div>
 
-              <div className="subtask-form-group">
+              {/* <div className="subtask-form-group">
                 <label className="subtask-form-label" htmlFor="subtask-status">
                   Status
                 </label>
@@ -253,7 +264,7 @@ const AddEditSubtaskModal = ({
                   <option value="completed">Completed</option>
                   <option value="closed">Closed</option>
                 </select>
-              </div>
+              </div> */}
 
               <div className="subtask-form-group">
                 <label className="subtask-form-label" htmlFor="subtask-start-date">
@@ -282,7 +293,6 @@ const AddEditSubtaskModal = ({
               </div>
             </div>
 
-            {/* Row 3: Assignees (Full width for clear tag display and search) */}
             <div className="subtask-form-group">
               <label className="subtask-form-label" htmlFor="subtask-assignees">
                 Assignees
@@ -316,19 +326,67 @@ const AddEditSubtaskModal = ({
               />
             </div>
 
-            {/* Row 4: Description (Full width, compact & sleek) */}
-            <div className="subtask-form-group">
-              <label className="subtask-form-label" htmlFor="subtask-description">
-                Description
-              </label>
-              <textarea
-                id="subtask-description"
-                className="subtask-form-input subtask-form-textarea"
-                rows={2}
-                placeholder="Optional details, instructions or scope for this subtask..."
-                value={description}
-                onChange={(e) => setDescription(e.target.value)}
-              />
+            <div className="subtask-mov-section">
+              <button
+                type="button"
+                className="subtask-mov-toggle"
+                aria-expanded={showMovSection}
+                aria-controls="subtask-mov-fields"
+                onClick={() => {
+                  const shouldExpand = !showMovSection;
+                  setShowMovSection(shouldExpand);
+                  if (shouldExpand && movItems.length === 0) setMovItems(['']);
+                }}
+              >
+                <span className="subtask-mov-toggle-label">
+                  {showMovSection ? <FiChevronDown size={16} /> : <FiChevronRight size={16} />}
+                  <span>Add MOV points</span>
+                  <span className="subtask-mov-optional">Optional</span>
+                </span>
+                {movItems.length > 0 && (
+                  <span className="subtask-mov-count">{movItems.length}</span>
+                )}
+              </button>
+
+              {showMovSection && (
+                <div id="subtask-mov-fields" className="subtask-mov-fields">
+                  <p className="subtask-mov-help">
+                    Define how this subtask will be verified as complete.
+                  </p>
+                  {movItems.map((item, index) => (
+                    <div className="subtask-mov-row" key={`mov-${index}`}>
+                      <input
+                        type="text"
+                        className="subtask-form-input"
+                        value={item}
+                        onChange={(e) => {
+                          const nextItems = [...movItems];
+                          nextItems[index] = e.target.value;
+                          setMovItems(nextItems);
+                        }}
+                        placeholder="Enter a measurable verification point..."
+                        aria-label={`MOV point ${index + 1}`}
+                      />
+                      <button
+                        type="button"
+                        className="subtask-mov-remove"
+                        onClick={() => setMovItems((items) => items.filter((_, i) => i !== index))}
+                        aria-label={`Remove MOV point ${index + 1}`}
+                      >
+                        <FiTrash2 size={16} />
+                      </button>
+                    </div>
+                  ))}
+                  <button
+                    type="button"
+                    className="subtask-mov-add"
+                    onClick={() => setMovItems((items) => [...items, ''])}
+                  >
+                    <FiPlus size={15} />
+                    Add MOV point
+                  </button>
+                </div>
+              )}
             </div>
           </div>
 

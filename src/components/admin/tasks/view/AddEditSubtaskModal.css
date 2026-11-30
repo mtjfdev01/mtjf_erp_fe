@@ -132,7 +132,7 @@
 /* Row Grids */
 .subtask-form-row-header {
   display: grid;
-  grid-template-columns: 1fr 270px;
+  grid-template-columns: 1fr;
   gap: 12px;
   align-items: flex-start;
 }
@@ -208,12 +208,121 @@
 
 .subtask-form-textarea {
   height: auto;
-  min-height: 52px;
-  max-height: 95px;
+  min-height: 76px;
+  max-height: 160px;
   padding: 8px 12px;
   font-family: inherit;
   resize: vertical;
   line-height: 1.45;
+}
+
+.subtask-mov-section {
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.subtask-mov-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  min-height: 42px;
+  padding: 8px 12px;
+  border: 0;
+  background: #f8fafc;
+  color: #334155;
+  cursor: pointer;
+  text-align: left;
+}
+
+.subtask-mov-toggle:hover {
+  background: #f1f5f9;
+}
+
+.subtask-mov-toggle-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.subtask-mov-optional {
+  color: #64748b;
+  font-size: 0.75rem;
+  font-weight: 400;
+}
+
+.subtask-mov-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 6px;
+  border-radius: 9999px;
+  background: #eff6ff;
+  color: #1d4ed8;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.subtask-mov-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  border-top: 1px solid #e2e8f0;
+}
+
+.subtask-mov-help {
+  margin: 0 0 2px;
+  color: #64748b;
+  font-size: 0.8rem;
+}
+
+.subtask-mov-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.subtask-mov-remove,
+.subtask-mov-add {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 36px;
+  border-radius: 7px;
+  cursor: pointer;
+}
+
+.subtask-mov-remove {
+  width: 36px;
+  flex: 0 0 36px;
+  border: 1px solid #fecaca;
+  background: #fff;
+  color: #dc2626;
+}
+
+.subtask-mov-remove:hover {
+  background: #fef2f2;
+}
+
+.subtask-mov-add {
+  align-self: flex-start;
+  padding: 0 10px;
+  border: 1px solid #bfdbfe;
+  background: #eff6ff;
+  color: #1d4ed8;
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.subtask-mov-add:hover {
+  background: #dbeafe;
 }
 
 /* SearchableMultiSelect Overrides for Perfect Form Alignment */

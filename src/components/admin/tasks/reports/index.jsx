@@ -3331,7 +3331,6 @@ const TaskReports = () => {
                                   >
                                     <td className="task-scheduled-name">
                                       <span className="task-scheduled-title" title={task.title}>{task.title}</span>
-                                      <span className="task-scheduled-id">#{task.id}</span>
                                     </td>
                                     <td>
                                       <span className={`task-badge-status task-badge-status--${task.status || 'open'}`}>
