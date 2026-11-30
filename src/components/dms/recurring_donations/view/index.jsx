@@ -19,6 +19,7 @@ import {
   FiTrash2,
   FiPaperclip,
   FiPlus,
+  FiMail,
 } from 'react-icons/fi';
 import { useAuth } from '../../../../context/AuthContext';
 import { hasPermission, isSuperAdmin, canReconcileRecurring } from '../../../../utils/permissions';
@@ -74,6 +75,10 @@ const RecurringDonationView = () => {
   const selectedAttachRef = useRef(null);
   const [selectedAttachPending, setSelectedAttachPending] = useState([]);
   const [showAttachSelected, setShowAttachSelected] = useState(false);
+  const [ledgerTab, setLedgerTab] = useState('installments'); // installments | reminders
+  const [reminderLogs, setReminderLogs] = useState([]);
+  const [reminderLogsLoading, setReminderLogsLoading] = useState(false);
+  const [reminderLogsError, setReminderLogsError] = useState('');
 
   const isFrAdmin = useMemo(() => {
     const role = String(user?.role || '').toLowerCase();
@@ -145,6 +150,56 @@ const RecurringDonationView = () => {
     if (!value) return '-';
     return new Date(value).toLocaleString();
   };
+
+  const formatReminderChannel = (value) => {
+    if (value === 'sent') return 'Sent';
+    if (value === 'not_sent') return 'Not sent';
+    if (value === 'n_a') return 'N/A';
+    return value || '—';
+  };
+
+  const loadReminderLogs = useCallback(async () => {
+    if (!id) return;
+    try {
+      setReminderLogsLoading(true);
+      setReminderLogsError('');
+      const response = await axiosInstance.post(
+        '/recurring-reminder-logs/search',
+        {
+          filters: {
+            recurring_donation_id: Number(id),
+            source: 'ledger_subscription',
+          },
+          pagination: {
+            page: 1,
+            pageSize: 100,
+            sortField: 'created_at',
+            sortOrder: 'DESC',
+          },
+        },
+      );
+      if (response.data?.success) {
+        setReminderLogs(response.data.data || []);
+      } else {
+        setReminderLogs([]);
+        setReminderLogsError(
+          response.data?.message || 'Failed to load reminder history',
+        );
+      }
+    } catch (err) {
+      setReminderLogs([]);
+      setReminderLogsError(
+        err.response?.data?.message || 'Failed to load reminder history',
+      );
+    } finally {
+      setReminderLogsLoading(false);
+    }
+  }, [id]);
+
+  useEffect(() => {
+    if (ledgerTab !== 'reminders') return;
+    loadReminderLogs();
+  }, [ledgerTab, loadReminderLogs]);
 
   const donorLabel = (donor) => {
     if (!donor) return '-';
@@ -969,65 +1024,97 @@ const RecurringDonationView = () => {
 
           <section className="view-section">
             <div className="rd-inst-toolbar">
-              <h3 className="rd-inst-toolbar__title">Installments</h3>
-              <div className="rd-inst-toolbar__actions">
-                {canAddInstallments && (
-                  <button
-                    type="button"
-                    className={`rd-inst-btn ${
-                      showAddInstallments ? 'rd-inst-btn--ghost' : 'rd-inst-btn--soft'
-                    }`}
-                    onClick={() => setShowAddInstallments((v) => !v)}
-                  >
-                    {showAddInstallments ? <FiX size={16} /> : <FiPlus size={16} />}
-                    {showAddInstallments ? 'Close' : 'Add installments'}
-                  </button>
-                )}
-                {canAttachToSelected && (
-                  <button
-                    type="button"
-                    className={`rd-inst-btn ${
-                      showAttachSelected ? 'rd-inst-btn--ghost' : 'rd-inst-btn--ghost'
-                    }`}
-                    onClick={() => setShowAttachSelected((v) => !v)}
-                  >
-                    <FiPaperclip size={15} />
-                    {showAttachSelected
-                      ? 'Close attach'
-                      : `Attach (${selectedIds.size})`}
-                  </button>
-                )}
-                {canMarkPaid && (
-                  <button
-                    type="button"
-                    className="rd-inst-btn rd-inst-btn--success"
-                    disabled={markingPaid || selectedIds.size === 0}
-                    onClick={markSelectedPaid}
-                  >
-                    <FiCheckCircle size={16} />
-                    {markingPaid
-                      ? 'Saving…'
-                      : `Mark as complete (${selectedIds.size})`}
-                  </button>
-                )}
-                {selectedIds.size > 0 && canMarkPaid && (
-                  <span className="rd-inst-toolbar__meta">
-                    Total{' '}
-                    {formatAmount(
-                      selectedPendingAmount,
-                      subscription.currency,
-                    )}
-                  </span>
-                )}
-                {markMessage && (
-                  <span className="rd-inst-toolbar__meta">{markMessage}</span>
-                )}
-                {editMessage && (
-                  <span className="rd-inst-toolbar__meta">{editMessage}</span>
-                )}
+              <div className="rd-inst-tabs" role="tablist">
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={ledgerTab === 'installments'}
+                  className={`rd-inst-tab${
+                    ledgerTab === 'installments' ? ' rd-inst-tab--active' : ''
+                  }`}
+                  onClick={() => setLedgerTab('installments')}
+                >
+                  Installments
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={ledgerTab === 'reminders'}
+                  className={`rd-inst-tab${
+                    ledgerTab === 'reminders' ? ' rd-inst-tab--active' : ''
+                  }`}
+                  onClick={() => setLedgerTab('reminders')}
+                >
+                  <FiMail size={14} style={{ marginRight: 6 }} />
+                  Reminders history
+                </button>
               </div>
+              {ledgerTab === 'installments' ? (
+                <div className="rd-inst-toolbar__actions">
+                  {canAddInstallments && (
+                    <button
+                      type="button"
+                      className={`rd-inst-btn ${
+                        showAddInstallments
+                          ? 'rd-inst-btn--ghost'
+                          : 'rd-inst-btn--soft'
+                      }`}
+                      onClick={() => setShowAddInstallments((v) => !v)}
+                    >
+                      {showAddInstallments ? (
+                        <FiX size={16} />
+                      ) : (
+                        <FiPlus size={16} />
+                      )}
+                      {showAddInstallments ? 'Close' : 'Add installments'}
+                    </button>
+                  )}
+                  {canAttachToSelected && (
+                    <button
+                      type="button"
+                      className="rd-inst-btn rd-inst-btn--ghost"
+                      onClick={() => setShowAttachSelected((v) => !v)}
+                    >
+                      <FiPaperclip size={15} />
+                      {showAttachSelected
+                        ? 'Close attach'
+                        : `Attach (${selectedIds.size})`}
+                    </button>
+                  )}
+                  {canMarkPaid && (
+                    <button
+                      type="button"
+                      className="rd-inst-btn rd-inst-btn--success"
+                      disabled={markingPaid || selectedIds.size === 0}
+                      onClick={markSelectedPaid}
+                    >
+                      <FiCheckCircle size={16} />
+                      {markingPaid
+                        ? 'Saving…'
+                        : `Mark as complete (${selectedIds.size})`}
+                    </button>
+                  )}
+                  {selectedIds.size > 0 && canMarkPaid && (
+                    <span className="rd-inst-toolbar__meta">
+                      Total{' '}
+                      {formatAmount(
+                        selectedPendingAmount,
+                        subscription.currency,
+                      )}
+                    </span>
+                  )}
+                  {markMessage && (
+                    <span className="rd-inst-toolbar__meta">{markMessage}</span>
+                  )}
+                  {editMessage && (
+                    <span className="rd-inst-toolbar__meta">{editMessage}</span>
+                  )}
+                </div>
+              ) : null}
             </div>
-            {showAddInstallments && canAddInstallments && (
+            {ledgerTab === 'installments' &&
+              showAddInstallments &&
+              canAddInstallments && (
               <div className="rd-inst-panel">
                 <div className="rd-inst-panel__head">
                   <div>
@@ -1106,7 +1193,9 @@ const RecurringDonationView = () => {
                 </div>
               </div>
             )}
-            {showAttachSelected && canAttachToSelected && (
+            {ledgerTab === 'installments' &&
+              showAttachSelected &&
+              canAttachToSelected && (
               <div className="rd-inst-panel">
                 <div className="rd-inst-panel__head">
                   <div>
@@ -1151,6 +1240,7 @@ const RecurringDonationView = () => {
                 </div>
               </div>
             )}
+            {ledgerTab === 'installments' ? (
             <div className="table-container">
               <table className="data-table">
                 <thead>
@@ -1402,6 +1492,74 @@ const RecurringDonationView = () => {
                 </tbody>
               </table>
             </div>
+            ) : (
+            <div className="table-container">
+              {reminderLogsError ? (
+                <div className="error-message" style={{ marginBottom: 12 }}>
+                  {reminderLogsError}
+                </div>
+              ) : null}
+              <table className="data-table">
+                <thead>
+                  <tr>
+                    <th>When</th>
+                    <th>Period</th>
+                    <th>Type</th>
+                    <th>Mail</th>
+                    <th>WhatsApp</th>
+                    <th>Amount</th>
+                    <th>Error</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {reminderLogsLoading ? (
+                    <tr>
+                      <td colSpan={7} style={{ textAlign: 'center' }}>
+                        Loading reminder history…
+                      </td>
+                    </tr>
+                  ) : reminderLogs.length ? (
+                    reminderLogs.map((row) => (
+                      <tr key={row.id}>
+                        <td>{formatDate(row.created_at)}</td>
+                        <td>{row.period_key || '—'}</td>
+                        <td style={{ textTransform: 'capitalize' }}>
+                          {row.action_type || 'reminder'}
+                        </td>
+                        <td>{formatReminderChannel(row.mail_status)}</td>
+                        <td>{formatReminderChannel(row.wa_status)}</td>
+                        <td>
+                          {row.amount != null
+                            ? formatAmount(
+                                row.amount,
+                                row.currency || subscription.currency,
+                              )
+                            : '—'}
+                        </td>
+                        <td
+                          style={{
+                            maxWidth: 220,
+                            whiteSpace: 'nowrap',
+                            overflow: 'hidden',
+                            textOverflow: 'ellipsis',
+                          }}
+                          title={row.error_message || ''}
+                        >
+                          {row.error_message || '—'}
+                        </td>
+                      </tr>
+                    ))
+                  ) : (
+                    <tr>
+                      <td colSpan={7} style={{ textAlign: 'center' }}>
+                        No installment reminders recorded yet
+                      </td>
+                    </tr>
+                  )}
+                </tbody>
+              </table>
+            </div>
+            )}
           </section>
         </div>
       </div>
