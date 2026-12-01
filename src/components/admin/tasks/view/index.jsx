@@ -1910,14 +1910,17 @@ const ViewTask = ({
   const activityCount = (task.activities || []).length + (task.comments || []).length;
   const myDisplayName = getUserDisplayName(user);
 
-  const showChecklist = activeTab === 'overview' || activeTab === 'checklist';
+  const showChecklist =
+    hasMovItems && (activeTab === 'overview' || activeTab === 'checklist');
   const showFiles = activeTab === 'overview' || activeTab === 'files';
   const showActivity = activeTab === 'overview' || activeTab === 'activity';
   const showExtras = activeTab === 'overview';
 
   const tabs = [
     { key: 'overview', label: 'Overview' },
-    { key: 'checklist', label: `Checklist ${movDone}/${movTotal}` },
+    ...(hasMovItems
+      ? [{ key: 'checklist', label: `Checklist ${movDone}/${movTotal}` }]
+      : []),
     { key: 'files', label: `Files ${attachmentCount}` },
     { key: 'activity', label: `Activity ${activityCount}` },
     {

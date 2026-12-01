@@ -437,7 +437,7 @@ const AddTask = ({
   const [assignedUsers, setAssignedUsers] = useState([]);
   const [assignedUserDepartments, setAssignedUserDepartments] = useState({});
   const [approverUsers, setApproverUsers] = useState([]);
-  const [movItems, setMovItems] = useState([{ text: '', user_id: null }]);
+  const [movItems, setMovItems] = useState([]);
   const [pendingAttachments, setPendingAttachments] = useState([]);
   const [createAnother, setCreateAnother] = useState(false);
   const attachmentsRef = useRef(null);
@@ -666,7 +666,7 @@ const AddTask = ({
     setAssignedUsers([]);
     setAssignedUserDepartments({});
     setApproverUsers([]);
-    setMovItems([{ text: '', user_id: null }]);
+    setMovItems([]);
     setPendingAttachments([]);
     setTimeout(() => titleRef.current?.focus(), 0);
   };
@@ -775,16 +775,20 @@ const AddTask = ({
           approverUsers && approverUsers.length > 0
             ? approverUsers.map((u) => u.id)
             : undefined,
-        mov_checklist: movItemsClean.map(text => ({
-          text: text.text,
-          checked: false,
-          checked_by_id: null,
-          checked_at: null,
-        })),
-        mov_assignments: movItemsClean.map((item, mov_index) => ({
-          mov_index,
-          user_id: assignedUsers.length === 1 ? assignedUsers[0].id : item.user_id,
-        })),
+        ...(movItemsClean.length > 0
+          ? {
+              mov_checklist: movItemsClean.map((item) => ({
+                text: item.text,
+                checked: false,
+                checked_by_id: null,
+                checked_at: null,
+              })),
+              mov_assignments: movItemsClean.map((item, mov_index) => ({
+                mov_index,
+                user_id: assignedUsers.length === 1 ? assignedUsers[0].id : item.user_id,
+              })),
+            }
+          : {}),
       };
       const res = await axiosInstance.post('/tasks', payload);
       createdTaskData = res?.data?.data || null;
@@ -1124,7 +1128,7 @@ const AddTask = ({
               {/* Done When Section (MOV) */}
               <div className="done-when-section">
                 <div className="done-when-header">
-                  Done when... <span>Means of verification the assignee must tick off</span>
+                  Done when... <span>Optional means of verification for the assignee</span>
                 </div>
 
                 {movItems.map((item, index) => (
@@ -1145,22 +1149,20 @@ const AddTask = ({
                         disabled={submitting || !taskPerms.canCreate}
                       />
                     )}
-                    {movItems.length > 1 && (
-                      <button
-                        type="button"
-                        className="done-when-remove-btn"
-                        onClick={() => handleMovRemove(index)}
-                        title="Remove"
-                        aria-label="Remove condition"
-                      >
-                        ✕
-                      </button>
-                    )}
+                    <button
+                      type="button"
+                      className="done-when-remove-btn"
+                      onClick={() => handleMovRemove(index)}
+                      title="Remove"
+                      aria-label="Remove condition"
+                    >
+                      ✕
+                    </button>
                   </div>
                 ))}
 
                 <button type="button" className="done-when-add-btn" onClick={handleMovAdd}>
-                  <FiPlus /> Add condition
+                  <FiPlus /> Add condition (optional)
                 </button>
               </div>
 

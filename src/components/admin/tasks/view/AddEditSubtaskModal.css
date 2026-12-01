@@ -387,6 +387,40 @@
   z-index: 1050;
 }
 
+.subtask-assignee-option {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.subtask-assignee-option > span:last-child {
+  color: #64748b;
+  font-size: 0.7rem;
+}
+
+.subtask-assignee-details {
+  display: grid;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.subtask-assignee-detail {
+  display: grid;
+  gap: 2px;
+  padding: 8px 10px;
+  border: 1px solid #e2e8f0;
+  border-radius: 7px;
+  background: #f8fafc;
+  color: #475569;
+  font-size: 0.75rem;
+  overflow-wrap: anywhere;
+}
+
+.subtask-assignee-detail strong {
+  color: #1e293b;
+  font-size: 0.8125rem;
+}
+
 /* Footer & Action Buttons */
 .subtask-modal-footer {
   display: flex;
