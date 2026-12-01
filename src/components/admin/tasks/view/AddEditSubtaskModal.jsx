@@ -68,25 +68,29 @@ const AddEditSubtaskModal = ({
         setShowMovSection(existingMovItems.length > 0);
         const meta = Array.isArray(subtaskToEdit.assigned_users_meta)
           ? subtaskToEdit.assigned_users_meta.map((u) => ({
-              id: u.user_id,
+              id: Number(u.user_id),
               first_name: u.first_name || u.name || `User #${u.user_id}`,
               last_name: u.last_name || '',
               department: u.department || '',
+              email: u.email || '',
             }))
           : [];
         const assignedUserIds = Array.isArray(subtaskToEdit.assigned_user_ids)
-          ? subtaskToEdit.assigned_user_ids
+          ? subtaskToEdit.assigned_user_ids.map(Number)
           : [];
-        setSelectedUsers(
-          meta.length > 0
-            ? meta
-            : assignedUserIds.map((id) => ({
+        const usersById = new Map(meta.map((user) => [user.id, user]));
+        assignedUserIds.forEach((id) => {
+          if (!usersById.has(id)) {
+            usersById.set(id, {
                 id,
                 first_name: `User #${id}`,
                 last_name: '',
                 department: '',
-              })),
-        );
+                email: '',
+            });
+          }
+        });
+        setSelectedUsers(Array.from(usersById.values()));
       } else {
         setTitle('');
         setDescription('');
@@ -101,6 +105,68 @@ const AddEditSubtaskModal = ({
       }
     }
   }, [isOpen, subtaskToEdit, defaultParentId]);
+
+  useEffect(() => {
+    if (!isOpen || !subtaskToEdit) return undefined;
+    const userIds = Array.from(
+      new Set(
+        [
+          ...(Array.isArray(subtaskToEdit.assigned_user_ids)
+            ? subtaskToEdit.assigned_user_ids
+            : []),
+          ...(Array.isArray(subtaskToEdit.assigned_users_meta)
+            ? subtaskToEdit.assigned_users_meta.map((user) => user.user_id)
+            : []),
+        ]
+          .map(Number)
+          .filter((id) => Number.isInteger(id) && id > 0),
+      ),
+    );
+    if (userIds.length === 0) return undefined;
+
+    let cancelled = false;
+    const query = userIds.map((id) => `ids=${encodeURIComponent(id)}`).join('&');
+    axiosInstance
+      .get(`/users/by-ids?${query}`)
+      .then((response) => {
+        const users = Array.isArray(response.data)
+          ? response.data
+          : Array.isArray(response.data?.data)
+            ? response.data.data
+            : [];
+        if (cancelled) return;
+        const usersById = new Map(users.map((user) => [Number(user.id), user]));
+        setSelectedUsers((currentUsers) =>
+          currentUsers.map((currentUser) => ({
+            ...currentUser,
+            ...(usersById.get(Number(currentUser.id)) || {}),
+            id: Number(currentUser.id),
+            first_name:
+              usersById.get(Number(currentUser.id))?.first_name ||
+              currentUser.first_name,
+            last_name:
+              usersById.get(Number(currentUser.id))?.last_name ||
+              currentUser.last_name,
+            department:
+              usersById.get(Number(currentUser.id))?.department ||
+              currentUser.department,
+            email:
+              usersById.get(Number(currentUser.id))?.email ||
+              currentUser.email,
+          })),
+        );
+      })
+      .catch((error) => {
+        console.error('Failed to load subtask assignee details:', error);
+        if (!cancelled) {
+          toast.error('Could not load assignee department and email.');
+        }
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [isOpen, subtaskToEdit]);
 
   if (!isOpen) return null;
 
@@ -134,6 +200,7 @@ const AddEditSubtaskModal = ({
         first_name: u.first_name || '',
         last_name: u.last_name || '',
         department: u.department || '',
+        email: u.email || '',
       }));
       const cleanMovItems = movItems.map((item) => item.trim()).filter(Boolean);
 
@@ -189,7 +256,7 @@ const AddEditSubtaskModal = ({
   };
 
   return (
-    <div className="subtask-modal-overlay" onClick={onClose} role="dialog" aria-modal="true">
+    <div className="subtask-modal-overlay" role="dialog" aria-modal="true">
       <div className="subtask-modal-card" onClick={(e) => e.stopPropagation()}>
         <div className="subtask-modal-header">
           <div className="subtask-modal-title-wrap">
@@ -333,25 +400,43 @@ const AddEditSubtaskModal = ({
                 disabled={!canAssign}
                 displayKey="first_name"
                 valueKey="id"
-                itemRenderer={(user) => {
+                renderOption={(user) => {
                   const name = (`${user.first_name || ''} ${user.last_name || ''}`).trim() || user.username || 'User';
                   return (
-                    <div style={{ display: 'flex', flexDirection: 'column' }}>
+                    <div className="subtask-assignee-option">
                       <span style={{ fontWeight: 500 }}>{name}</span>
-                      {user.department && (
-                        <span style={{ fontSize: '11px', color: '#6b7280' }}>
-                          {user.department}
-                        </span>
-                      )}
+                      <span>
+                        {user.department || 'Department unavailable'}
+                        {' · '}
+                        {user.email || 'Email unavailable'}
+                      </span>
                     </div>
                   );
                 }}
-                badgeRenderer={(user) => {
-                  const name = (`${user.first_name || ''} ${user.last_name || ''}`).trim() || user.username || 'User';
-                  return <span>{name}</span>;
-                }}
                 placeholder="Assign users to this subtask..."
               />
+              {selectedUsers.length > 0 && (
+                <div className="subtask-assignee-details" aria-live="polite">
+                  {selectedUsers.map((selectedUser) => {
+                    const name =
+                      (`${selectedUser.first_name || ''} ${selectedUser.last_name || ''}`).trim() ||
+                      selectedUser.username ||
+                      `User #${selectedUser.id}`;
+                    return (
+                      <div
+                        key={selectedUser.id}
+                        className="subtask-assignee-detail"
+                      >
+                        <strong>{name}</strong>
+                        <span>
+                          Department: {selectedUser.department || 'Unavailable'}
+                        </span>
+                        <span>Email: {selectedUser.email || 'Unavailable'}</span>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
             </div>
 
             <div className="subtask-mov-section" hidden={assignmentOnly}>

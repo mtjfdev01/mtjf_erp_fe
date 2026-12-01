@@ -21,6 +21,7 @@ import TaskViewModeSwitch from '../shared/TaskViewModeSwitch';
 import TaskAssigneeFilter from '../shared/TaskAssigneeFilter';
 import useTasksServerQuery from '../shared/useTasksServerQuery';
 import StatusUpdateModal from '../view/StatusUpdateModal';
+import AddEditSubtaskModal from '../view/AddEditSubtaskModal';
 import { isStatusActionAvailable } from '../view/taskStatusConfig';
 import {
   TASK_DEPARTMENT_OPTIONS,
@@ -192,6 +193,7 @@ const TasksList = ({ viewMode = 'kanban', onViewModeChange, refreshNonce = 0 }) 
   const [userNamesById, setUserNamesById] = useState({});
   const [statusUpdatingId, setStatusUpdatingId] = useState(null);
   const [approvalModal, setApprovalModal] = useState(null);
+  const [subtaskModal, setSubtaskModal] = useState(null);
 
   // New UI state
   const [selectedTaskId, setSelectedTaskId] = useState(null);
@@ -734,6 +736,23 @@ const TasksList = ({ viewMode = 'kanban', onViewModeChange, refreshNonce = 0 }) 
     }
   };
 
+  const deleteSubtask = async (parentTaskId, subtask) => {
+    if (!window.confirm(`Delete subtask "${subtask.title}"?`)) return;
+    try {
+      await axiosInstance.delete(`/tasks/${parentTaskId}/subtasks/${subtask.id}`);
+      setTaskSubtasksCache((previous) => ({
+        ...previous,
+        [parentTaskId]: (previous[parentTaskId] || []).filter(
+          (item) => Number(item.id) !== Number(subtask.id),
+        ),
+      }));
+      refresh();
+      toast.success('Subtask deleted.');
+    } catch (e) {
+      toast.error(e.response?.data?.message || 'Failed to delete subtask.');
+    }
+  };
+
   const handleQuickStatusChange = async (task, nextStatus, statusAction = null, actionContext = null) => {
     const canUpdate = taskPerms.canUpdate === true;
     const isAssignee = isTaskAssignedToCurrentUser(task);
@@ -790,7 +809,7 @@ const TasksList = ({ viewMode = 'kanban', onViewModeChange, refreshNonce = 0 }) 
   };
 
   /* ---------- Row action menu items (same rules as before) ---------- */
-  const getActionMenuItems = (task) => {
+  const getActionMenuItems = (task, parentTask = null) => {
     if (task.is_subtask) {
       const subtaskId =
         task.raw_subtask_id ||
@@ -798,6 +817,42 @@ const TasksList = ({ viewMode = 'kanban', onViewModeChange, refreshNonce = 0 }) 
         (typeof task.id === 'string' && task.id.startsWith('subtask-')
           ? task.id.replace('subtask-', '')
           : task.id);
+      const rootTask =
+        parentTask ||
+        task.parent_task ||
+        {
+          id: task.task_id || task.parent_task_id,
+          created_by_id: task.parent_task_created_by_id,
+          assigned_user_ids: task.parent_task_assigned_user_ids,
+          assigned_users_meta: task.parent_task_assigned_users_meta,
+        };
+      const parentTaskId = Number(rootTask.id);
+      const normalizedSubtask = { ...task, id: Number(subtaskId) };
+      const isParentCreator =
+        currentUserId != null &&
+        Number(rootTask.created_by_id) === currentUserId;
+      const isParentAssignee = isTaskAssignedToCurrentUser(rootTask);
+      const isSubtaskAssignee = isTaskAssignedToCurrentUser(normalizedSubtask);
+      const isAdmin = ['admin', 'super_admin'].includes(
+        String(user?.role || '').toLowerCase(),
+      );
+      const canManage =
+        isAdmin ||
+        (taskPerms.canUpdate === true &&
+          (!(isParentAssignee || isSubtaskAssignee) || isParentCreator));
+      const canAssign =
+        isAdmin ||
+        taskPerms.canAssign === true ||
+        (taskPerms.canUpdate === true &&
+          (!(isParentAssignee || isSubtaskAssignee) || isParentCreator));
+      const canDelete =
+        isAdmin ||
+        (taskPerms.canDelete === true &&
+          (!(isParentAssignee || isSubtaskAssignee) || isParentCreator));
+      const status = String(task.status || '').toLowerCase();
+      const canAssignInCurrentState =
+        !['completed', 'closed', 'cancelled'].includes(status);
+
       return [
         {
           icon: <FiEye />,
@@ -807,8 +862,60 @@ const TasksList = ({ viewMode = 'kanban', onViewModeChange, refreshNonce = 0 }) 
             navigate(`${tasksRouteBase}/view/subtask-${subtaskId}`);
           },
           visible: true,
-          disabled: false,
-          title: 'View',
+          disabled: taskPerms.canViewDetail !== true,
+          title:
+            taskPerms.canViewDetail === true
+              ? 'View subtask'
+              : hoverText('view'),
+        },
+        {
+          icon: <FiEdit2 />,
+          label: 'Edit',
+          color: '#1e92f1',
+          onClick:
+            canManage && parentTaskId > 0
+              ? () =>
+                  setSubtaskModal({
+                    taskId: parentTaskId,
+                    subtask: normalizedSubtask,
+                    canAssign,
+                    assignmentOnly: false,
+                  })
+              : undefined,
+          visible: true,
+          disabled: !canManage || parentTaskId <= 0,
+          title: canManage ? 'Edit subtask' : hoverText('update'),
+        },
+        {
+          icon: <FiUsers />,
+          label: 'Assign',
+          color: '#7c3aed',
+          onClick:
+            canAssign && canAssignInCurrentState && parentTaskId > 0
+              ? () =>
+                  setSubtaskModal({
+                    taskId: parentTaskId,
+                    subtask: normalizedSubtask,
+                    canAssign: true,
+                    assignmentOnly: true,
+                  })
+              : undefined,
+          visible: canAssignInCurrentState,
+          disabled: !canAssign || parentTaskId <= 0,
+          title: canAssign ? 'Assign subtask' : hoverText('assign'),
+        },
+        {
+          icon: <FiTrash2 />,
+          label: 'Delete',
+          color: '#e5383b',
+          onClick:
+            canDelete && parentTaskId > 0
+              ? () => deleteSubtask(parentTaskId, normalizedSubtask)
+              : undefined,
+          visible: true,
+          disabled: !canDelete || parentTaskId <= 0,
+          title: canDelete ? 'Delete subtask' : hoverText('delete'),
+          divider: true,
         },
       ];
     }
@@ -893,9 +1000,16 @@ const TasksList = ({ viewMode = 'kanban', onViewModeChange, refreshNonce = 0 }) 
     ];
   };
 
-  const renderRowMenu = (t) => {
-    const isOpen = openMenuId === t.id;
-    const items = getActionMenuItems(t).filter((i) => i.visible);
+  const renderRowMenu = (t, parentTask = null) => {
+    const subtaskId =
+      t.raw_subtask_id ||
+      t.subtask_raw?.id ||
+      (typeof t.id === 'string' && t.id.startsWith('subtask-')
+        ? t.id.replace('subtask-', '')
+        : t.id);
+    const menuId = t.is_subtask ? `subtask-${subtaskId}` : t.id;
+    const isOpen = openMenuId === menuId;
+    const items = getActionMenuItems(t, parentTask).filter((i) => i.visible);
     return (
       <div className="tlx-menu" onClick={(e) => e.stopPropagation()}>
         <button
@@ -907,7 +1021,7 @@ const TasksList = ({ viewMode = 'kanban', onViewModeChange, refreshNonce = 0 }) 
           title="Actions"
           onClick={(e) => {
             e.stopPropagation();
-            setOpenMenuId((id) => (id === t.id ? null : t.id));
+            setOpenMenuId((id) => (id === menuId ? null : menuId));
           }}
         >
           <FiMoreHorizontal />
@@ -1112,6 +1226,15 @@ const TasksList = ({ viewMode = 'kanban', onViewModeChange, refreshNonce = 0 }) 
                       <span className="tlx-subtask-date">
                         {st.due_date.split('T')[0]}
                       </span>
+                    )}
+                    {renderRowMenu(
+                      {
+                        ...st,
+                        is_subtask: true,
+                        raw_subtask_id: st.id,
+                        task_id: t.id,
+                      },
+                      t,
                     )}
                   </div>
                 );
@@ -1690,6 +1813,31 @@ const TasksList = ({ viewMode = 'kanban', onViewModeChange, refreshNonce = 0 }) 
           )}
         </div>
       </div>
+      {subtaskModal && (
+        <AddEditSubtaskModal
+          isOpen
+          onClose={() => setSubtaskModal(null)}
+          onSaved={(updatedSubtask) => {
+            setSubtaskModal(null);
+            if (updatedSubtask?.id) {
+              setTaskSubtasksCache((previous) => ({
+                ...previous,
+                [subtaskModal.taskId]: (previous[subtaskModal.taskId] || []).map(
+                  (item) =>
+                    Number(item.id) === Number(updatedSubtask.id)
+                      ? { ...item, ...updatedSubtask }
+                      : item,
+                ),
+              }));
+            }
+            refresh();
+          }}
+          taskId={subtaskModal.taskId}
+          subtaskToEdit={subtaskModal.subtask}
+          canAssign={subtaskModal.canAssign}
+          assignmentOnly={subtaskModal.assignmentOnly}
+        />
+      )}
     </>
   );
 };
