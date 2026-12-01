@@ -1,4 +1,4 @@
-import React, { useId } from 'react';
+import React, { useEffect, useId, useRef, useState } from 'react';
 import './Modal.css';
 
 function formatModalValue(value) {
@@ -42,9 +42,62 @@ function KeyValueList({ entries }) {
  * @param {string} [props.title]
  * @param {Record<string, unknown>|null} [props.details] — flat key-value map (default mode)
  * @param {Array<{ title?: string; details?: Record<string, unknown> }>} [props.sections] — grouped mode
+ * @param {React.ReactNode} [props.children] — custom body (takes precedence over details/sections)
+ * @param {boolean} [props.wide] — wider dialog for tables/lists
+ * @param {boolean} [props.draggable] — drag by the title bar
+ * @param {string} [props.panelClassName] — extra class on the dialog panel
  */
-const Modal = ({ open, onClose, details, title, sections }) => {
+const Modal = ({
+  open,
+  onClose,
+  details,
+  title,
+  sections,
+  children,
+  wide = false,
+  draggable = false,
+  panelClassName = '',
+}) => {
   const titleId = useId();
+  const panelRef = useRef(null);
+  const dragStateRef = useRef(null);
+  const [offset, setOffset] = useState({ x: 0, y: 0 });
+  const [dragging, setDragging] = useState(false);
+
+  useEffect(() => {
+    if (!open) {
+      setOffset({ x: 0, y: 0 });
+      setDragging(false);
+      dragStateRef.current = null;
+    }
+  }, [open]);
+
+  useEffect(() => {
+    if (!draggable || !dragging) return undefined;
+
+    const onPointerMove = (event) => {
+      const state = dragStateRef.current;
+      if (!state) return;
+      setOffset({
+        x: state.originX + (event.clientX - state.startX),
+        y: state.originY + (event.clientY - state.startY),
+      });
+    };
+
+    const onPointerUp = () => {
+      dragStateRef.current = null;
+      setDragging(false);
+    };
+
+    window.addEventListener('pointermove', onPointerMove);
+    window.addEventListener('pointerup', onPointerUp);
+    window.addEventListener('pointercancel', onPointerUp);
+    return () => {
+      window.removeEventListener('pointermove', onPointerMove);
+      window.removeEventListener('pointerup', onPointerUp);
+      window.removeEventListener('pointercancel', onPointerUp);
+    };
+  }, [draggable, dragging]);
 
   if (!open) return null;
 
@@ -57,7 +110,11 @@ const Modal = ({ open, onClose, details, title, sections }) => {
 
   let bodyContent;
 
-  if (useSections) {
+  if (children != null) {
+    bodyContent = (
+      <div className="custom-modal-body custom-modal-body--custom">{children}</div>
+    );
+  } else if (useSections) {
     const blocks = sections
       .map((section, idx) => {
         if (!section || typeof section !== 'object') return null;
@@ -103,13 +160,40 @@ const Modal = ({ open, onClose, details, title, sections }) => {
     );
   }
 
+  const startDrag = (event) => {
+    if (!draggable || event.button !== 0) return;
+    if (event.target?.closest?.('.custom-modal-close')) return;
+    event.preventDefault();
+    dragStateRef.current = {
+      startX: event.clientX,
+      startY: event.clientY,
+      originX: offset.x,
+      originY: offset.y,
+    };
+    setDragging(true);
+  };
+
   return (
     <div className="custom-modal-overlay">
       <div
-        className="custom-modal-content"
+        ref={panelRef}
+        className={[
+          'custom-modal-content',
+          wide ? 'custom-modal-content--wide' : '',
+          draggable ? 'custom-modal-content--draggable' : '',
+          dragging ? 'custom-modal-content--dragging' : '',
+          panelClassName,
+        ]
+          .filter(Boolean)
+          .join(' ')}
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
+        style={
+          draggable
+            ? { transform: `translate(${offset.x}px, ${offset.y}px)` }
+            : undefined
+        }
       >
         <button
           type="button"
@@ -119,7 +203,13 @@ const Modal = ({ open, onClose, details, title, sections }) => {
         >
           &times;
         </button>
-        <h2 id={titleId}>{title || 'Details'} : </h2>
+        <h2
+          id={titleId}
+          className={draggable ? 'custom-modal-title custom-modal-title--drag' : undefined}
+          onPointerDown={draggable ? startDrag : undefined}
+        >
+          {title || 'Details'} : 
+        </h2>
         {bodyContent}
       </div>
     </div>

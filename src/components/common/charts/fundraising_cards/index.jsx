@@ -97,6 +97,7 @@ const TONE_BY_KEY = {
 /**
  * KPI card (icon + title + big value + subtitle).
  * Optional `to` wraps the card in a Link.
+ * Optional `onClick` makes the card a button (details popup).
  */
 const FundraisingCard = ({
   title,
@@ -107,6 +108,7 @@ const FundraisingCard = ({
   icon: Icon,
   tone = 'slate',
   to = null,
+  onClick = null,
 }) => {
   const compact = formatValue(value, isCurrency);
   const full = fullValue(value, isCurrency);
@@ -128,13 +130,27 @@ const FundraisingCard = ({
     </>
   );
 
-  const classes = `fundraising-card fundraising-card--tone-${tone}${to ? ' fundraising-card--link' : ''} ${className}`.trim();
+  const interactive = Boolean(to || onClick);
+  const classes = `fundraising-card fundraising-card--tone-${tone}${interactive ? ' fundraising-card--link' : ''}${onClick && !to ? ' fundraising-card--clickable' : ''} ${className}`.trim();
 
   if (to) {
     return (
       <Link to={to} className={classes} title={`Open ${title}`}>
         {body}
       </Link>
+    );
+  }
+
+  if (onClick) {
+    return (
+      <button
+        type="button"
+        className={classes}
+        title={`View ${title} details`}
+        onClick={onClick}
+      >
+        {body}
+      </button>
     );
   }
 
@@ -145,6 +161,7 @@ const FundraisingCard = ({
  * Props.cards: shape from API data.cards
  * Optional cardKeys: when provided, only those KPI keys are rendered (order preserved).
  * Optional cardLinks: map of card key → route path.
+ * Optional onCardClick(key, meta): when set (and no link for that key), card opens details.
  */
 const FundraisingCards = ({
   cards,
@@ -152,6 +169,7 @@ const FundraisingCards = ({
   className = '',
   cardKeys = null,
   cardLinks = null,
+  onCardClick = null,
 }) => {
   if (!cards) return null;
 
@@ -227,6 +245,11 @@ const FundraisingCards = ({
             icon={ICON_BY_KEY[key]}
             tone={TONE_BY_KEY[key]}
             to={cardLinks?.[key] || null}
+            onClick={
+              !cardLinks?.[key] && typeof onCardClick === 'function'
+                ? () => onCardClick(key, { label, isCurrency, subtitle })
+                : null
+            }
           />
         ))}
       </div>

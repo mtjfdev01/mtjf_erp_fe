@@ -25,11 +25,42 @@
   box-shadow: var(--shadow-lg);
 }
 
-.custom-modal-content h2 {
+.custom-modal-content--wide {
+  min-width: min(920px, 92vw);
+  width: min(920px, 92vw);
+}
+
+.custom-modal-body--custom {
+  margin-top: 0.5rem;
+}
+
+.custom-modal-content h2,
+.custom-modal-title {
   margin: 0 0 8px;
   padding-right: 2rem;
   font-size: 1.25rem;
   color: var(--color-text-primary);
+}
+
+.custom-modal-content--draggable {
+  will-change: transform;
+  touch-action: none;
+}
+
+.custom-modal-title--drag {
+  cursor: grab;
+  user-select: none;
+  padding-top: 0.25rem;
+  padding-bottom: 0.5rem;
+  margin: -0.25rem -0.5rem 8px;
+  padding-left: 0.5rem;
+  padding-right: 2.5rem;
+  border-radius: 6px;
+}
+
+.custom-modal-content--dragging,
+.custom-modal-content--dragging .custom-modal-title--drag {
+  cursor: grabbing;
 }
 
 .custom-modal-close {

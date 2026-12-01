@@ -14,9 +14,13 @@ import {
   FiSidebar,
   FiList,
   FiClock,
+  FiCalendar,
+  FiRefreshCw,
+  FiLayers,
 } from 'react-icons/fi';
 import { BsFillBuildingsFill } from 'react-icons/bs';
 import { FaWhatsapp } from 'react-icons/fa';
+import { GiPayMoney } from 'react-icons/gi';
 import axiosInstance from '../../../../utils/axios';
 import { useAuth } from '../../../../context/AuthContext';
 import {
@@ -401,6 +405,114 @@ const ViewOrganization = () => {
 
   const tree = org.branch_tree || [];
   const addressText = [org.address, org.city, org.country].filter(Boolean).join(', ');
+  const stats = {
+    total_donations: org.donation_stats?.total_donations ?? 0,
+    total_donated: org.donation_stats?.total_donated ?? 0,
+    currency:
+      org.donation_stats?.currency ||
+      org.donation_stats?.last_donation?.currency ||
+      'PKR',
+    first_donation: org.donation_stats?.first_donation || null,
+    last_donation: org.donation_stats?.last_donation || null,
+  };
+  const currency = stats.currency || stats.last_donation?.currency || 'PKR';
+  const recurringActive = !!org.donation_stats?.recurring_active;
+
+  const formatMoney = (amount, currencyCode) => {
+    const code = (currencyCode || 'PKR').toUpperCase();
+    const n = Number(amount || 0);
+    return `${code} ${n.toLocaleString('en-US')}`;
+  };
+
+  const formatShortDate = (value) => {
+    if (!value) return '—';
+    const date = new Date(value);
+    if (Number.isNaN(date.getTime())) return '—';
+    return date.toLocaleDateString('en-GB', {
+      day: '2-digit',
+      month: 'short',
+      year: 'numeric',
+    });
+  };
+
+  const donationStatsCards = (
+    <>
+      <div className="donor-crm-stat">
+        <span className="donor-crm-stat__icon donor-crm-stat__icon--blue">
+          <FiLayers />
+        </span>
+        <div className="donor-crm-stat__body">
+          <span className="donor-crm-stat__label">Total Donations</span>
+          <span className="donor-crm-stat__value">
+            {Number(stats.total_donations || 0).toLocaleString('en-US')}
+          </span>
+        </div>
+      </div>
+      <div className="donor-crm-stat">
+        <span className="donor-crm-stat__icon donor-crm-stat__icon--green">
+          <GiPayMoney />
+        </span>
+        <div className="donor-crm-stat__body">
+          <span className="donor-crm-stat__label">Total Donated</span>
+          <span className="donor-crm-stat__value">
+            {formatMoney(stats.total_donated, currency)}
+          </span>
+        </div>
+      </div>
+      <div className="donor-crm-stat">
+        <span className="donor-crm-stat__icon donor-crm-stat__icon--mint">
+          <FiCalendar />
+        </span>
+        <div className="donor-crm-stat__body">
+          <span className="donor-crm-stat__label">Last Donation</span>
+          <span className="donor-crm-stat__value donor-crm-stat__value--sm">
+            {stats.last_donation
+              ? `${formatShortDate(stats.last_donation.date)}, ${formatMoney(
+                  stats.last_donation.amount,
+                  stats.last_donation.currency || currency,
+                )}`
+              : '—'}
+          </span>
+        </div>
+      </div>
+      <div className="donor-crm-stat">
+        <span className="donor-crm-stat__icon donor-crm-stat__icon--purple">
+          <FiCalendar />
+        </span>
+        <div className="donor-crm-stat__body">
+          <span className="donor-crm-stat__label">First Donation</span>
+          <span className="donor-crm-stat__value donor-crm-stat__value--sm">
+            {stats.first_donation?.date
+              ? formatShortDate(stats.first_donation.date)
+              : '—'}
+          </span>
+        </div>
+      </div>
+      <div className="donor-crm-stat">
+        <span
+          className={`donor-crm-stat__icon ${
+            recurringActive
+              ? 'donor-crm-stat__icon--green'
+              : 'donor-crm-stat__icon--muted'
+          }`}
+        >
+          <FiRefreshCw />
+        </span>
+        <div className="donor-crm-stat__body">
+          <span className="donor-crm-stat__label">Recurring Status</span>
+          <span
+            className={`donor-crm-stat__value ${
+              recurringActive
+                ? 'donor-profile-stat__value--active'
+                : 'donor-profile-stat__value--inactive'
+            }`}
+          >
+            {recurringActive ? 'Active' : 'Inactive'}
+          </span>
+        </div>
+      </div>
+    </>
+  );
 
   return (
     <>
@@ -589,6 +701,14 @@ const ViewOrganization = () => {
                     </div>
                   )}
                 </div>
+              </section>
+
+              <section
+                className="donor-crm-stats-bar donor-crm-stats-bar--in-info"
+                aria-label="Donation summary"
+                aria-hidden={!infoExpanded}
+              >
+                {donationStatsCards}
               </section>
 
               <section className="donor-crm-card org-people-card">
@@ -889,10 +1009,10 @@ const ViewOrganization = () => {
 
               {mainTab === 'donations' ? (
                 <OnlineDonationsList
-                  key={`csr-donations-embed-${id}-${selectedPocId || 'all'}`}
+                  key={`csr-donations-embed-${id}`}
                   embedded
                   embeddedCsrDonorId={id}
-                  embeddedCsrPocId={selectedPocId || null}
+                  embeddedChannel="csr"
                 />
               ) : mainTab === 'edit-org' ? (
                 <EditOrganization
@@ -1245,6 +1365,10 @@ const ViewOrganization = () => {
                 </>
               ) : (
                 <>
+                  <section className="donor-crm-stats-bar" aria-label="Donation summary">
+                    {donationStatsCards}
+                  </section>
+
                   <DonorPipelinePanel
                     csrDonorId={Number(id)}
                     currentStage={

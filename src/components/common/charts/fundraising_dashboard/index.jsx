@@ -1,4 +1,6 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useCallback } from 'react';
+import { Link } from 'react-router-dom';
+import { FiEye } from 'react-icons/fi';
 import axiosInstance from '../../../../utils/axios';
 import usePersistedFilters from '../../../../hooks/usePersistedFilters';
 import FundraisingCards from '../fundraising_cards';
@@ -6,9 +8,15 @@ import CumulativeChart from '../cumulative_chart';
 import OverviewComparisonChart from '../overview_comparison_chart';
 import RaisedEachMonthChart from '../raised_each_month_chart';
 import DoughnutChart from '../doughnut_chart';
+import Modal from '../../Modal';
+import Pagination from '../../Pagination';
+import ActionMenu from '../../ActionMenu';
+import ActionsColumnHeader from '../../table/ActionsColumnHeader';
+import ViewDonor from '../../../dms/donors/view';
 import { DateFilter, DateRangeFilter, CollapsibleFilters } from '../../filters';
 import { SearchButton, ClearButton } from '../../filters/index';
 import './styles.css';
+import '../../../dms/reports/donor_retention_recurring/donorRetentionRecurring.css';
 
 const DEFAULT_MONTHS = 24;
 
@@ -81,6 +89,7 @@ function mapApiToCharts(apiData) {
 const FundraisingDashboard = ({
   months = DEFAULT_MONTHS,
   apiEndpoint = '/dashboard/fundraising-overview',
+  detailsEndpoint = '/dashboard/fundraising-overview/details',
   storageKeyPrefix = 'fundraising-dashboard',
   cardsTitle = 'Fundraising overview',
   cardKeys = null,
@@ -91,6 +100,7 @@ const FundraisingDashboard = ({
   showOverviewComparison = true,
   showRecurringAnalyticsDoughnuts = false,
   cardLinks = null,
+  enableCardDetails = true,
   /** When provided (with PageHeader filter toggle), controls collapsible filters panel. */
   filtersOpen = true,
 }) => {
@@ -118,6 +128,16 @@ const FundraisingDashboard = ({
     `${storageKeyPrefix}:applied`,
     EMPTY_FILTERS,
   );
+
+  const [detailOpen, setDetailOpen] = useState(false);
+  const [detailCard, setDetailCard] = useState(null);
+  const [detailLoading, setDetailLoading] = useState(false);
+  const [detailError, setDetailError] = useState('');
+  const [detailData, setDetailData] = useState(null);
+  const [detailPage, setDetailPage] = useState(1);
+  const [detailPageSize, setDetailPageSize] = useState(25);
+  /** Nested record view inside the card popup (donor journey, etc.). */
+  const [recordView, setRecordView] = useState(null);
 
   const handleFilterChange = (key, value) => {
     setTempFilters((prev) => ({ ...prev, [key]: value }));
@@ -273,6 +293,202 @@ const FundraisingDashboard = ({
     return () => { cancelled = true; };
   }, [apiParams, apiEndpoint]);
 
+  const fetchCardDetails = useCallback(
+    async (card, page = 1, pageSize = 25) => {
+      if (!card) return;
+      try {
+        setDetailLoading(true);
+        setDetailError('');
+        const params = {
+          ...apiParams,
+          card,
+          page,
+          pageSize,
+        };
+        if (String(apiEndpoint).includes('recurring-performance')) {
+          params.recurring_only = true;
+        }
+        const res = await axiosInstance.get(detailsEndpoint, { params });
+        if (res.data?.success && res.data?.data) {
+          setDetailData(res.data.data);
+        } else {
+          setDetailData(null);
+          setDetailError(res.data?.message || 'Could not load details.');
+        }
+      } catch (err) {
+        setDetailData(null);
+        setDetailError(
+          err?.response?.data?.message ||
+            err.message ||
+            'Could not load details.',
+        );
+      } finally {
+        setDetailLoading(false);
+      }
+    },
+    [apiParams, apiEndpoint, detailsEndpoint],
+  );
+
+  useEffect(() => {
+    if (!detailOpen || !detailCard) return;
+    fetchCardDetails(detailCard, detailPage, detailPageSize);
+  }, [detailOpen, detailCard, detailPage, detailPageSize, fetchCardDetails]);
+
+  const openCardDetails = (card) => {
+    if (!card || !enableCardDetails) return;
+    setDetailCard(card);
+    setDetailPage(1);
+    setDetailData(null);
+    setDetailError('');
+    setRecordView(null);
+    setDetailOpen(true);
+  };
+
+  const closeCardDetails = () => {
+    setDetailOpen(false);
+    setDetailCard(null);
+    setDetailData(null);
+    setDetailError('');
+    setRecordView(null);
+  };
+
+  const openRecordView = (row) => {
+    if (!row) return;
+    if (row.donor_id) {
+      setRecordView({
+        type: 'donor',
+        id: row.donor_id,
+        title: row.donor_name
+          ? `Donor Journey · ${row.donor_name}`
+          : `Donor Journey · #${row.donor_id}`,
+      });
+      return;
+    }
+    // Fallback: show the selected row fields in the same popup
+    const details = {};
+    Object.entries(row).forEach(([key, value]) => {
+      if (
+        value == null ||
+        value === '' ||
+        key === 'link' ||
+        key === 'donation_link' ||
+        typeof value === 'object'
+      ) {
+        return;
+      }
+      details[key] = String(value);
+    });
+    setRecordView({
+      type: 'row',
+      title: row.title || row.box_code || row.donor_name || 'Record details',
+      details,
+    });
+  };
+
+  const getRowActions = (row) => [
+    {
+      icon: <FiEye />,
+      label: row.donor_id ? 'View Journey' : 'View',
+      color: '#45cc49',
+      onClick: () => openRecordView(row),
+      visible: true,
+    },
+  ];
+
+  const detailColumns = detailData?.columns || [];
+  const detailRows = detailData?.rows || [];
+  const detailPagination = detailData?.pagination || {};
+  const detailSummary = detailData?.summary || null;
+
+  const displayColumns = detailColumns.filter(
+    (col) => col.key !== 'email' && col.key !== 'phone',
+  );
+
+  const donorInitials = (name) => {
+    const parts = String(name || '')
+      .trim()
+      .split(/\s+/)
+      .filter(Boolean);
+    if (!parts.length) return '?';
+    if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+    return `${parts[0][0] || ''}${parts[1][0] || ''}`.toUpperCase();
+  };
+
+  const isAmountCol = (key) =>
+    key === 'amount' ||
+    key === 'ly_amount' ||
+    key === 'lifetime_amount' ||
+    key === 'plan_amount' ||
+    key === 'paid_total';
+
+  const renderCell = (row, col) => {
+    const value = row?.[col.key];
+
+    if (col.key === 'donor_name') {
+      const name = value || (row.donor_id ? `Donor #${row.donor_id}` : '—');
+      const meta = [row.email, row.phone].filter(Boolean).join(' · ');
+      const identity = (
+        <div className="drr-detail-donor">
+          <span className="drr-detail-donor__avatar" aria-hidden>
+            {donorInitials(name)}
+          </span>
+          <span className="drr-detail-donor__text">
+            <span className="drr-detail-donor__name">{String(name)}</span>
+            {meta ? <span className="drr-detail-donor__meta">{meta}</span> : null}
+          </span>
+        </div>
+      );
+      if (row.link) {
+        return (
+          <Link
+            to={row.link}
+            className="drr-detail-link drr-detail-link--block"
+            onClick={(e) => e.stopPropagation()}
+          >
+            {identity}
+          </Link>
+        );
+      }
+      return identity;
+    }
+
+    if (col.key === 'title' || col.key === 'box_code' || col.key === 'shop_name') {
+      if (value == null || value === '') return <span className="drr-detail-empty">—</span>;
+      if (row.link) {
+        return (
+          <Link to={row.link} className="drr-detail-link" onClick={(e) => e.stopPropagation()}>
+            {String(value)}
+          </Link>
+        );
+      }
+      return String(value);
+    }
+
+    if (value == null || value === '') return <span className="drr-detail-empty">—</span>;
+
+    if (isAmountCol(col.key)) {
+      return <span className="drr-detail-amount">{String(value)}</span>;
+    }
+
+    if (col.key === 'status') {
+      return <span className="drr-detail-pill">{String(value)}</span>;
+    }
+
+    if (
+      col.key === 'date' ||
+      col.key === 'last_gift' ||
+      col.key === 'first_gift' ||
+      col.key === 'created_at' ||
+      col.key === 'paid_on' ||
+      col.key === 'start_date' ||
+      col.key === 'active_since'
+    ) {
+      return <span className="drr-detail-date">{String(value)}</span>;
+    }
+
+    return String(value);
+  };
+
   return (
     <div className="fundraising-charts-demo">
       {!isForbidden && (
@@ -318,6 +534,7 @@ const FundraisingDashboard = ({
               title={cardsTitle}
               cardKeys={cardKeys}
               cardLinks={cardLinks}
+              onCardClick={enableCardDetails ? openCardDetails : null}
             />
           </div>
 
@@ -428,6 +645,188 @@ const FundraisingDashboard = ({
             : (error || 'Failed to load fundraising data.')}
         </div>
         )}
+
+      <Modal
+        open={detailOpen}
+        onClose={closeCardDetails}
+        title={
+          recordView?.title ||
+          detailData?.title ||
+          'Card details'
+        }
+        wide
+        draggable
+        panelClassName={`drr-detail-modal${recordView ? ' drr-detail-modal--record' : ''}`}
+      >
+        <div className="drr-detail-panel">
+          {recordView ? (
+            <div className="drr-detail-record">
+              <button
+                type="button"
+                className="drr-detail-record__back"
+                onClick={() => setRecordView(null)}
+              >
+                ← Back to list
+              </button>
+              {recordView.type === 'donor' ? (
+                <div className="drr-detail-record__embed">
+                  <ViewDonor
+                    embedded
+                    embeddedDonorId={recordView.id}
+                    onBack={() => setRecordView(null)}
+                  />
+                </div>
+              ) : (
+                <ul className="drr-detail-record__kv">
+                  {Object.entries(recordView.details || {}).map(([key, value]) => (
+                    <li key={key}>
+                      <span className="drr-detail-record__kv-key">{key}</span>
+                      <strong>{value}</strong>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          ) : (
+            <>
+              {detailData?.subtitle ? (
+                <p className="drr-detail-subtitle">{detailData.subtitle}</p>
+              ) : null}
+
+              {detailLoading ? (
+                <div className="drr-detail-loading">
+                  <div className="drr-detail-loading__spinner" />
+                  <p>Loading details…</p>
+                </div>
+              ) : null}
+
+              {!detailLoading && detailError ? (
+                <div className="drr-error">{detailError}</div>
+              ) : null}
+
+              {!detailLoading && !detailError ? (
+                <>
+                  {detailSummary ? (
+                    <div className="drr-detail-summary">
+                      <div className="drr-detail-summary__item drr-detail-summary__item--count">
+                        <span>Records</span>
+                        <strong>
+                          {detailSummary.total_count_formatted ||
+                            Number(detailSummary.total_count || 0).toLocaleString(
+                              'en-US',
+                            )}
+                        </strong>
+                      </div>
+                      {detailSummary.total_amount_formatted ? (
+                        <div className="drr-detail-summary__item drr-detail-summary__item--amount">
+                          <span>
+                            {detailSummary.total_amount_label || 'Total collection'}
+                          </span>
+                          <strong>{detailSummary.total_amount_formatted}</strong>
+                        </div>
+                      ) : null}
+                    </div>
+                  ) : null}
+
+                  <div className="drr-detail-list">
+                    <div className="drr-detail-list__head">
+                      <h3>Breakdown</h3>
+                      <span>
+                        Page {Number(detailPagination.page || detailPage)} of{' '}
+                        {Number(detailPagination.totalPages || 1)}
+                      </span>
+                    </div>
+
+                    <div className="table-container drr-detail-table-wrap">
+                      <table className="data-table drr-detail-table">
+                        <thead>
+                          <tr>
+                            {displayColumns.map((col) => (
+                              <th
+                                key={col.key}
+                                className={
+                                  isAmountCol(col.key)
+                                    ? 'drr-detail-th--amount'
+                                    : undefined
+                                }
+                              >
+                                {col.label}
+                              </th>
+                            ))}
+                            <ActionsColumnHeader />
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {detailRows.length ? (
+                            detailRows.map((row, idx) => (
+                              <tr
+                                key={
+                                  row.id ||
+                                  row.donor_id ||
+                                  row.plan_id ||
+                                  row.box_id ||
+                                  idx
+                                }
+                              >
+                                {displayColumns.map((col) => (
+                                  <td
+                                    key={col.key}
+                                    className={
+                                      isAmountCol(col.key)
+                                        ? 'drr-detail-td--amount'
+                                        : col.key === 'donor_name'
+                                          ? 'drr-detail-td--donor'
+                                          : undefined
+                                    }
+                                  >
+                                    {renderCell(row, col)}
+                                  </td>
+                                ))}
+                                <td
+                                  className="table-actions"
+                                  onClick={(e) => e.stopPropagation()}
+                                >
+                                  <ActionMenu actions={getRowActions(row)} />
+                                </td>
+                              </tr>
+                            ))
+                          ) : (
+                            <tr>
+                              <td colSpan={Math.max(2, displayColumns.length + 1)}>
+                                <div className="drr-detail-empty-state">
+                                  No records found for this card
+                                </div>
+                              </td>
+                            </tr>
+                          )}
+                        </tbody>
+                      </table>
+                    </div>
+
+                    {detailPagination.totalItems > 0 ? (
+                      <div className="drr-detail-pagination">
+                        <Pagination
+                          currentPage={Number(detailPagination.page || detailPage)}
+                          totalPages={Number(detailPagination.totalPages || 1)}
+                          onPageChange={setDetailPage}
+                          pageSize={Number(
+                            detailPagination.pageSize || detailPageSize,
+                          )}
+                          onPageSizeChange={(size) => {
+                            setDetailPageSize(size);
+                            setDetailPage(1);
+                          }}
+                          totalItems={Number(detailPagination.totalItems || 0)}
+                        />
+                      </div>
+                    ) : null}
+                  </div>
+                </>
+              ) : null}
+            </>
+          )}
+        </div>
+      </Modal>
     </div>
   );
 };

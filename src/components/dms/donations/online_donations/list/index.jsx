@@ -82,17 +82,26 @@ const OnlineDonationsList = ({
     (!embeddedChannel && location.pathname.includes('/donations/offline_donations'));
   const isOnlineRoute =
     embeddedChannel === 'online' ||
-    (!embeddedChannel && location.pathname.includes('/donations/online_donations'));
+    (!embeddedChannel &&
+      !urlCsrDonorId &&
+      location.pathname.includes('/donations/online_donations'));
+  const isCsrChannel =
+    embeddedChannel === 'csr' ||
+    Boolean(urlCsrDonorId) ||
+    isCsrDonationsHubRoute ||
+    isCsrDonorScopedRoute;
   const donationRoutes = useMemo(
     () =>
       getDonationListRoutes(location, {
         csrDonorId: urlCsrDonorId || routeCsrDonorId,
         channel: embedded
-          ? urlCsrDonorId
+          ? urlCsrDonorId || embeddedChannel === 'csr'
             ? 'csr'
-            : embeddedChannel === 'offline'
+            : isOfflineRoute
               ? 'offline'
-              : 'online'
+              : isOnlineRoute
+                ? 'online'
+                : 'online'
           : isInKindDonationsRoute
             ? 'in_kind'
             : undefined,
@@ -103,6 +112,8 @@ const OnlineDonationsList = ({
       urlCsrDonorId,
       embedded,
       embeddedChannel,
+      isOfflineRoute,
+      isOnlineRoute,
       isInKindDonationsRoute,
     ],
   );
@@ -418,8 +429,11 @@ const OnlineDonationsList = ({
       const donorIdForFilter = urlDonorId || appliedFilters.donor_id;
       const csrDonorIdForFilter =
         urlCsrDonorId || appliedFilters.csr_donor_id || null;
+      // Specific donor / CSR org profile (not the CSR donations hub)
+      const isProfileScopedList = Boolean(donorIdForFilter || csrDonorIdForFilter);
+      // Profile OR any CSR list — skip Online/Offline channel exclusivity filters
       const isEntityScopedList = Boolean(
-        donorIdForFilter || csrDonorIdForFilter || isCsrDonationsRoute,
+        isProfileScopedList || isCsrDonationsRoute,
       );
       // Use relationsFilters directly from applied filters
       const relationsFiltersPayload = appliedFilters.relationsFilters || {};
@@ -428,8 +442,11 @@ const OnlineDonationsList = ({
       // Online / Offline: no CSR, no In Kind
       // CSR: CSR only, no In Kind (In Kind card owns those)
       // In Kind: method=in_kind only
+      // Donor/CSR *profile*: no channel filter (show all gifts for that entity)
       let routeChannelFilters = {};
       if (isInKindDonationsRoute) {
+        routeChannelFilters = {};
+      } else if (isProfileScopedList) {
         routeChannelFilters = {};
       } else if (isCsrDonationsRoute) {
         routeChannelFilters = { _exclude_in_kind: true };
@@ -447,11 +464,14 @@ const OnlineDonationsList = ({
         };
       }
 
+      // Channel hub lists (Online / Offline / CSR / In Kind) default to dashboard period.
+      // Donor / CSR *profile* embeds should show that entity's full history (all channels).
       const useDashboardPeriod =
-        isOnlineRoute ||
-        isOfflineRoute ||
-        isInKindDonationsRoute ||
-        isCsrDonationsRoute;
+        !isProfileScopedList &&
+        (isOnlineRoute ||
+          isOfflineRoute ||
+          isInKindDonationsRoute ||
+          isCsrDonationsHubRoute);
 
       const filterPayload = {
         pagination: {
@@ -490,13 +510,28 @@ const OnlineDonationsList = ({
             };
           })(),
           
-          // Donor filter - always use URL donor_id if present
-          donor_id: donorIdForFilter,
+          // Individual donor profile → donor_id. CSR donor profile → organization_id
+          // (CSR gifts often use an auto-created individual donor_id; do not filter by that.)
+          ...(csrDonorIdForFilter
+            ? {
+                organization_id: csrDonorIdForFilter,
+                _csr_donor_id: csrDonorIdForFilter,
+                _profile_donations: true,
+              }
+            : donorIdForFilter
+              ? {
+                  donor_id: donorIdForFilter,
+                  _profile_donations: true,
+                }
+              : {}),
           ...(isCsrDonationsHubRoute && !csrDonorIdForFilter
             ? { _csr_donations_only: true }
             : {}),
-          ...(csrDonorIdForFilter
-            ? { _csr_donor_id: csrDonorIdForFilter }
+          // When a POC is selected on CSR profile, narrow to that contact (+ legacy donor)
+          ...(urlCsrPocId ? { _csr_poc_id: urlCsrPocId } : {}),
+          // Non-entity profile embeds (legacy path)
+          ...(!csrDonorIdForFilter && !donorIdForFilter && isProfileScopedList
+            ? { _profile_donations: true }
             : {}),
 
           ...appendTeamFilterParams({}, appliedFilters),
@@ -1351,7 +1386,11 @@ const OnlineDonationsList = ({
                     <td colSpan={
                       isCsrDonationsRoute ? 10 : 9
                     } className="no-data">
-                      No donations found
+                      {isCsrChannel
+                        ? 'No CSR donations found'
+                        : isOfflineRoute
+                          ? 'No offline donations found'
+                          : 'No donations found'}
                     </td>
                   </tr>
                 ) : (
@@ -1508,7 +1547,15 @@ const OnlineDonationsList = ({
           {donations.length === 0 && totalItems === 0 && (
             <div className="empty-state">
               <div className="empty-state-icon">💰</div>
-              <div className="empty-state-text">No online donations found</div>
+              <div className="empty-state-text">
+                {isCsrChannel
+                  ? 'No CSR donations found'
+                  : isOfflineRoute
+                    ? 'No offline donations found'
+                    : isInKindDonationsRoute
+                      ? 'No in-kind donations found'
+                      : 'No online donations found'}
+              </div>
               <div className="empty-state-subtext">Donations will appear here once they are received</div>
             </div>
           )}

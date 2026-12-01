@@ -925,7 +925,8 @@ const ViewDonor = ({
                   key={`donor-donations-embed-${id}`}
                   embedded
                   embeddedDonorId={id}
-                  embeddedChannel={isOfflineRoute ? 'offline' : 'online'}
+                  // Profile tab: all channels for this donor (online + offline + CSR-linked)
+                  embeddedChannel={null}
                 />
               ) : mainTab === 'edit' ? (
                 <EditDonor
