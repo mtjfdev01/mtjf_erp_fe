@@ -1,10 +1,9 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { FiEye, FiMail } from 'react-icons/fi';
+import { Link, useNavigate } from 'react-router-dom';
+import { FiMail } from 'react-icons/fi';
 import axiosInstance from '../../../../utils/axios';
 import Navbar from '../../../Navbar';
 import PageHeader from '../../../common/PageHeader';
-import ActionMenu from '../../../common/ActionMenu';
 import Pagination from '../../../common/Pagination';
 import {
   SearchFilter,
@@ -143,15 +142,15 @@ const RecurringReminderLogsList = () => {
     setCurrentPage(1);
   };
 
-  const getActionMenuItems = (row) => [
-    {
-      icon: <FiEye />,
-      label: 'View',
-      color: '#45cc49',
-      onClick: () => navigate(`/dms/recurring-reminder-logs/view/${row.id}`),
-      visible: true,
-    },
-  ];
+  const formatSentAt = (value) => {
+    if (!value) return '—';
+    return new Date(value).toLocaleString();
+  };
+
+  const formatSentAtShort = (value) => {
+    if (!value) return '—';
+    return new Date(value).toLocaleDateString();
+  };
 
   if (canList === null || (loading && rows.length === 0 && !error)) {
     return (
@@ -262,26 +261,25 @@ const RecurringReminderLogsList = () => {
                   setTempFilters((p) => ({ ...p, [key]: value }))
                 }
               />
-              <div style={{ display: 'flex', gap: 10, marginTop: 20 }}>
+              <div className="filters-actions">
                 <SearchButton onClick={handleApplyFilters} text="Search" loading={loading} />
                 <ClearButton onClick={handleClearFilters} text="Clear" />
               </div>
             </div>
           </CollapsibleFilters>
 
-          <div className="table-container">
-            <table className="data-table">
+          <div className="table-container rrl-table-container">
+            <table className="data-table rrl-list-table">
               <thead>
                 <tr>
-                  <th>Donor Name</th>
-                  <th>Email</th>
-                  <th>Mail</th>
-                  <th>WA Msg</th>
-                  <th>Action</th>
-                  <th>Source</th>
-                  <th>Period</th>
-                  <th>Sent At</th>
-                  <th>Actions</th>
+                  <th className="rrl-donor-col">Donor Name</th>
+                  <th className="hide-on-mobile">Email</th>
+                  <th className="hide-on-mobile">Mail</th>
+                  <th className="hide-on-mobile">WA Msg</th>
+                  <th className="hide-on-mobile">Action</th>
+                  <th className="hide-on-mobile">Source</th>
+                  <th className="hide-on-mobile">Period</th>
+                  <th className="rrl-date-col">Sent At</th>
                 </tr>
               </thead>
               <tbody>
@@ -294,38 +292,45 @@ const RecurringReminderLogsList = () => {
                         navigate(`/dms/recurring-reminder-logs/view/${row.id}`)
                       }
                     >
-                      <td>{row.donor_name || '—'}</td>
-                      <td>{row.donor_email || '—'}</td>
-                      <td>
+                      <td className="rrl-donor-col" onClick={(e) => e.stopPropagation()}>
+                        {row.donor_id ? (
+                          <Link
+                            to={`/dms/donors/view/${row.donor_id}`}
+                            className="rrl-donor-link"
+                          >
+                            {row.donor_name || `Donor #${row.donor_id}`}
+                          </Link>
+                        ) : (
+                          row.donor_name || '—'
+                        )}
+                      </td>
+                      <td className="hide-on-mobile">{row.donor_email || '—'}</td>
+                      <td className="hide-on-mobile">
                         <span className={`rrl-status rrl-status--${statusClass(row.mail_status)}`}>
                           {statusLabel(row.mail_status)}
                         </span>
                       </td>
-                      <td>
+                      <td className="hide-on-mobile">
                         <span className={`rrl-status rrl-status--${statusClass(row.wa_status)}`}>
                           {statusLabel(row.wa_status)}
                         </span>
                       </td>
-                      <td>{row.action_type || '—'}</td>
-                      <td>
+                      <td className="hide-on-mobile">{row.action_type || '—'}</td>
+                      <td className="hide-on-mobile">
                         {row.source === 'ledger_subscription'
                           ? 'Recurring donation'
                           : 'Campaign pledge'}
                       </td>
-                      <td>{row.period_key || '—'}</td>
-                      <td>
-                        {row.created_at
-                          ? new Date(row.created_at).toLocaleString()
-                          : '—'}
-                      </td>
-                      <td onClick={(e) => e.stopPropagation()}>
-                        <ActionMenu items={getActionMenuItems(row)} />
+                      <td className="hide-on-mobile">{row.period_key || '—'}</td>
+                      <td className="rrl-date-col">
+                        <span className="rrl-date-full">{formatSentAt(row.created_at)}</span>
+                        <span className="rrl-date-short">{formatSentAtShort(row.created_at)}</span>
                       </td>
                     </tr>
                   ))
                 ) : (
                   <tr>
-                    <td colSpan={9} style={{ textAlign: 'center' }}>
+                    <td colSpan={8} style={{ textAlign: 'center' }}>
                       {loading ? 'Loading...' : 'No reminder logs found'}
                     </td>
                   </tr>
@@ -359,6 +364,50 @@ const RecurringReminderLogsList = () => {
         .rrl-status--sent { background: #dcfce7; color: #166534; }
         .rrl-status--not-sent { background: #fee2e2; color: #991b1b; }
         .rrl-status--na { background: #e2e8f0; color: #475569; }
+
+        .rrl-donor-link {
+          color: var(--color-primary, #2563eb);
+          text-decoration: none;
+          font-weight: 600;
+        }
+        .rrl-donor-link:hover {
+          text-decoration: underline;
+        }
+
+        .rrl-date-short { display: none; }
+
+        @media (max-width: 768px) {
+          .rrl-table-container {
+            overflow-x: hidden !important;
+          }
+
+          .rrl-list-table {
+            width: 100%;
+            table-layout: fixed;
+          }
+
+          .rrl-list-table th.hide-on-mobile,
+          .rrl-list-table td.hide-on-mobile {
+            display: none !important;
+          }
+
+          .rrl-list-table th.rrl-donor-col,
+          .rrl-list-table td.rrl-donor-col {
+            display: table-cell !important;
+            width: 62%;
+            word-break: break-word;
+          }
+
+          .rrl-list-table th.rrl-date-col,
+          .rrl-list-table td.rrl-date-col {
+            display: table-cell !important;
+            width: 38%;
+            white-space: nowrap;
+          }
+
+          .rrl-date-full { display: none; }
+          .rrl-date-short { display: inline; }
+        }
       `}</style>
     </>
   );

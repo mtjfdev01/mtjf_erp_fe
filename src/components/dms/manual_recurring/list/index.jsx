@@ -206,7 +206,7 @@ const ManualRecurringList = () => {
                 onFilterChange={(key, value) => setTempFilters((p) => ({ ...p, [key]: value }))}
                 placeholder="All installments"
               />
-              <div style={{ display: 'flex', gap: '10px', marginTop: '20px' }}>
+              <div className="filters-actions">
                 <SearchButton onClick={handleApplyFilters} text="Search" loading={loading} />
                 <ClearButton onClick={handleClearFilters} text="Clear" />
               </div>

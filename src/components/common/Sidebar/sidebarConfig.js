@@ -1,6 +1,7 @@
 // Sidebar configuration for different user roles and departments
 import {
   canAccessAgentScreen,
+  canAccessFundraisingDashboard,
   canAccessReconciliationWorkbench,
   canViewModule,
   hasPermission,
@@ -59,6 +60,7 @@ import {
   FiInbox,
   FiUpload,
   FiGitBranch,
+  FiGitMerge,
 } from 'react-icons/fi';
 import { BiSolidDonateHeart } from 'react-icons/bi';
 import { departments } from '../../../utils/admin';
@@ -754,6 +756,7 @@ const fundRaisingDepartmentItems = (isUser = false) => [
         path: '/fund_raising/dashboard',
         type: 'list',
         module: 'dashboard',
+        action: 'view',
         icon: FiHome,
       },
       {
@@ -798,6 +801,13 @@ const fundRaisingDepartmentItems = (isUser = false) => [
         type: 'list',
         module: 'organizations',
         icon: FiBriefcase,
+      },
+      {
+        label: 'Donor Merge',
+        path: '/dms/donor-merges/list',
+        type: 'list',
+        module: 'donor_merges',
+        icon: FiGitMerge,
       },
     ],
   },
@@ -1493,6 +1503,14 @@ const canAccessSidebarEntry = (permissions, department, item, parentModule = nul
   // Agent Screen: fundraising + collection units + donors + donations
   if (moduleKey === 'agent_screen' && permDept === 'fund_raising') {
     return canAccessAgentScreen(permissions);
+  }
+
+  // Fundraising Dashboard — same permission gates as the API
+  if (
+    item.path === '/fund_raising/dashboard' ||
+    (moduleKey === 'dashboard' && permDept === 'fund_raising')
+  ) {
+    return canAccessFundraisingDashboard(permissions);
   }
 
   // Explicit action (e.g. manage_overview) — must be granted on the module

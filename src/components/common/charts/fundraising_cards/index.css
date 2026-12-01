@@ -39,6 +39,17 @@
   cursor: pointer;
 }
 
+.fundraising-card--clickable {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 100%;
+  text-align: left;
+  font: inherit;
+  color: inherit;
+  background: var(--color-bg-primary, #fff);
+  cursor: pointer;
+}
+
 .fundraising-card--link:focus-visible {
   outline: 2px solid color-mix(in srgb, var(--fund-card-solid, #64748b) 70%, #ffffff);
   outline-offset: 2px;

@@ -25,7 +25,7 @@ const FundRaisingDashboardPage = () => {
           onFilterToggle={toggleFilters}
         />
         <div className="list-content">
-          <FundraisingDashboard months={12} filtersOpen={filtersOpen} />
+          <FundraisingDashboard months={24} filtersOpen={filtersOpen} />
         </div>
       </div>
     </>

@@ -351,6 +351,139 @@
   background-color: var(--color-bg-secondary);
   border: 1px solid var(--color-border);
   border-radius: var(--border-radius-lg);
+  box-sizing: border-box;
+}
+
+.filters-row {
+  display: flex;
+  gap: 20px;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+/* Standalone filters-row (not nested in filters-section) looks like a panel */
+.collapsible-filters__inner > .filters-row,
+.list-content > .filters-row {
+  margin-bottom: 20px;
+  padding: 20px;
+  background-color: var(--color-bg-secondary);
+  border: 1px solid var(--color-border);
+  border-radius: var(--border-radius-lg);
+}
+
+.filters-section > .filters-row {
+  margin-bottom: 0;
+  padding: 0;
+  background: transparent;
+  border: none;
+}
+
+/*
+ * Filter arrangement (desktop + mobile):
+ * 1) search / typed inputs  2) dropdowns  3) date + date-range  4) typeaheads  5) actions
+ */
+.filters-section > .search-filter-container,
+.filters-row > .search-filter-container,
+.filters-section > .filters-row > .search-filter-container {
+  order: 1;
+}
+
+.filters-section > .hybrid-dropdown,
+.filters-row > .hybrid-dropdown,
+.filters-section > .filters-row > .hybrid-dropdown {
+  order: 2;
+}
+
+.filters-section > .dropdown-filter-container,
+.filters-row > .dropdown-filter-container,
+.filters-section > .filters-row > .dropdown-filter-container {
+  order: 10;
+}
+
+.filters-section > .date-filter-container,
+.filters-row > .date-filter-container,
+.filters-section > .filters-row > .date-filter-container {
+  order: 20;
+}
+
+.filters-section > .date-range-filter-container,
+.filters-row > .date-range-filter-container,
+.filters-section > .filters-row > .date-range-filter-container {
+  order: 21;
+}
+
+.filters-section > .searchable-dropdown,
+.filters-row > .searchable-dropdown,
+.filters-section > .filters-row > .searchable-dropdown {
+  order: 30;
+}
+
+.filters-section > .referred-by-filter,
+.filters-row > .referred-by-filter,
+.filters-section > .filters-row > .referred-by-filter {
+  order: 31;
+}
+
+.filters-section > .team-filter,
+.filters-row > .team-filter,
+.filters-section > .filters-row > .team-filter {
+  order: 32;
+}
+
+.filters-section > .searchable-multi-select,
+.filters-row > .searchable-multi-select,
+.filters-section > .filters-row > .searchable-multi-select,
+.filters-section > .multi-select-group,
+.filters-row > .multi-select-group,
+.filters-section > .filters-row > .multi-select-group {
+  order: 33;
+}
+
+.filters-section > .search-button,
+.filters-row > .search-button,
+.filters-section > .filters-row > .search-button {
+  order: 998;
+}
+
+.filters-section > .clear-button,
+.filters-row > .clear-button,
+.filters-section > .filters-row > .clear-button {
+  order: 999;
+}
+
+/* Always last row of the filter panel (named class + unclassed wrappers with Search/Clear) */
+.filters-section > .filters-actions,
+.filters-row > .filters-actions,
+.filters-section > .filters-row > .filters-actions,
+.filters-section > .fundraising-filters__actions,
+.filters-row > .fundraising-filters__actions,
+.filters-section > div:has(> .search-button),
+.filters-row > div:has(> .search-button),
+.filters-section > .filters-row > div:has(> .search-button),
+.filters-section > div:has(> .clear-button),
+.filters-row > div:has(> .clear-button),
+.filters-section > .filters-row > div:has(> .clear-button) {
+  order: 1000;
+  flex: 1 1 100%;
+  width: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: flex-end;
+  justify-content: flex-end;
+  margin-top: 4px;
+}
+
+/* Search / Clear sit at the end of the actions row */
+.filters-actions > .search-button,
+.filters-actions > .clear-button {
+  order: 20;
+}
+
+.filters-actions > *:not(.search-button):not(.clear-button) {
+  order: 10;
 }
 
 .filters-container {
@@ -776,6 +909,185 @@
 
   .list-filters .form-input {
     width: 100%;
+  }
+
+  /*
+   * Mobile filter layout (all list screens):
+   * CSS grid keeps equal left/right padding.
+   * Order: search → DDs → date+date-range (one line) → typeaheads → actions
+   */
+  .filters-section,
+  .filters-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: 8px;
+    row-gap: 10px;
+    padding: 12px;
+    align-items: end;
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
+    overflow-x: hidden;
+  }
+
+  .filters-section > .filters-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-column: 1 / -1;
+    width: 100%;
+    max-width: 100%;
+    margin: 0;
+    padding: 0;
+    background: transparent;
+    border: none;
+  }
+
+  .filters-section > *,
+  .filters-row > *,
+  .filters-section > .filters-row > * {
+    min-width: 0 !important;
+    max-width: 100% !important;
+    width: auto !important;
+    box-sizing: border-box;
+  }
+
+  /* Full-row: search + typed amount + typeaheads + actions */
+  .filters-section > .search-filter-container,
+  .filters-row > .search-filter-container,
+  .filters-section > .filters-row > .search-filter-container,
+  .filters-section > .hybrid-dropdown,
+  .filters-row > .hybrid-dropdown,
+  .filters-section > .filters-row > .hybrid-dropdown,
+  .filters-section > .searchable-dropdown,
+  .filters-row > .searchable-dropdown,
+  .filters-section > .filters-row > .searchable-dropdown,
+  .filters-section > .referred-by-filter,
+  .filters-row > .referred-by-filter,
+  .filters-section > .filters-row > .referred-by-filter,
+  .filters-section > .team-filter,
+  .filters-row > .team-filter,
+  .filters-section > .filters-row > .team-filter,
+  .filters-section > .searchable-multi-select,
+  .filters-row > .searchable-multi-select,
+  .filters-section > .filters-row > .searchable-multi-select,
+  .filters-section > .multi-select-group,
+  .filters-row > .multi-select-group,
+  .filters-section > .filters-row > .multi-select-group,
+  .filters-section > .filters-actions,
+  .filters-row > .filters-actions,
+  .filters-section > .filters-row > .filters-actions,
+  .filters-section > .fundraising-filters__actions,
+  .filters-section > div:has(> .search-button),
+  .filters-row > div:has(> .search-button),
+  .filters-section > div:has(> .clear-button),
+  .filters-row > div:has(> .clear-button) {
+    grid-column: 1 / -1;
+  }
+
+  /* Half-row: dropdowns, date, date-range (date + range share one line) */
+  .filters-section > .dropdown-filter-container,
+  .filters-row > .dropdown-filter-container,
+  .filters-section > .filters-row > .dropdown-filter-container,
+  .filters-section > .date-filter-container,
+  .filters-row > .date-filter-container,
+  .filters-section > .filters-row > .date-filter-container,
+  .filters-section > .date-range-filter-container,
+  .filters-row > .date-range-filter-container,
+  .filters-section > .filters-row > .date-range-filter-container,
+  .filters-section > .search-button,
+  .filters-row > .search-button,
+  .filters-section > .clear-button,
+  .filters-row > .clear-button {
+    grid-column: auto;
+  }
+
+  /* Keep date-range compact when sharing a row with Date */
+  .filters-section .date-range-filter-inputs,
+  .filters-row .date-range-filter-inputs {
+    flex-direction: row;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .filters-section .date-range-filter-input,
+  .filters-row .date-range-filter-input {
+    width: 100%;
+    min-width: 0;
+    padding: 8px 6px;
+    font-size: 12px;
+  }
+
+  .filters-section .date-range-separator,
+  .filters-row .date-range-separator {
+    font-size: 11px;
+    flex-shrink: 0;
+  }
+
+  .filters-section .dropdown-filter-label,
+  .filters-row .dropdown-filter-label,
+  .filters-section .date-filter-label,
+  .filters-row .date-filter-label,
+  .filters-section .search-filter-label,
+  .filters-row .search-filter-label {
+    font-size: 12px;
+    line-height: 1.2;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .filters-section .dropdown-filter-select,
+  .filters-row .dropdown-filter-select,
+  .filters-section .search-filter-input,
+  .filters-row .search-filter-input,
+  .filters-section .date-filter-input,
+  .filters-row .date-filter-input,
+  .filters-section .hybrid-dropdown__input,
+  .filters-row .hybrid-dropdown__input,
+  .filters-section .searchable-dropdown__input,
+  .filters-row .searchable-dropdown__input {
+    min-height: 42px;
+    font-size: 14px;
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
+  }
+
+  .filters-section > .filters-actions,
+  .filters-row > .filters-actions,
+  .filters-section > .filters-row > .filters-actions,
+  .filters-section > .fundraising-filters__actions,
+  .filters-section > div:has(> .search-button),
+  .filters-row > div:has(> .search-button),
+  .filters-section > div:has(> .clear-button),
+  .filters-row > div:has(> .clear-button) {
+    grid-column: 1 / -1;
+    order: 1000;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 8px;
+    align-items: stretch;
+    justify-content: stretch;
+  }
+
+  .filters-section > .filters-actions > .search-button,
+  .filters-section > .filters-actions > .clear-button,
+  .filters-row > .filters-actions > .search-button,
+  .filters-row > .filters-actions > .clear-button,
+  .filters-section > .search-button,
+  .filters-row > .search-button,
+  .filters-section > .clear-button,
+  .filters-row > .clear-button {
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    box-sizing: border-box;
+    order: 20;
+  }
+
+  .filters-section > .filters-actions > *:not(.search-button):not(.clear-button),
+  .filters-row > .filters-actions > *:not(.search-button):not(.clear-button) {
+    order: 10;
   }
 
   .hide-on-mobile {

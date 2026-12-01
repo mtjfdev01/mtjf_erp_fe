@@ -225,10 +225,10 @@ const TrackersList = () => {
               placeholder="e.g. 12"
               showIcon={false}
             />
-            <div style={{ display: 'flex', gap: '10px', alignItems: 'flex-end' }}>
+            <div className="filters-actions">
+              <RefreshButton onClick={fetchData} loading={loading} />
               <SearchButton onClick={handleApply} text="Search" loading={loading} />
               <ClearButton onClick={handleClear} text="Clear" />
-              <RefreshButton onClick={fetchData} loading={loading} />
             </div>
           </div>
 

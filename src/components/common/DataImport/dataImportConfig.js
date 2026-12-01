@@ -88,7 +88,7 @@ export const ENTITY_IMPORT_CONFIG = {
     label: 'Donation Boxes',
     templateFilename: 'donation-box-import-template',
     description:
-      'Import physical donation boxes. Required: shop_name and city (city_id or city_name). Route, key_no, and box_id_no are optional. status: active, inactive (or "in active"), removed, broken, snr. Multiple boxes may share the same shop_name. Duplicates are skipped only when the same box_id_no already exists.',
+      'Import physical donation boxes. Required: shop_name and city (city_id or city_name). Route, key_no, and box_id_no are optional. status: active, inactive (or "InActive"), removed, broken, snr. Multiple boxes may share the same shop_name. Duplicates are skipped only when the same box_id_no already exists.',
     headers: [
       'shop_name',
       'route_id',

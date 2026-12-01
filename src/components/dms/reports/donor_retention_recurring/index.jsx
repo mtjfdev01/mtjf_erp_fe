@@ -1,5 +1,12 @@
 import React, { useCallback, useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { FiEye } from 'react-icons/fi';
 import Navbar from '../../../Navbar';
+import Modal from '../../../common/Modal';
+import Pagination from '../../../common/Pagination';
+import ActionMenu from '../../../common/ActionMenu';
+import ActionsColumnHeader from '../../../common/table/ActionsColumnHeader';
+import ViewDonor from '../../donors/view';
 import axios from '../../../../utils/axios';
 import './donorRetentionRecurring.css';
 
@@ -44,11 +51,27 @@ const periodOptions = () => {
   return opts;
 };
 
+const NEVER_AGE_CARD = {
+  '0_7': 'never_age_0_7',
+  '8_30': 'never_age_8_30',
+  '31_90': 'never_age_31_90',
+  '90_plus': 'never_age_90_plus',
+};
+
 const DonorRetentionRecurring = () => {
   const [period, setPeriod] = useState(currentPeriodYm);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [data, setData] = useState(null);
+
+  const [detailOpen, setDetailOpen] = useState(false);
+  const [detailCard, setDetailCard] = useState(null);
+  const [detailLoading, setDetailLoading] = useState(false);
+  const [detailError, setDetailError] = useState('');
+  const [detailData, setDetailData] = useState(null);
+  const [detailPage, setDetailPage] = useState(1);
+  const [detailPageSize, setDetailPageSize] = useState(25);
+  const [recordView, setRecordView] = useState(null);
 
   const fetchOverview = useCallback(async () => {
     try {
@@ -79,6 +102,84 @@ const DonorRetentionRecurring = () => {
   useEffect(() => {
     fetchOverview();
   }, [fetchOverview]);
+
+  const fetchCardDetails = useCallback(
+    async (card, page = 1, pageSize = 25) => {
+      if (!card) return;
+      try {
+        setDetailLoading(true);
+        setDetailError('');
+        const params = new URLSearchParams();
+        params.append('card', card);
+        if (period) params.append('period', period);
+        params.append('page', String(page));
+        params.append('pageSize', String(pageSize));
+        const res = await axios.get(
+          `/dms/donor-retention-recurring/details?${params.toString()}`,
+        );
+        if (res.data?.success && res.data?.data) {
+          setDetailData(res.data.data);
+        } else {
+          setDetailData(null);
+          setDetailError(res.data?.message || 'Could not load details.');
+        }
+      } catch (err) {
+        setDetailData(null);
+        setDetailError(
+          err?.response?.data?.message ||
+            err.message ||
+            'Could not load details.',
+        );
+      } finally {
+        setDetailLoading(false);
+      }
+    },
+    [period],
+  );
+
+  useEffect(() => {
+    if (!detailOpen || !detailCard) return;
+    fetchCardDetails(detailCard, detailPage, detailPageSize);
+  }, [detailOpen, detailCard, detailPage, detailPageSize, fetchCardDetails]);
+
+  const openCardDetails = (card) => {
+    if (!card) return;
+    setDetailCard(card);
+    setDetailPage(1);
+    setDetailData(null);
+    setDetailError('');
+    setRecordView(null);
+    setDetailOpen(true);
+  };
+
+  const closeCardDetails = () => {
+    setDetailOpen(false);
+    setDetailCard(null);
+    setDetailData(null);
+    setDetailError('');
+    setRecordView(null);
+  };
+
+  const openRecordView = (row) => {
+    if (!row?.donor_id) return;
+    setRecordView({
+      type: 'donor',
+      id: row.donor_id,
+      title: row.donor_name
+        ? `Donor Journey · ${row.donor_name}`
+        : `Donor Journey · #${row.donor_id}`,
+    });
+  };
+
+  const getRowActions = (row) => [
+    {
+      icon: <FiEye />,
+      label: 'View Journey',
+      color: '#45cc49',
+      onClick: () => openRecordView(row),
+      visible: Boolean(row?.donor_id),
+    },
+  ];
 
   const retentionCards = data?.retention_cards || {};
   const rfm = data?.rfm_segments || {};
@@ -121,6 +222,79 @@ const DonorRetentionRecurring = () => {
     if (Number(pct) >= 75) return 'green';
     if (Number(pct) >= 40) return 'amber';
     return 'red';
+  };
+
+  const detailColumns = detailData?.columns || [];
+  const detailRows = detailData?.rows || [];
+  const detailPagination = detailData?.pagination || {};
+  const detailSummary = detailData?.summary || null;
+
+  const displayColumns = detailColumns.filter(
+    (col) => col.key !== 'email' && col.key !== 'phone',
+  );
+
+  const donorInitials = (name) => {
+    const parts = String(name || '')
+      .trim()
+      .split(/\s+/)
+      .filter(Boolean);
+    if (!parts.length) return '?';
+    if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+    return `${parts[0][0] || ''}${parts[1][0] || ''}`.toUpperCase();
+  };
+
+  const isAmountCol = (key) =>
+    key === 'ly_amount' ||
+    key === 'lifetime_amount' ||
+    key === 'plan_amount' ||
+    key === 'paid_total';
+
+  const renderCell = (row, col) => {
+    const value = row?.[col.key];
+
+    if (col.key === 'donor_name') {
+      const name = value || (row.donor_id ? `Donor #${row.donor_id}` : '—');
+      const meta = [row.email, row.phone].filter(Boolean).join(' · ');
+      const identity = (
+        <div className="drr-detail-donor">
+          <span className="drr-detail-donor__avatar" aria-hidden>
+            {donorInitials(name)}
+          </span>
+          <span className="drr-detail-donor__text">
+            <span className="drr-detail-donor__name">{String(name)}</span>
+            {meta ? <span className="drr-detail-donor__meta">{meta}</span> : null}
+          </span>
+        </div>
+      );
+      if (row.link) {
+        return (
+          <Link
+            to={row.link}
+            className="drr-detail-link drr-detail-link--block"
+            onClick={(e) => e.stopPropagation()}
+          >
+            {identity}
+          </Link>
+        );
+      }
+      return identity;
+    }
+
+    if (value == null || value === '') return <span className="drr-detail-empty">—</span>;
+
+    if (isAmountCol(col.key)) {
+      return <span className="drr-detail-amount">{String(value)}</span>;
+    }
+
+    if (col.key === 'status') {
+      return <span className="drr-detail-pill">{String(value)}</span>;
+    }
+
+    if (col.key === 'last_gift' || col.key === 'first_gift' || col.key === 'created_at' || col.key === 'paid_on') {
+      return <span className="drr-detail-date">{String(value)}</span>;
+    }
+
+    return String(value);
   };
 
   return (
@@ -171,13 +345,18 @@ const DonorRetentionRecurring = () => {
                   const card = retentionCards[key];
                   if (!card) return null;
                   return (
-                    <div className="drr-kpi" key={key}>
+                    <button
+                      type="button"
+                      className="drr-kpi drr-kpi--clickable"
+                      key={key}
+                      onClick={() => openCardDetails(key)}
+                    >
                       <p className="drr-kpi__title">{card.title}</p>
                       <p className={kpiValueClass(card.value_tone)}>
                         {card.value}
                       </p>
                       <div className="drr-kpi__footer">{card.footer}</div>
-                    </div>
+                    </button>
                   );
                 })}
               </div>
@@ -187,9 +366,11 @@ const DonorRetentionRecurring = () => {
                 <p className="drr-section__subtitle">{rfm.subtitle}</p>
                 <div className="drr-rfm">
                   {(rfm.items || []).map((item) => (
-                    <div
+                    <button
+                      type="button"
                       key={item.id}
-                      className={rfmToneClass(item.tone)}
+                      className={`${rfmToneClass(item.tone)} drr-rfm-card--clickable`}
+                      onClick={() => openCardDetails(`rfm_${item.id}`)}
                     >
                       <p className="drr-rfm-card__title">{item.title}</p>
                       <p className="drr-rfm-card__criteria">{item.criteria}</p>
@@ -200,7 +381,7 @@ const DonorRetentionRecurring = () => {
                       <div className="drr-rfm-card__action">
                         → {item.action}
                       </div>
-                    </div>
+                    </button>
                   ))}
                 </div>
               </div>
@@ -213,13 +394,18 @@ const DonorRetentionRecurring = () => {
                     const card = planCards[key];
                     if (!card) return null;
                     return (
-                      <div className="drr-kpi" key={key}>
+                      <button
+                        type="button"
+                        className="drr-kpi drr-kpi--clickable"
+                        key={key}
+                        onClick={() => openCardDetails(key)}
+                      >
                         <p className="drr-kpi__title">{card.title}</p>
                         <p className={kpiValueClass(card.value_tone)}>
                           {card.value}
                         </p>
                         <div className="drr-kpi__footer">{card.footer}</div>
-                      </div>
+                      </button>
                     );
                   })}
                 </div>
@@ -291,9 +477,13 @@ const DonorRetentionRecurring = () => {
                     </p>
                     <div className="drr-age-list">
                       {(neverAge.items || []).map((item) => (
-                        <div
-                          className={`drr-age-item drr-age-item--${item.id}`}
+                        <button
+                          type="button"
+                          className={`drr-age-item drr-age-item--${item.id} drr-age-item--clickable`}
                           key={item.id}
+                          onClick={() =>
+                            openCardDetails(NEVER_AGE_CARD[item.id] || `never_age_${item.id}`)
+                          }
                         >
                           <div className="drr-age-item__top">
                             <strong>{item.label}</strong>
@@ -304,7 +494,7 @@ const DonorRetentionRecurring = () => {
                             </span>
                           </div>
                           <div className="drr-age-item__action">→ {item.action}</div>
-                        </div>
+                        </button>
                       ))}
                     </div>
                   </section>
@@ -443,6 +633,167 @@ const DonorRetentionRecurring = () => {
           ) : null}
         </div>
       </div>
+
+      <Modal
+        open={detailOpen}
+        onClose={closeCardDetails}
+        title={recordView?.title || detailData?.title || 'Card details'}
+        wide
+        draggable
+        panelClassName={`drr-detail-modal${recordView ? ' drr-detail-modal--record' : ''}`}
+      >
+        <div className="drr-detail-panel">
+          {recordView ? (
+            <div className="drr-detail-record">
+              <button
+                type="button"
+                className="drr-detail-record__back"
+                onClick={() => setRecordView(null)}
+              >
+                ← Back to list
+              </button>
+              <div className="drr-detail-record__embed">
+                <ViewDonor
+                  embedded
+                  embeddedDonorId={recordView.id}
+                  onBack={() => setRecordView(null)}
+                />
+              </div>
+            </div>
+          ) : (
+            <>
+              {detailData?.subtitle ? (
+                <p className="drr-detail-subtitle">{detailData.subtitle}</p>
+              ) : null}
+
+              {detailLoading ? (
+                <div className="drr-detail-loading">
+                  <div className="drr-detail-loading__spinner" />
+                  <p>Loading details…</p>
+                </div>
+              ) : null}
+
+              {!detailLoading && detailError ? (
+                <div className="drr-error">{detailError}</div>
+              ) : null}
+
+              {!detailLoading && !detailError ? (
+                <>
+                  {detailSummary ? (
+                    <div className="drr-detail-summary">
+                      <div className="drr-detail-summary__item drr-detail-summary__item--count">
+                        <span>
+                          {detailData?.entity === 'plan' ? 'Records' : 'Donors'}
+                        </span>
+                        <strong>
+                          {detailSummary.total_count_formatted ||
+                            Number(detailSummary.total_count || 0).toLocaleString(
+                              'en-US',
+                            )}
+                        </strong>
+                      </div>
+                      {detailSummary.total_amount_formatted ? (
+                        <div className="drr-detail-summary__item drr-detail-summary__item--amount">
+                          <span>
+                            {detailSummary.total_amount_label || 'Total collection'}
+                          </span>
+                          <strong>{detailSummary.total_amount_formatted}</strong>
+                        </div>
+                      ) : null}
+                    </div>
+                  ) : null}
+
+                  <div className="drr-detail-list">
+                    <div className="drr-detail-list__head">
+                      <h3>Breakdown</h3>
+                      <span>
+                        Page {Number(detailPagination.page || detailPage)} of{' '}
+                        {Number(detailPagination.totalPages || 1)}
+                      </span>
+                    </div>
+
+                    <div className="table-container drr-detail-table-wrap">
+                      <table className="data-table drr-detail-table">
+                        <thead>
+                          <tr>
+                            {displayColumns.map((col) => (
+                              <th
+                                key={col.key}
+                                className={
+                                  isAmountCol(col.key)
+                                    ? 'drr-detail-th--amount'
+                                    : undefined
+                                }
+                              >
+                                {col.label}
+                              </th>
+                            ))}
+                            <ActionsColumnHeader />
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {detailRows.length ? (
+                            detailRows.map((row, idx) => (
+                              <tr key={row.donor_id || row.plan_id || idx}>
+                                {displayColumns.map((col) => (
+                                  <td
+                                    key={col.key}
+                                    className={
+                                      isAmountCol(col.key)
+                                        ? 'drr-detail-td--amount'
+                                        : col.key === 'donor_name'
+                                          ? 'drr-detail-td--donor'
+                                          : undefined
+                                    }
+                                  >
+                                    {renderCell(row, col)}
+                                  </td>
+                                ))}
+                                <td
+                                  className="table-actions"
+                                  onClick={(e) => e.stopPropagation()}
+                                >
+                                  <ActionMenu actions={getRowActions(row)} />
+                                </td>
+                              </tr>
+                            ))
+                          ) : (
+                            <tr>
+                              <td colSpan={Math.max(2, displayColumns.length + 1)}>
+                                <div className="drr-detail-empty-state">
+                                  No records found for this card
+                                </div>
+                              </td>
+                            </tr>
+                          )}
+                        </tbody>
+                      </table>
+                    </div>
+
+                    {detailPagination.totalItems > 0 ? (
+                      <div className="drr-detail-pagination">
+                        <Pagination
+                          currentPage={Number(detailPagination.page || detailPage)}
+                          totalPages={Number(detailPagination.totalPages || 1)}
+                          onPageChange={setDetailPage}
+                          pageSize={Number(
+                            detailPagination.pageSize || detailPageSize,
+                          )}
+                          onPageSizeChange={(size) => {
+                            setDetailPageSize(size);
+                            setDetailPage(1);
+                          }}
+                          totalItems={Number(detailPagination.totalItems || 0)}
+                        />
+                      </div>
+                    ) : null}
+                  </div>
+                </>
+              ) : null}
+            </>
+          )}
+        </div>
+      </Modal>
     </>
   );
 };

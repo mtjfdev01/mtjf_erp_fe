@@ -81,14 +81,16 @@
   color: #ef4444;
 }
 
-/* Responsive */
+/* Responsive — allow half-width when parent packs two per row */
 @media (max-width: 768px) {
   .date-filter-container {
-    min-width: 100%;
+    min-width: 0;
+    width: 100%;
   }
 
   .date-filter-input {
-    padding: 8px 10px;
-    font-size: 13px;
+    padding: 10px 12px;
+    font-size: 14px;
+    min-height: 42px;
   }
 }

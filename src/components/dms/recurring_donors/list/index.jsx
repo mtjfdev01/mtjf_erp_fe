@@ -466,8 +466,10 @@ const RecurringDonorsList = () => {
               filters={tempFilters}
               onFilterChange={handleFilterChange}
             />
-            <SearchButton onClick={handleApplyFilters} />
-            <ClearButton onClick={handleClearFilters} />
+            <div className="filters-actions">
+              <SearchButton onClick={handleApplyFilters} />
+              <ClearButton onClick={handleClearFilters} />
+            </div>
           </div>
         </CollapsibleFilters>
 

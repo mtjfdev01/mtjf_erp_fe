@@ -366,14 +366,8 @@ const JobsList = () => {
               placeholder="Search by location..."
             />
             
-            {/* Filter Action Buttons */}
-            <div style={{ 
-              display: 'flex', 
-              gap: '10px', 
-              alignItems: 'flex-end',
-              marginTop: '20px',
-              width: '100%'
-            }}>
+            <div className="filters-actions">
+              <RefreshButton onClick={fetchJobs} loading={loading} />
               <SearchButton
                 onClick={handleApplyFilters}
                 text="Search"
@@ -383,7 +377,6 @@ const JobsList = () => {
                 onClick={handleClearFilters}
                 text="Clear"
               />
-              <RefreshButton onClick={fetchJobs} loading={loading} />
             </div>
           </div>
           

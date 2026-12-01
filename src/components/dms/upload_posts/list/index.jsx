@@ -298,8 +298,10 @@ const UploadPostsList = () => {
               options={PLATFORM_OPTIONS}
             />
 
-            <SearchButton onClick={handleApplyFilters} />
-            <ClearButton onClick={handleClearFilters} />
+            <div className="filters-actions">
+              <SearchButton onClick={handleApplyFilters} />
+              <ClearButton onClick={handleClearFilters} />
+            </div>
           </div>
         </CollapsibleFilters>
 

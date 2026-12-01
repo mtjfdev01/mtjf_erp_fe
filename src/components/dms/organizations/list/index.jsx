@@ -222,15 +222,7 @@ const OrganizationsList = () => {
                   { value: 'false', label: 'Inactive' },
                 ]}
               />
-              <div
-                style={{
-                  display: 'flex',
-                  gap: '10px',
-                  alignItems: 'flex-end',
-                  marginTop: '20px',
-                  width: '100%',
-                }}
-              >
+              <div className="filters-actions">
                 <SearchButton
                   onClick={handleApplyFilters}
                   text="Search"

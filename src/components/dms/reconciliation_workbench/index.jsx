@@ -22,9 +22,15 @@ import {
 import { RiFileExcel2Line } from 'react-icons/ri';
 import axiosInstance from '../../../utils/axios';
 import Navbar from '../../Navbar';
+import {
+  isViewAllPageSize,
+  resolveViewAllPageSize,
+} from '../../common/Pagination';
 import ReconciliationWorkbenchSlipModal from './ReconciliationWorkbenchSlipModal';
 import ReconciliationWorkbenchReviewModal from './ReconciliationWorkbenchReviewModal';
 import './reconciliationWorkbench.css';
+
+const DEFAULT_PAGE_SIZE = 20;
 
 const TABS = [
   { id: 'all', label: 'All' },
@@ -100,7 +106,8 @@ const ReconciliationWorkbench = () => {
   const [startDate, setStartDate] = useState('');
   const [endDate, setEndDate] = useState('');
   const [page, setPage] = useState(1);
-  const limit = 20;
+  const [limit, setLimit] = useState(DEFAULT_PAGE_SIZE);
+  const viewingAll = isViewAllPageSize(limit);
 
   // Data States
   const [loading, setLoading] = useState(false);
@@ -168,6 +175,13 @@ const ReconciliationWorkbench = () => {
   useEffect(() => {
     fetchWorkbenchData();
   }, [fetchWorkbenchData]);
+
+  // Grow Show All limit if the filtered total exceeds the current request size
+  useEffect(() => {
+    if (!viewingAll) return;
+    const needed = resolveViewAllPageSize(pagination.total);
+    if (needed > limit) setLimit(needed);
+  }, [viewingAll, pagination.total, limit]);
 
   // Reset pagination when primary filters change
   const handleTabChange = (tabId) => {
@@ -711,29 +725,58 @@ const ReconciliationWorkbench = () => {
           </table>
 
           {/* Pagination */}
-          {pagination.totalPages > 1 && (
+          {pagination.total > 0 && (pagination.totalPages > 1 || viewingAll) && (
             <div className="rw-pagination-bar">
               <div>
-                Showing {(pagination.page - 1) * pagination.limit + 1} &ndash;{' '}
-                {Math.min(pagination.page * pagination.limit, pagination.total)} of {pagination.total} records
+                {viewingAll
+                  ? `Showing all ${pagination.total} records`
+                  : `Showing ${(pagination.page - 1) * pagination.limit + 1} – ${Math.min(
+                      pagination.page * pagination.limit,
+                      pagination.total,
+                    )} of ${pagination.total} records`}
               </div>
-              <div style={{ display: 'flex', gap: 6 }}>
-                <button
-                  type="button"
-                  className="rw-page-btn"
-                  disabled={pagination.page <= 1}
-                  onClick={() => setPage((p) => Math.max(1, p - 1))}
-                >
-                  Previous
-                </button>
-                <button
-                  type="button"
-                  className="rw-page-btn"
-                  disabled={pagination.page >= pagination.totalPages}
-                  onClick={() => setPage((p) => p + 1)}
-                >
-                  Next
-                </button>
+              <div className="rw-pagination-actions">
+                {viewingAll ? (
+                  <button
+                    type="button"
+                    className="rw-page-btn"
+                    onClick={() => {
+                      setLimit(DEFAULT_PAGE_SIZE);
+                      setPage(1);
+                    }}
+                  >
+                    Paginate
+                  </button>
+                ) : (
+                  <>
+                    <button
+                      type="button"
+                      className="rw-page-btn rw-page-btn--show-all"
+                      onClick={() => {
+                        setLimit(resolveViewAllPageSize(pagination.total));
+                        setPage(1);
+                      }}
+                    >
+                      Show All
+                    </button>
+                    <button
+                      type="button"
+                      className="rw-page-btn"
+                      disabled={pagination.page <= 1}
+                      onClick={() => setPage((p) => Math.max(1, p - 1))}
+                    >
+                      Previous
+                    </button>
+                    <button
+                      type="button"
+                      className="rw-page-btn"
+                      disabled={pagination.page >= pagination.totalPages}
+                      onClick={() => setPage((p) => p + 1)}
+                    >
+                      Next
+                    </button>
+                  </>
+                )}
               </div>
             </div>
           )}

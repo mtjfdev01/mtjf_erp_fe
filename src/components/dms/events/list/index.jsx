@@ -258,13 +258,7 @@ const EventsList = () => {
               onFilterChange={handleFilterChange}
             />
 
-            <div style={{
-              display: 'flex',
-              gap: '10px',
-              alignItems: 'flex-end',
-              marginTop: '20px',
-              width: '100%'
-            }}>
+            <div className="filters-actions">
               <SearchButton onClick={handleApplyFilters} text="Search" loading={loading} />
               <ClearButton onClick={handleClearFilters} text="Clear" />
             </div>
