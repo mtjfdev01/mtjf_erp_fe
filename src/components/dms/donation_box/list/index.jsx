@@ -319,7 +319,7 @@ const DonationBoxList = () => {
   const getStatusBadge = (status) => {
     const statusMap = {
       'active': { class: 'status-completed', text: 'Active' },
-      'inactive': { class: 'status-cancelled', text: 'In Active' },
+      'inactive': { class: 'status-cancelled', text: 'InActive' },
       'removed': { class: 'status-cancelled', text: 'Removed' },
       'broken': { class: 'status-failed', text: 'Broken' },
       'snr': { class: 'status-pending', text: 'SNR' },
@@ -432,7 +432,7 @@ const DonationBoxList = () => {
 
   const statusOptions = [
     { value: 'active', label: 'Active' },
-    { value: 'inactive', label: 'In Active' },
+    { value: 'inactive', label: 'InActive' },
     { value: 'removed', label: 'Removed' },
     { value: 'broken', label: 'Broken' },
     { value: 'snr', label: 'SNR' },

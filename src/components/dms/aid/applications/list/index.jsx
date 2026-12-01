@@ -269,17 +269,19 @@ const AidApplicationsList = () => {
                 onFilterChange={(k, v) => setTempFilters((p) => ({ ...p, [k]: v }))}
                 placeholder="All"
               />
-              <SearchButton
-                onClick={() => {
-                  setCurrentPage(1);
-                  setAppliedFilters({ ...tempFilters });
-                }}
-              />
-              <ClearButton
-                onClick={() => {
-                  applyFilters({ search: '', status: '' });
-                }}
-              />
+              <div className="filters-actions">
+                <SearchButton
+                  onClick={() => {
+                    setCurrentPage(1);
+                    setAppliedFilters({ ...tempFilters });
+                  }}
+                />
+                <ClearButton
+                  onClick={() => {
+                    applyFilters({ search: '', status: '' });
+                  }}
+                />
+              </div>
             </div>
           </CollapsibleFilters>
 

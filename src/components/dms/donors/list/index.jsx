@@ -741,6 +741,7 @@ const DonorsList = () => {
           {/* Filters Section */}
           <CollapsibleFilters open={filtersOpen}>
           <div className="filters-section">
+            {/* 1) Search inputs */}
             <SearchFilter
               filterKey="search"
               label="Search"
@@ -749,15 +750,25 @@ const DonorsList = () => {
               placeholder="Search by name, email, phone..."
             />
 
-            {!lockedSource && donorSourceFilterOptions.length > 0 && (
-            <DropdownFilter
-              filterKey="source"
-              label="Donor source"
-              data={donorSourceFilterOptions}
-              filters={tempFilters}
-              onFilterChange={handleFilterChange}
-              placeholder="All sources"
+            <HybridDropdown
+              label="Total Donated Amount"
+              placeholder="Type or select amount..."
+              options={donatedAmountOptions}
+              value={tempFilters.donated_amount}
+              onChange={(value) => handleFilterChange('donated_amount', value)}
+              allowCustom={true}
             />
+
+            {/* 2) Dropdowns */}
+            {!lockedSource && donorSourceFilterOptions.length > 0 && (
+              <DropdownFilter
+                filterKey="source"
+                label="Donor source"
+                data={donorSourceFilterOptions}
+                filters={tempFilters}
+                onFilterChange={handleFilterChange}
+                placeholder="All sources"
+              />
             )}
 
             <DropdownFilter
@@ -768,7 +779,7 @@ const DonorsList = () => {
               onFilterChange={handleFilterChange}
               placeholder="All Stages"
             />
-            
+
             <DropdownFilter
               filterKey="donation_type"
               label="Donation Type"
@@ -777,7 +788,7 @@ const DonorsList = () => {
               onFilterChange={handleFilterChange}
               placeholder="All Donation Types"
             />
-            
+
             <DropdownFilter
               filterKey="multi_time_donors"
               label="Multi-Time Donors"
@@ -786,7 +797,7 @@ const DonorsList = () => {
               onFilterChange={handleFilterChange}
               placeholder="All"
             />
-            
+
             <DropdownFilter
               filterKey="is_mature_donor"
               label="Matured Donors"
@@ -805,15 +816,6 @@ const DonorsList = () => {
               placeholder="All"
             />
 
-            <HybridDropdown
-              label="Total Donated Amount"
-              placeholder="Type or select amount..."
-              options={donatedAmountOptions}
-              value={tempFilters.donated_amount}
-              onChange={(value) => handleFilterChange('donated_amount', value)}
-              allowCustom={true}
-            />
-
             <DropdownFilter
               filterKey="donated_amount_operator"
               label="Donated Amount Operator"
@@ -823,6 +825,22 @@ const DonorsList = () => {
               placeholder="Select operator"
             />
 
+            {/* 3) Date / date-range (when enabled) share one mobile row via CSS order */}
+            {/* <DateFilter
+              filterKey="date"
+              label="Registration Date"
+              filters={tempFilters}
+              onFilterChange={handleFilterChange}
+            />
+            <DateRangeFilter
+              startKey="start_date"
+              endKey="end_date"
+              label="Date Range"
+              filters={tempFilters}
+              onFilterChange={handleFilterChange}
+            /> */}
+
+            {/* 4) Typeahead / assignee filters */}
             <SearchableDropdown
               label="Donor Assigned"
               placeholder={
@@ -839,7 +857,7 @@ const DonorsList = () => {
               debounceDelay={400}
               minSearchLength={2}
               allowResearch={true}
-              renderOption={(assignee, index) => (
+              renderOption={(assignee) => (
                 <>
                   <div style={{ fontWeight: '500', marginBottom: '4px' }}>
                     {assignee.first_name}
@@ -868,39 +886,8 @@ const DonorsList = () => {
               filters={tempFilters}
               onFilterChange={handleFilterChange}
             />
-               
-            {/* <DateFilter
-              filterKey="date"
-              label="Registration Date"
-              filters={tempFilters}
-              onFilterChange={handleFilterChange}
-            />
-            
-            <DateRangeFilter
-              startKey="start_date"
-              endKey="end_date"
-              label="Date Range"
-              filters={tempFilters}
-              onFilterChange={handleFilterChange}
-            /> */}
-            
-            {/* Filter Action Buttons */}
-            <div style={{ 
-              display: 'flex', 
-              gap: '10px', 
-              alignItems: 'flex-end',
-              marginTop: '20px',
-              width: '100%'
-            }}>
-              <SearchButton
-                onClick={handleApplyFilters}
-                text="Search"
-                loading={loading}
-              />
-              <ClearButton
-                onClick={handleClearFilters}
-                text="Clear"
-              />
+
+            <div className="filters-actions">
               {canExportCsv && (
                 <DownloadCSV
                   data={prepareCSVData()}
@@ -918,6 +905,15 @@ const DonorsList = () => {
                   onImportComplete={() => fetchDonors()}
                 />
               )}
+              <SearchButton
+                onClick={handleApplyFilters}
+                text="Search"
+                loading={loading}
+              />
+              <ClearButton
+                onClick={handleClearFilters}
+                text="Clear"
+              />
             </div>
           </div>
           </CollapsibleFilters>

@@ -139,7 +139,7 @@ const AppealsList = () => {
             <SearchFilter filterKey="search" label="Search" filters={tempFilters} onFilterChange={handleFilterChange} placeholder="Search by title..." />
             <DropdownFilter filterKey="status" label="Status" data={statusOptions} filters={tempFilters} onFilterChange={handleFilterChange} placeholder="All Statuses" />
             <DropdownFilter filterKey="category" label="Category" data={categoryOptions} filters={tempFilters} onFilterChange={handleFilterChange} placeholder="All Categories" />
-            <div style={{ display: 'flex', gap: '10px', alignItems: 'flex-end', marginTop: '20px', width: '100%' }}>
+            <div className="filters-actions">
               <SearchButton onClick={handleApplyFilters} text="Search" loading={loading} />
               <ClearButton onClick={handleClearFilters} text="Clear" />
             </div>

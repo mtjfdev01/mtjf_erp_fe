@@ -7,8 +7,11 @@ import {
   FiBriefcase,
   FiCalendar,
   FiCreditCard,
+  FiGift,
+  FiGlobe,
   FiHeart,
   FiLayers,
+  FiMapPin,
   FiRepeat,
   FiUser,
   FiUsers,
@@ -60,6 +63,10 @@ const ICON_BY_KEY = {
   committed_amount: FiCreditCard,
   committed_monthly_amount: FiRepeat,
   this_month_recurring_collection: FiHeart,
+  csr_donations_amount: FiBriefcase,
+  online_donations_amount: FiGlobe,
+  offline_donations_amount: FiMapPin,
+  in_kind_donations_amount: FiGift,
 };
 
 const TONE_BY_KEY = {
@@ -81,6 +88,10 @@ const TONE_BY_KEY = {
   committed_amount: 'indigo',
   committed_monthly_amount: 'blue',
   this_month_recurring_collection: 'emerald',
+  csr_donations_amount: 'amber',
+  online_donations_amount: 'blue',
+  offline_donations_amount: 'slate',
+  in_kind_donations_amount: 'violet',
 };
 
 /**
@@ -146,8 +157,17 @@ const FundraisingCards = ({
 
   const cardItems = [
     { key: 'committed_amount', label: 'Committed Amount', isCurrency: true, subtitle: 'Active subscription pledges in period' },
-    { key: 'total_donations_amount', label: 'Completed Donations', isCurrency: true, subtitle: 'Total amount collected' },
-    { key: 'donation_box_donations_amount', label: 'Donation Box Collection', isCurrency: true, subtitle: 'Total amount collected' },
+    {
+      key: 'total_donations_amount',
+      label: 'Total Collected',
+      isCurrency: true,
+      subtitle: 'Online + Offline + CSR + In Kind + Boxes + Recurring',
+    },
+    { key: 'online_donations_amount', label: 'Online Donations', isCurrency: true, subtitle: 'Website · completed · CSR & In Kind excluded' },
+    { key: 'offline_donations_amount', label: 'Offline Donations', isCurrency: true, subtitle: 'Non-website · completed · CSR & In Kind excluded' },
+    { key: 'csr_donations_amount', label: 'CSR Donations', isCurrency: true, subtitle: 'Corporate gifts (separate channel)' },
+    { key: 'in_kind_donations_amount', label: 'In Kind Donations', isCurrency: true, subtitle: 'Valued in-kind donations in period' },
+    { key: 'donation_box_donations_amount', label: 'Donation Box Collection', isCurrency: true, subtitle: 'Box collections in period' },
     { key: 'total_recurring_collection', label: 'Total Recurring Collection', isCurrency: true, subtitle: 'Completed installments in period' },
     { key: 'individual_donors_count', label: 'Individual Donors', isCurrency: false, subtitle: 'Total donors' },
     { key: 'corporate_donors_count', label: 'Corporate Donors', isCurrency: false, subtitle: 'Total donors' },
@@ -161,14 +181,17 @@ const FundraisingCards = ({
     { key: 'total_donations_count', label: 'Donations (count)', isCurrency: false, subtitle: 'Completed donations' },
     { key: 'registered_recurring_donors_count', label: 'Total Registered Recurring Donors', isCurrency: false, subtitle: 'Subscriptions registered in period' },
     { key: 'outstanding_donors_count', label: 'Due Donors', isCurrency: false, subtitle: 'Registered in period, no paid installment yet' },
-    // { key: 'committed_monthly_amount', label: 'Committed Monthly', isCurrency: true, subtitle: 'Monthly run-rate of active recurring' },
     { key: 'committed_monthly_amount', label: 'Committed Monthly', isCurrency: true, subtitle: 'Monthly run-rate of active recurring in period' },
     { key: 'this_month_recurring_collection', label: 'This Month Collection', isCurrency: true, subtitle: 'This calendar month within selected period' },
   ];
 
-  // Default Fund Raising dashboard: original cards only (new KPIs are opt-in via cardKeys)
+  // Default Fund Raising dashboard KPIs
   const DEFAULT_CARD_KEYS = [
     'total_donations_amount',
+    'online_donations_amount',
+    'offline_donations_amount',
+    'csr_donations_amount',
+    'in_kind_donations_amount',
     'donation_box_donations_amount',
     'total_recurring_collection',
     'individual_donors_count',

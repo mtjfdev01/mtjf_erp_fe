@@ -45,6 +45,8 @@ import {
   FiMinus,
   FiSidebar,
   FiGitBranch,
+  FiGitMerge,
+  FiAlertCircle,
 } from 'react-icons/fi';
 import { GiPayMoney } from 'react-icons/gi';
 import { BsFillBuildingsFill } from 'react-icons/bs';
@@ -77,6 +79,7 @@ const ViewDonor = ({
   const [infoExpanded, setInfoExpanded] = useState(false);
   const [asideHidden, setAsideHidden] = useState(false);
   const [mainTab, setMainTab] = useState('overview'); // overview | donations | edit | add-donation | add-note
+  const [mergeHistory, setMergeHistory] = useState([]);
 
   const showDonorJourney = useMemo(() => {
     if (!donor || !permissions) return false;
@@ -90,6 +93,7 @@ const ViewDonor = ({
 
   useEffect(() => {
     fetchDonor();
+    fetchMergeHistory();
   }, [id]);
 
   useEffect(() => {
@@ -111,6 +115,46 @@ const ViewDonor = ({
     } finally {
       setLoading(false);
     }
+  };
+
+  const fetchMergeHistory = async () => {
+    if (!id) {
+      setMergeHistory([]);
+      return;
+    }
+    try {
+      const response = await axiosInstance.get(`/donor-merges/donor/${id}/history`);
+      if (response.data?.success) {
+        setMergeHistory(Array.isArray(response.data.data) ? response.data.data : []);
+      } else {
+        setMergeHistory([]);
+      }
+    } catch {
+      setMergeHistory([]);
+    }
+  };
+
+  const formatMergeDate = (value) => {
+    if (!value) return '—';
+    try {
+      return new Date(value).toLocaleString();
+    } catch {
+      return String(value);
+    }
+  };
+
+  const summarizeMoved = (moved) => {
+    if (!moved || typeof moved !== 'object') return null;
+    const parts = Object.entries(moved)
+      .map(([table, info]) => {
+        const count =
+          info && typeof info === 'object' ? Number(info.count) : Number(info);
+        return Number.isFinite(count) && count > 0
+          ? `${table.replace(/_/g, ' ')}: ${count}`
+          : null;
+      })
+      .filter(Boolean);
+    return parts.length ? parts.join(', ') : null;
   };
 
   const handleBack = () => {
@@ -340,6 +384,29 @@ const ViewDonor = ({
               {flashMessage}
             </div>
           )}
+
+          {donor.merged_into_donor_id ? (
+            <div className="donor-merge-banner donor-merge-banner--merged" role="status">
+              <FiAlertCircle aria-hidden="true" />
+              <div>
+                <strong>This donor was merged</strong>
+                <p>
+                  Old Donor #{donor.id} → Merged into Donor #{donor.merged_into_donor_id}
+                  {donor.merged_at ? ` on ${formatMergeDate(donor.merged_at)}` : ''}.
+                  Related history lives on the master profile.
+                </p>
+              </div>
+              <button
+                type="button"
+                className="secondary_btn"
+                onClick={() =>
+                  navigate(`${donorsBasePath}/view/${donor.merged_into_donor_id}`)
+                }
+              >
+                Open master donor
+              </button>
+            </div>
+          ) : null}
 
           <div
             className={`donor-crm-layout${infoExpanded ? ' donor-crm-layout--info-expanded' : ''}${
@@ -1011,6 +1078,70 @@ const ViewDonor = ({
                   </p>
                 </div>
               )}
+
+              {mergeHistory.length > 0 ? (
+                <section className="donor-crm-card donor-crm-history donor-profile-history">
+                  <div className="donor-crm-history__header">
+                    <span className="donor-profile-section__icon">
+                      <FiGitMerge />
+                    </span>
+                    <h3 className="donor-crm-card__title" style={{ margin: 0 }}>
+                      Merge History
+                    </h3>
+                  </div>
+                  <ul className="donor-merge-history-list">
+                    {mergeHistory.map((row) => {
+                      const movedSummary = summarizeMoved(row.moved_records);
+                      return (
+                        <li key={row.id} className="donor-merge-history-item">
+                          <div className="donor-merge-history-item__top">
+                            <span
+                              className={`donor-merge-history-item__status donor-merge-history-item__status--${row.status || 'completed'}`}
+                            >
+                              {row.status === 'unmerged' ? 'Unmerged' : 'Merged'}
+                            </span>
+                            <span className="donor-merge-history-item__role">
+                              {row.role === 'master'
+                                ? 'This donor was master'
+                                : row.role === 'secondary'
+                                  ? 'This donor was merged away'
+                                  : 'Related'}
+                            </span>
+                            <button
+                              type="button"
+                              className="donor-merge-history-item__link"
+                              onClick={() => navigate(`/dms/donor-merges/view/${row.id}`)}
+                            >
+                              View merge #{row.id}
+                            </button>
+                          </div>
+                          <p className="donor-merge-history-item__summary">
+                            Donor #{row.secondary_donor_id}
+                            {row.secondary_label ? ` (${row.secondary_label})` : ''}
+                            {' → '}
+                            Donor #{row.master_donor_id}
+                            {row.master_label ? ` (${row.master_label})` : ''}
+                          </p>
+                          <p className="donor-merge-history-item__meta">
+                            Merged {formatMergeDate(row.merged_at)}
+                            {row.unmerged_at
+                              ? ` · Restored ${formatMergeDate(row.unmerged_at)}`
+                              : ''}
+                          </p>
+                          {movedSummary ? (
+                            <p className="donor-merge-history-item__moved">
+                              Moved: {movedSummary}
+                            </p>
+                          ) : null}
+                          {row.notes ? (
+                            <p className="donor-merge-history-item__notes">{row.notes}</p>
+                          ) : null}
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </section>
+              ) : null}
 
               <section className="donor-crm-card donor-crm-history donor-profile-history">
                 <div className="donor-crm-history__header">

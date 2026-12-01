@@ -1449,3 +1449,134 @@
     width: calc(100% + 2 * var(--spacing-sm));
   }
 }
+
+.donor-merge-banner {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+  padding: 0.9rem 1rem;
+  border-radius: 12px;
+  border: 1px solid #fcd34d;
+  background: #fffbeb;
+  color: #92400e;
+}
+
+.donor-merge-banner svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+  width: 1.15rem;
+  height: 1.15rem;
+}
+
+.donor-merge-banner strong {
+  display: block;
+  font-size: 0.95rem;
+}
+
+.donor-merge-banner p {
+  margin: 0.2rem 0 0;
+  font-size: 0.875rem;
+  line-height: 1.4;
+}
+
+.donor-merge-banner .secondary_btn {
+  margin-left: auto;
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+.donor-merge-history-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.donor-merge-history-item {
+  padding: 0.75rem 0.85rem;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  background: #f8fafc;
+}
+
+.donor-merge-history-item__top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+  margin-bottom: 0.35rem;
+}
+
+.donor-merge-history-item__status {
+  display: inline-flex;
+  padding: 0.15rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+
+.donor-merge-history-item__status--completed {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.donor-merge-history-item__status--unmerged {
+  background: #e2e8f0;
+  color: #475569;
+}
+
+.donor-merge-history-item__role {
+  font-size: 0.8rem;
+  color: #64748b;
+  font-weight: 600;
+}
+
+.donor-merge-history-item__link {
+  margin-left: auto;
+  border: none;
+  background: none;
+  color: #1d4ed8;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 0;
+}
+
+.donor-merge-history-item__link:hover {
+  text-decoration: underline;
+}
+
+.donor-merge-history-item__summary,
+.donor-merge-history-item__meta,
+.donor-merge-history-item__moved,
+.donor-merge-history-item__notes {
+  margin: 0.2rem 0 0;
+  font-size: 0.85rem;
+  color: #334155;
+  line-height: 1.4;
+}
+
+.donor-merge-history-item__meta,
+.donor-merge-history-item__moved {
+  color: #64748b;
+}
+
+@media (max-width: 640px) {
+  .donor-merge-banner {
+    flex-wrap: wrap;
+  }
+
+  .donor-merge-banner .secondary_btn {
+    margin-left: 0;
+    width: 100%;
+  }
+
+  .donor-merge-history-item__link {
+    margin-left: 0;
+  }
+}

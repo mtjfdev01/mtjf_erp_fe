@@ -79,19 +79,22 @@
   color: #ef4444;
 }
 
-/* Responsive */
+/* Responsive — always full row on mobile */
 @media (max-width: 768px) {
   .search-filter-container {
     min-width: 100%;
+    width: 100%;
+    flex: 1 1 100%;
   }
 
   .search-filter-input {
-    padding: 8px 35px 8px 35px;
-    font-size: 13px;
+    padding: 10px 40px 10px 40px;
+    font-size: 14px;
+    min-height: 42px;
   }
 
   .search-filter-icon {
-    left: 10px;
-    font-size: 14px;
+    left: 12px;
+    font-size: 15px;
   }
 }

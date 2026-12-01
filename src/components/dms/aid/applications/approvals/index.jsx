@@ -461,17 +461,19 @@ const AidApprovalsList = () => {
                 }
                 placeholder="All (not rejected)"
               />
-              <SearchButton
-                onClick={() => {
-                  setCurrentPage(1);
-                  applyFilters({ ...tempFilters });
-                }}
-              />
-              <ClearButton
-                onClick={() =>
-                  applyFilters({ search: '', status: CEO_PENDING })
-                }
-              />
+              <div className="filters-actions">
+                <SearchButton
+                  onClick={() => {
+                    setCurrentPage(1);
+                    applyFilters({ ...tempFilters });
+                  }}
+                />
+                <ClearButton
+                  onClick={() =>
+                    applyFilters({ search: '', status: CEO_PENDING })
+                  }
+                />
+              </div>
             </div>
           </CollapsibleFilters>
 

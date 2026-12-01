@@ -210,6 +210,36 @@ export const hasDepartmentAccess = (permissions, department) => {
 };
 
 /**
+ * Same gates as GET /dashboard/fundraising-overview.
+ * Used for sidebar + page access to Fundraising Dashboard.
+ */
+export const canAccessFundraisingDashboard = (permissions, user = null) => {
+  if (!permissions && !user) return false;
+  if (isSuperAdmin(permissions)) return true;
+  if (
+    permissions?.fund_raising_manager === true ||
+    permissions?.fund_raising?.manager === true ||
+    String(user?.role || '').toLowerCase() === 'fund_raising_manager'
+  ) {
+    return true;
+  }
+  if (
+    permissions?.fund_raising?.dashboard?.view === true ||
+    permissions?.fund_raising?.dashboard?.list_view === true
+  ) {
+    return true;
+  }
+  // Legacy / alternate key accepted by the API guard
+  if (
+    permissions?.dms?.dashboard?.view === true ||
+    permissions?.dms?.dashboard?.list_view === true
+  ) {
+    return true;
+  }
+  return false;
+};
+
+/**
  * Check if user has list_view permission for a module (for sidebar display)
  * @param {Object} permissions - User permissions object
  * @param {string} department - Department name
@@ -225,6 +255,13 @@ export const canViewModule = (permissions, department, module) => {
   if (isSuperAdmin(permissions)) {
     return true;
   }
+
+  // Fundraising Dashboard — do not grant via generic FR-manager fallthrough alone
+  // without going through the same gates as the API (includes FR manager).
+  if (department === 'fund_raising' && module === 'dashboard') {
+    return canAccessFundraisingDashboard(permissions);
+  }
+
   if (
     department === 'fund_raising' &&
     (permissions.fund_raising_manager === true ||
@@ -410,6 +447,20 @@ export const canViewModule = (permissions, department, module) => {
     if (specific?.view === true || specific?.list_view === true) return true;
     const recurring = fr.recurring_donations;
     return recurring?.view === true || recurring?.list_view === true;
+  }
+
+  // Donor merge: own flags, or donor update rights (matches BE elevated guards)
+  if (department === 'fund_raising' && module === 'donor_merges') {
+    const fr = permissions[department];
+    if (!fr) return false;
+    const specific = fr.donor_merges;
+    if (specific?.view === true || specific?.list_view === true) return true;
+    if (permissions.fund_raising_manager === true) return true;
+    return (
+      fr.donors?.update === true ||
+      fr.online_donors?.update === true ||
+      fr.offline_donors?.update === true
+    );
   }
 
   // CSR donors / CSR POCs share access in sidebar when either submodule is granted
@@ -724,6 +775,7 @@ export default {
   hasModuleAccess,
   hasDepartmentAccess,
   canViewModule,
+  canAccessFundraisingDashboard,
   fundRaisingDonorsHas,
   fundRaisingOrganizationsOrPocsHas,
   isSuperAdmin,

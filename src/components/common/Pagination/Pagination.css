@@ -15,20 +15,33 @@
 .pagination-info {
   display: flex;
   justify-content: center;
+  align-items: center;
+  width: 100%;
+  text-align: center;
 }
 
 .pagination-text {
   color: var(--color-text-secondary);
   font-size: 0.875rem;
   font-weight: 500;
+  text-align: center;
 }
 
 .pagination-controls {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: start;
+  justify-content: center;
   gap: 1rem;
+  width: 100%;
+}
+
+.pagination-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem 1rem;
 }
 
 /* Page Size Selector */
@@ -180,6 +193,7 @@
 .pagination-navigation {
   display: flex;
   align-items: center;
+  justify-content: center;
   gap: 0.25rem;
 }
 
@@ -256,45 +270,134 @@
   color: var(--color-text-light);
 }
 
-/* Responsive Design */
+/* Responsive Design — keep pagination short on mobile */
 @media (max-width: 768px) {
+  .pagination-container,
+  .pagination-container--compact {
+    gap: 0.5rem;
+    padding: 0.65rem 0.75rem;
+    margin-top: 0.75rem;
+  }
+
+  .pagination-info {
+    justify-content: center;
+  }
+
+  .pagination-text {
+    font-size: 0.75rem;
+    line-height: 1.2;
+    text-align: center;
+  }
+
   .pagination-controls {
     flex-direction: column;
     align-items: stretch;
-    gap: 1rem;
+    gap: 0.5rem;
+  }
+
+  /* Page size + sort on one row */
+  .pagination-meta {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+    gap: 0.45rem 0.5rem;
+    width: 100%;
+  }
+
+  .pagination-meta:not(:has(.sort-selector)) {
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .page-size-selector,
   .sort-selector,
   .view-all-selector {
-    justify-content: center;
+    justify-content: flex-start;
+    min-width: 0;
+    gap: 0.35rem;
   }
 
+  .page-size-selector label,
+  .sort-selector label {
+    font-size: 0.7rem;
+  }
+
+  .page-size-select,
+  .sort-field-select {
+    flex: 1 1 auto;
+    min-width: 0;
+    max-width: 100%;
+    padding: 0.35rem 0.45rem;
+    font-size: 0.75rem;
+  }
+
+  .sort-order-btn {
+    padding: 0.35rem 0.45rem;
+    font-size: 0.75rem;
+    flex-shrink: 0;
+  }
+
+  /* Nav stays on one horizontal line */
   .pagination-navigation {
-    justify-content: center;
+    justify-content: space-between;
+    width: 100%;
+    gap: 0.15rem;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+
+  .pagination-navigation::-webkit-scrollbar {
+    display: none;
   }
 
   .page-numbers {
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
     justify-content: center;
+    flex: 1 1 auto;
+    min-width: 0;
+    gap: 0.15rem;
+  }
+
+  .page-number {
+    min-width: 1.85rem;
+    height: 1.85rem;
+    padding: 0 0.3rem;
+    font-size: 0.72rem;
+    flex-shrink: 0;
+  }
+
+  .pagination-btn {
+    width: 1.85rem;
+    height: 1.85rem;
+    font-size: 0.8rem;
+    flex-shrink: 0;
+  }
+
+  .pagination-btn--edge {
+    display: none;
   }
 }
 
 @media (max-width: 480px) {
   .pagination-container {
-    padding: 0.75rem;
+    padding: 0.55rem 0.65rem;
+    gap: 0.4rem;
+  }
+
+  .pagination-meta {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr);
   }
 
   .page-number {
-    min-width: 2rem;
-    height: 2rem;
-    padding: 0 0.5rem;
-    font-size: 0.75rem;
+    min-width: 1.7rem;
+    height: 1.7rem;
+    padding: 0 0.25rem;
+    font-size: 0.7rem;
   }
 
   .pagination-btn {
-    width: 2rem;
-    height: 2rem;
-    font-size: 0.875rem;
+    width: 1.7rem;
+    height: 1.7rem;
+    font-size: 0.75rem;
   }
 }

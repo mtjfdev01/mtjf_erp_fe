@@ -155,6 +155,9 @@ import RecurringDonorsList from './components/dms/recurring_donors/list';
 import ManualRecurringList from './components/dms/manual_recurring/list';
 import RecurringReminderLogsList from './components/dms/recurring_reminder_logs/list';
 import RecurringReminderLogView from './components/dms/recurring_reminder_logs/view';
+import DonorMergesList from './components/dms/donor_merges/list';
+import DonorMergeWizard from './components/dms/donor_merges/merge';
+import DonorMergeView from './components/dms/donor_merges/view';
 import { SocialPostsList, SocialPostAdd, SocialPostView, SocialPostEdit } from './components/dms/social_posts';
 import { UploadPostsList, UploadPostAdd, UploadPostView, UploadPostEdit } from './components/dms/upload_posts';
 import AddDonation from './components/donations/online_donations/add';
@@ -587,6 +590,9 @@ const App = () => {
                                 <Route path="/dms/manual-recurring/list" element={<ManualRecurringList />} />
                                 <Route path="/dms/recurring-reminder-logs/list" element={<RecurringReminderLogsList />} />
                                 <Route path="/dms/recurring-reminder-logs/view/:id" element={<RecurringReminderLogView />} />
+                                <Route path="/dms/donor-merges/list" element={<DonorMergesList />} />
+                                <Route path="/dms/donor-merges/merge" element={<DonorMergeWizard />} />
+                                <Route path="/dms/donor-merges/view/:id" element={<DonorMergeView />} />
 
                                 {/* Social Posts (Buffer) */}
                                 <Route path="/dms/social-posts/list" element={<SocialPostsList />} />

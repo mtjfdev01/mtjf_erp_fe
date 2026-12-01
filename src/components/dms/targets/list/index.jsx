@@ -197,7 +197,7 @@ const TargetsList = () => {
             filters={tempFilters}
             onFilterChange={handleFilterChange}
           />
-          <div style={{ display: 'flex', gap: 8, alignItems: 'flex-end' }}>
+          <div className="filters-actions">
             <SearchButton onClick={applyFilters} text="Apply" loading={loading} />
             <ClearButton onClick={clearFilters} text="Clear" />
           </div>

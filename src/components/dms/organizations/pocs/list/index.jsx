@@ -334,15 +334,7 @@ const CsrPocsList = () => {
                 onFilterChange={handleFilterChange}
                 placeholder="Any status"
               />
-              <div
-                style={{
-                  display: 'flex',
-                  gap: '10px',
-                  alignItems: 'flex-end',
-                  marginTop: '20px',
-                  width: '100%',
-                }}
-              >
+              <div className="filters-actions">
                 <SearchButton onClick={applyFilters} text="Search" loading={loading} />
                 <ClearButton onClick={clearFilters} text="Clear" />
               </div>

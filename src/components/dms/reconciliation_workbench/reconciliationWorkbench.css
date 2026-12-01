@@ -686,6 +686,13 @@
   color: #64748b;
 }
 
+.rw-pagination-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
 .rw-page-btn {
   padding: 5px 12px;
   border: 1px solid #d1d5db;
@@ -694,6 +701,17 @@
   color: #334155;
   cursor: pointer;
   font-size: 12.5px;
+}
+
+.rw-page-btn--show-all {
+  border-color: #93c5fd;
+  background: #eff6ff;
+  color: #1d4ed8;
+  font-weight: 600;
+}
+
+.rw-page-btn--show-all:hover {
+  background: #dbeafe;
 }
 
 .rw-page-btn:disabled {

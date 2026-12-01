@@ -292,6 +292,10 @@ const UserPermissions = ({ user, onSave, onCancel, isOpen }) => {
           label: 'Offline Donors',
           actions: ['create', 'list_view', 'view', 'update', 'delete', 'csv_xport']
         },
+        donor_merges: {
+          label: 'Donor Merge',
+          actions: ['list_view', 'view', 'create', 'unmerge']
+        },
         organizations: {
           label: 'CSR Donors',
           actions: ['create', 'list_view', 'view', 'update', 'delete']
@@ -307,7 +311,7 @@ const UserPermissions = ({ user, onSave, onCancel, isOpen }) => {
         //   actions: ['send', 'receive']
         // },
         dashboard: {
-          label: 'Dashboard',
+          label: 'Fundraising Dashboard',
           actions: ['view']
         },
         recurring_performance: {
@@ -835,6 +839,7 @@ const UserPermissions = ({ user, onSave, onCancel, isOpen }) => {
     deliver: 'Deliver',
     bulk_verify: 'Bulk verify checklist',
     meal_edit: 'Edit MEAL (Preview)',
+    unmerge: 'Unmerge / Restore',
   };
 
   const initializePermissions = () => {

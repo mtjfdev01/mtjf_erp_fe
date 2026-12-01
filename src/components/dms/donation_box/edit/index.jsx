@@ -244,7 +244,7 @@ const EditDonationBox = () => {
 
   const statusOptions = [
     { value: 'active', label: 'Active' },
-    { value: 'inactive', label: 'In Active' },
+    { value: 'inactive', label: 'InActive' },
     { value: 'removed', label: 'Removed' },
     { value: 'broken', label: 'Broken' },
     { value: 'snr', label: 'SNR' },

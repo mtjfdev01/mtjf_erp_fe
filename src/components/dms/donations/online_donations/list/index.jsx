@@ -167,6 +167,16 @@ const OnlineDonationsList = ({
   const [totalItems, setTotalItems] = useState(0);
   const [totalPages, setTotalPages] = useState(1);
 
+  /** Same window as Fund Raising Dashboard months=24: previous calendar year → end of current month. */
+  const getDashboardAlignedPeriod = () => {
+    const now = new Date();
+    const year = now.getUTCFullYear();
+    const start = new Date(Date.UTC(year - 1, 0, 1));
+    const end = new Date(Date.UTC(year, now.getUTCMonth() + 1, 0));
+    const iso = (d) => d.toISOString().slice(0, 10);
+    return { start_date: iso(start), end_date: iso(end) };
+  };
+
   const EMPTY_FILTERS = {
     search: '',
     status: '',
@@ -414,14 +424,34 @@ const OnlineDonationsList = ({
       // Use relationsFilters directly from applied filters
       const relationsFiltersPayload = appliedFilters.relationsFilters || {};
       
-      // Prepare filter payload
-      const routeSourceFilter = isEntityScopedList || isInKindDonationsRoute
-        ? {}
-        : isOfflineRoute
-          ? { _donation_source_not: 'website' }
-          : isOnlineRoute
-            ? { donation_source: appliedFilters.donation_source || 'website' }
-            : {};
+      // Channel filters — keep lists mutually exclusive like Fund Raising Dashboard cards
+      // Online / Offline: no CSR, no In Kind
+      // CSR: CSR only, no In Kind (In Kind card owns those)
+      // In Kind: method=in_kind only
+      let routeChannelFilters = {};
+      if (isInKindDonationsRoute) {
+        routeChannelFilters = {};
+      } else if (isCsrDonationsRoute) {
+        routeChannelFilters = { _exclude_in_kind: true };
+      } else if (!isEntityScopedList && isOfflineRoute) {
+        routeChannelFilters = {
+          _donation_source_not: 'website',
+          _exclude_csr: true,
+          _exclude_in_kind: true,
+        };
+      } else if (!isEntityScopedList && isOnlineRoute) {
+        routeChannelFilters = {
+          donation_source: appliedFilters.donation_source || 'website',
+          _exclude_csr: true,
+          _exclude_in_kind: true,
+        };
+      }
+
+      const useDashboardPeriod =
+        isOnlineRoute ||
+        isOfflineRoute ||
+        isInKindDonationsRoute ||
+        isCsrDonationsRoute;
 
       const filterPayload = {
         pagination: {
@@ -438,14 +468,27 @@ const OnlineDonationsList = ({
           donation_method: isInKindDonationsRoute
             ? 'in_kind'
             : appliedFilters.donation_method,
-          ...routeSourceFilter,
+          ...routeChannelFilters,
           progress_workflow_template_id: appliedFilters.progress_workflow_template_id || undefined,
           orderId: appliedFilters.orderId,
           
-          // Date filters
+          // Date filters — channel lists default to dashboard period when empty
           date: appliedFilters.date,
-          start_date: appliedFilters.start_date,
-          end_date: appliedFilters.end_date,
+          ...(() => {
+            if (appliedFilters.date || appliedFilters.start_date || appliedFilters.end_date) {
+              return {
+                start_date: appliedFilters.start_date,
+                end_date: appliedFilters.end_date,
+              };
+            }
+            if (useDashboardPeriod) {
+              return getDashboardAlignedPeriod();
+            }
+            return {
+              start_date: appliedFilters.start_date,
+              end_date: appliedFilters.end_date,
+            };
+          })(),
           
           // Donor filter - always use URL donor_id if present
           donor_id: donorIdForFilter,
@@ -1238,15 +1281,8 @@ const OnlineDonationsList = ({
               />
             )}
             
-            {/* Filter Action Buttons */}
-            <div style={{ 
-              display: 'flex', 
-              gap: '10px', 
-              alignItems: 'flex-end',
-              marginTop: '20px',
-              width: '100%',
-              flexWrap: 'wrap'
-            }}>
+            {/* Filter Action Buttons — always last via .filters-actions CSS order */}
+            <div className="filters-actions">
               <SearchButton
                 onClick={handleApplyFilters}
                 text="Search"

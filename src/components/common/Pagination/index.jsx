@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import { FiChevronLeft, FiChevronRight, FiChevronsLeft, FiChevronsRight } from 'react-icons/fi';
 import './Pagination.css';
 
@@ -56,6 +56,7 @@ const Pagination = ({
 
   const viewingAll = isViewAllPageSize(pageSize);
   const selectValue = viewingAll ? VIEW_ALL_PAGE_SIZE : pageSize;
+  const [isCompact, setIsCompact] = useState(false);
 
   // Migrate persisted pageSize=-1; grow View All if total exceeds current size
   useEffect(() => {
@@ -71,6 +72,19 @@ const Pagination = ({
       }
     }
   }, [pageSize, totalItems, onPageSizeChange]);
+
+  useEffect(() => {
+    if (typeof window === 'undefined' || !window.matchMedia) return undefined;
+    const mq = window.matchMedia('(max-width: 768px)');
+    const sync = () => setIsCompact(Boolean(mq.matches));
+    sync();
+    if (typeof mq.addEventListener === 'function') {
+      mq.addEventListener('change', sync);
+      return () => mq.removeEventListener('change', sync);
+    }
+    mq.addListener(sync);
+    return () => mq.removeListener(sync);
+  }, []);
 
   const handlePageChange = (page) => {
     if (page >= 1 && page <= totalPages && page !== currentPage) {
@@ -95,8 +109,22 @@ const Pagination = ({
 
   const getPageNumbers = () => {
     const pages = [];
-    const maxVisiblePages = 5;
 
+    // Mobile: fewer buttons so the nav stays on one line
+    if (isCompact) {
+      if (totalPages <= 3) {
+        for (let i = 1; i <= totalPages; i++) pages.push(i);
+      } else if (currentPage <= 2) {
+        pages.push(1, 2, '...', totalPages);
+      } else if (currentPage >= totalPages - 1) {
+        pages.push(1, '...', totalPages - 1, totalPages);
+      } else {
+        pages.push(1, '...', currentPage, '...', totalPages);
+      }
+      return pages;
+    }
+
+    const maxVisiblePages = 5;
     if (totalPages <= maxVisiblePages) {
       for (let i = 1; i <= totalPages; i++) {
         pages.push(i);
@@ -136,74 +164,82 @@ const Pagination = ({
 
   const getDisplayText = () => {
     if (viewingAll) {
-      return `Showing all ${totalItems} items`;
+      return `Showing all ${totalItems}`;
     }
-    return `Showing ${startItem} to ${endItem} of ${totalItems} items`;
+    return `Showing ${startItem} to ${endItem} of ${totalItems}`;
   };
 
   return (
-    <div className="pagination-container">
+    <div
+      className={`pagination-container${isCompact ? ' pagination-container--compact' : ''}`}
+    >
       <div className="pagination-info">
         <span className="pagination-text">{getDisplayText()}</span>
       </div>
 
       <div className="pagination-controls">
-        <div className="page-size-selector">
-          <label htmlFor="pageSize">Records per page:</label>
-          <select
-            id="pageSize"
-            value={selectValue}
-            onChange={(e) => handlePageSizeChange(Number(e.target.value))}
-            className="page-size-select"
-          >
-            {pageSizeOptions.map((option) => {
-              const value = typeof option === 'object' ? option.value : option;
-              const label = typeof option === 'object' ? option.label : option;
-              return (
-                <option key={value} value={value}>
-                  {label}
-                </option>
-              );
-            })}
-          </select>
-        </div>
-
-        {sortOptions.length > 0 && !viewingAll && (
-          <div className="sort-selector">
-            <label htmlFor="sortField">Sort by:</label>
+        <div className="pagination-meta">
+          <div className="page-size-selector">
+            <label htmlFor="pageSize">
+              {isCompact ? 'Size' : 'Page Size:'}
+            </label>
             <select
-              id="sortField"
-              value={sortField}
-              onChange={(e) => handleSortChange(e.target.value, sortOrder)}
-              className="sort-field-select"
+              id="pageSize"
+              value={selectValue}
+              onChange={(e) => handlePageSizeChange(Number(e.target.value))}
+              className="page-size-select"
             >
-              {sortOptions.map((option) => (
-                <option key={option.value} value={option.value}>
-                  {option.label}
-                </option>
-              ))}
+              {pageSizeOptions.map((option) => {
+                const value = typeof option === 'object' ? option.value : option;
+                const label = typeof option === 'object' ? option.label : option;
+                return (
+                  <option key={value} value={value}>
+                    {label}
+                  </option>
+                );
+              })}
             </select>
-            <button
-              type="button"
-              className={`sort-order-btn ${sortOrder === 'ASC' ? 'active' : ''}`}
-              onClick={() =>
-                handleSortChange(
-                  sortField,
-                  sortOrder === 'ASC' ? 'DESC' : 'ASC',
-                )
-              }
-              title={`Sort ${sortOrder === 'ASC' ? 'Descending' : 'Ascending'}`}
-            >
-              {sortOrder === 'ASC' ? '↑' : '↓'}
-            </button>
           </div>
-        )}
+
+          {sortOptions.length > 0 && !viewingAll && (
+            <div className="sort-selector">
+              <label htmlFor="sortField">
+                {isCompact ? 'Sort' : 'Sort by:'}
+              </label>
+              <select
+                id="sortField"
+                value={sortField}
+                onChange={(e) => handleSortChange(e.target.value, sortOrder)}
+                className="sort-field-select"
+              >
+                {sortOptions.map((option) => (
+                  <option key={option.value} value={option.value}>
+                    {option.label}
+                  </option>
+                ))}
+              </select>
+              <button
+                type="button"
+                className={`sort-order-btn ${sortOrder === 'ASC' ? 'active' : ''}`}
+                onClick={() =>
+                  handleSortChange(
+                    sortField,
+                    sortOrder === 'ASC' ? 'DESC' : 'ASC',
+                  )
+                }
+                title={`Sort ${sortOrder === 'ASC' ? 'Descending' : 'Ascending'}`}
+              >
+                {sortOrder === 'ASC' ? '↑' : '↓'}
+              </button>
+            </div>
+          )}
+        </div>
 
         {!viewingAll && (
           <div className="pagination-navigation">
             <button
               type="button"
-              className="pagination-btn"
+              className="pagination-btn pagination-btn--edge"
               onClick={() => handlePageChange(1)}
               disabled={currentPage === 1}
               title="First Page"
@@ -225,7 +261,7 @@ const Pagination = ({
               {getPageNumbers().map((page, index) => (
                 <button
                   type="button"
-                  key={index}
+                  key={`${page}-${index}`}
                   className={`page-number ${page === currentPage ? 'active' : ''} ${
                     page === '...' ? 'ellipsis' : ''
                   }`}
@@ -249,7 +285,7 @@ const Pagination = ({
 
             <button
               type="button"
-              className="pagination-btn"
+              className="pagination-btn pagination-btn--edge"
               onClick={() => handlePageChange(totalPages)}
               disabled={currentPage === totalPages}
               title="Last Page"

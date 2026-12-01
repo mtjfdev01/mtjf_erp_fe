@@ -163,7 +163,7 @@ const OperationalQueriesList = () => {
                 }
                 placeholder="All queries"
               />
-              <div style={{ display: 'flex', gap: 10, marginTop: 20 }}>
+              <div className="filters-actions">
                 <SearchButton
                   onClick={() => {
                     setAppliedFilters({ ...tempFilters });

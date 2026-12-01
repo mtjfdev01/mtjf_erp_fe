@@ -46,7 +46,7 @@ const ViewDonationBox = () => {
   const getStatusBadge = (status) => {
     const statusMap = {
       'active': { class: 'status-completed', text: 'Active' },
-      'inactive': { class: 'status-cancelled', text: 'In Active' },
+      'inactive': { class: 'status-cancelled', text: 'InActive' },
       'removed': { class: 'status-cancelled', text: 'Removed' },
       'broken': { class: 'status-failed', text: 'Broken' },
       'snr': { class: 'status-pending', text: 'SNR' },

@@ -22,11 +22,49 @@
 .fundraising-charts-demo__filters > * {
   min-width: 150px;
   flex: 1 1 180px;
+  order: 1;
 }
 
-.fundraising-charts-demo__filters > .fundraising-filters__actions {
+.fundraising-charts-demo__filters > .filters-actions,
+.fundraising-charts-demo__filters > .fundraising-filters__actions,
+.fundraising-charts-demo__filters > div:has(> .search-button) {
+  order: 1000;
+  flex: 1 1 100%;
+  width: 100%;
   min-width: auto;
-  flex: 0 0 auto;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: flex-end;
+  justify-content: flex-end;
+  margin-top: 4px;
+}
+
+.fundraising-charts-demo__period {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.35rem 0.75rem;
+  width: 100%;
+  padding: 10px 14px;
+  border: 1px solid #dbeafe;
+  border-radius: 8px;
+  background: #eff6ff;
+  color: #1e3a8a;
+  box-sizing: border-box;
+}
+
+.fundraising-charts-demo__period-label {
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: #3b82f6;
+}
+
+.fundraising-charts-demo__period strong {
+  font-size: 0.95rem;
+  font-weight: 700;
 }
 
 .fundraising-charts-demo__cards {
@@ -70,6 +108,7 @@
 
   .fundraising-charts-demo__filters,
   .fundraising-charts-demo__filters-collapse,
+  .fundraising-charts-demo__period,
   .fundraising-charts-demo__cards,
   .fundraising-charts-demo__charts-row,
   .fundraising-charts-demo__error,

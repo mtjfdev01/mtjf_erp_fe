@@ -169,9 +169,7 @@ const VolunteersList = () => {
             <DropdownFilter filterKey="gender" label="Gender" data={genderOptions} filters={tempFilters} onFilterChange={handleFilterChange} placeholder="All" />
             <DropdownFilter filterKey="source" label="Source" data={sourceOptions} filters={tempFilters} onFilterChange={handleFilterChange} placeholder="All Sources" />
             <DropdownFilter filterKey="verification_status" label="Verification" data={verificationOptions} filters={tempFilters} onFilterChange={handleFilterChange} placeholder="All" />
-            <div style={{ display: 'flex', gap: '10px', alignItems: 'flex-end', marginTop: '20px', width: '100%' }}>
-              <SearchButton onClick={handleApplyFilters} text="Search" loading={loading} />
-              <ClearButton onClick={handleClearFilters} text="Clear" />
+            <div className="filters-actions">
               {canImportCsv && (
                 <DataImport
                   entityName="volunteers"
@@ -180,6 +178,8 @@ const VolunteersList = () => {
                   onImportComplete={() => fetchVolunteers()}
                 />
               )}
+              <SearchButton onClick={handleApplyFilters} text="Search" loading={loading} />
+              <ClearButton onClick={handleClearFilters} text="Clear" />
             </div>
           </div>
           </CollapsibleFilters>

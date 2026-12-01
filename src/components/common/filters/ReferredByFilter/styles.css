@@ -71,3 +71,12 @@
   min-width: 0 !important;
   max-width: 100%;
 }
+
+@media (max-width: 768px) {
+  .referred-by-filter {
+    min-width: 0;
+    max-width: none;
+    flex: 1 1 100%;
+    width: 100%;
+  }
+}

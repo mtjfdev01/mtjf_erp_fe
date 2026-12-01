@@ -10,13 +10,41 @@ import { DateFilter, DateRangeFilter, CollapsibleFilters } from '../../filters';
 import { SearchButton, ClearButton } from '../../filters/index';
 import './styles.css';
 
-const DEFAULT_MONTHS = 12;
+const DEFAULT_MONTHS = 24;
 
 const EMPTY_FILTERS = {
   date: '',
   start_date: '',
   end_date: '',
 };
+
+function formatPeriodDate(value) {
+  if (!value) return '';
+  const d = new Date(`${value}T00:00:00Z`);
+  if (Number.isNaN(d.getTime())) return String(value);
+  return d.toLocaleDateString(undefined, {
+    year: 'numeric',
+    month: 'short',
+    day: 'numeric',
+    timeZone: 'UTC',
+  });
+}
+
+function buildPeriodLabel(period, months) {
+  if (!period?.start || !period?.end) {
+    return months
+      ? `Previous calendar year through current month`
+      : '';
+  }
+  const range = `${formatPeriodDate(period.start)} – ${formatPeriodDate(period.end)}`;
+  if (Number(period.months) === 24 || Number(months) === 24) {
+    return `${range} · active year + previous year`;
+  }
+  if (period.months) {
+    return `${range} · ${period.months} months`;
+  }
+  return range;
+}
 
 const DONOR_DOUGHNUT_COLORS = ['#22c55e', '#f59e0b'];
 const DONATION_DOUGHNUT_COLORS = ['#2563eb', '#f97316', '#06b6d4'];
@@ -70,6 +98,7 @@ const FundraisingDashboard = ({
   const [error, setError] = useState(null);
   const [isForbidden, setIsForbidden] = useState(false);
   const [cards, setCards] = useState(null);
+  const [period, setPeriod] = useState(null);
   const [cumulativeData, setCumulativeData] = useState({ labels: [], values: [] });
   const [recurringDonationsData, setRecurringDonationsData] = useState({
     labels: [],
@@ -111,9 +140,18 @@ const FundraisingDashboard = ({
     return params;
   }, [months, appliedFilters]);
 
+  const periodLabel = useMemo(
+    () => buildPeriodLabel(period, months),
+    [period, months],
+  );
+
   const overviewComparisonData = useMemo(() => {
     const c = cards || {};
     const labels = [
+      'Online',
+      'Offline',
+      'CSR',
+      'In Kind',
       'Individual',
       'Corporate',
       'Recurring',
@@ -123,6 +161,10 @@ const FundraisingDashboard = ({
       'Campaigns',
     ];
     const values = [
+      Number(c.online_donations_amount ?? 0),
+      Number(c.offline_donations_amount ?? 0),
+      Number(c.csr_donations_amount ?? 0),
+      Number(c.in_kind_donations_amount ?? 0),
       Number(c.individual_donors_count ?? 0),
       Number(c.corporate_donors_count ?? 0),
       Number(c.recurring_donors_count ?? 0),
@@ -205,6 +247,7 @@ const FundraisingDashboard = ({
         if (raw?.cards) {
           setCards(raw.cards);
         }
+        setPeriod(raw?.period || null);
         const { cumulative, recurringDonations, recurringDonors } = mapApiToCharts(raw);
         setCumulativeData(cumulative);
         setRecurringDonationsData(recurringDonations);
@@ -218,6 +261,7 @@ const FundraisingDashboard = ({
           }
           setError(err?.response?.data?.message || err?.message || 'Failed to load fundraising data');
           setCards(null);
+          setPeriod(null);
           setCumulativeData({ labels: [], values: [] });
           setRecurringDonationsData({ labels: [], values: [], monthly: [] });
           setRecurringDonorsData({ labels: [], values: [], monthly: [] });
@@ -247,7 +291,7 @@ const FundraisingDashboard = ({
               filters={tempFilters}
               onFilterChange={handleFilterChange}
             />
-            <div className="fundraising-filters__actions" style={{ display: 'flex', gap: 8, alignItems: 'flex-end' }}>
+            <div className="filters-actions">
               <SearchButton onClick={handleApplyFilters} text="Apply" loading={loading} />
               <ClearButton onClick={handleClearFilters} text="Clear" />
             </div>
@@ -261,6 +305,13 @@ const FundraisingDashboard = ({
         </div>
         ) : !error ? (
         <>
+          {periodLabel ? (
+            <div className="fundraising-charts-demo__period" role="status">
+              <span className="fundraising-charts-demo__period-label">Reporting period</span>
+              <strong>{periodLabel}</strong>
+            </div>
+          ) : null}
+
           <div className="fundraising-charts-demo__cards">
             <FundraisingCards
               cards={cards}
