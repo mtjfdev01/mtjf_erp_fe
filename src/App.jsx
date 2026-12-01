@@ -817,6 +817,8 @@ const App = () => {
                                 <Route path="/tasks/add" element={<AddTask />} />
                                 <Route path="/tasks/update/:id" element={<UpdateTask />} />
                                 <Route path="/tasks/view/:id" element={<ViewTask />} />
+                                {/* Subtask view: uses same ViewTask component; backend resolves subtask-{id} */}
+                                <Route path="/tasks/view/subtask-:id" element={<ViewTask />} />
                                 <Route path="/tasks/dashboard" element={<TaskReports />} />
                                 <Route path="/tasks/reports" element={<Navigate to="/tasks/dashboard" replace />} />
                                 <Route path="/tasks/receipt/:id" element={<TaskReceipt />} />

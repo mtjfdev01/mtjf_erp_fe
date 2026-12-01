@@ -14,9 +14,21 @@ import {
   FaCalendarAlt,
   FaTasks,
   FaArrowRight,
-  FaInfoCircle
+  FaInfoCircle,
+  FaFilter,
+  FaUndo
 } from 'react-icons/fa';
 import axiosInstance from '../../../../utils/axios';
+import Pagination, { VIEW_ALL_PAGE_SIZE } from '../../../common/Pagination';
+
+/** Sort options for task list inside KPI modal */
+const KPI_SORT_OPTIONS = [
+  { value: 'id', label: 'Task ID' },
+  { value: 'title', label: 'Title' },
+  { value: 'due_date', label: 'Due Date' },
+  { value: 'priority', label: 'Priority' },
+  { value: 'status', label: 'Status' }
+];
 
 /** Status display configuration mapping */
 const STATUS_CONFIG = {
@@ -80,17 +92,28 @@ const KpiDetailsModal = ({
   const [error, setError] = useState(null);
   const [statsData, setStatsData] = useState(initialStats || null);
   const [searchQuery, setSearchQuery] = useState('');
+  const [statusFilter, setStatusFilter] = useState('all');
+  const [priorityFilter, setPriorityFilter] = useState('all');
+  const [currentPage, setCurrentPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
+  const [sortField, setSortField] = useState('id');
+  const [sortOrder, setSortOrder] = useState('DESC');
   const [activeTab, setActiveTab] = useState(kpiKey === 'completion_rate' ? 'progress' : 'list');
 
   const todayIso = useMemo(() => new Date().toISOString().slice(0, 10), []);
 
-  // Sync initialStats when modal opens
+  // Sync initialStats and reset filter/pagination state when modal opens
   useEffect(() => {
     if (isOpen) {
       if (initialStats) {
         setStatsData(initialStats);
       }
       setSearchQuery('');
+      setStatusFilter('all');
+      setPriorityFilter('all');
+      setCurrentPage(1);
+      setSortField('id');
+      setSortOrder('DESC');
       setActiveTab(kpiKey === 'completion_rate' ? 'progress' : 'list');
     }
   }, [isOpen, initialStats, kpiKey]);
@@ -157,22 +180,109 @@ const KpiDetailsModal = ({
     }
   }, [allTasks, kpiKey, todayIso, selectedDay]);
 
-  // Apply search query filter
-  const displayedTasks = useMemo(() => {
-    if (!searchQuery.trim()) return categoryTasks;
-    const q = searchQuery.toLowerCase().trim();
-    return categoryTasks.filter((t) => {
-      const titleMatch = t.title?.toLowerCase().includes(q);
-      const idMatch = String(t.id).includes(q);
-      const deptMatch = t.department?.toLowerCase().includes(q);
-      const projectMatch = t.project_name?.toLowerCase().includes(q);
-      const statusMatch = t.status?.toLowerCase().includes(q);
-      const priorityMatch = t.priority?.toLowerCase().includes(q);
-      const assigneeMatch = Array.isArray(t.assigned_users_meta) &&
-        t.assigned_users_meta.some((u) => u.name?.toLowerCase().includes(q) || String(u.user_id).includes(q));
-      return titleMatch || idMatch || deptMatch || projectMatch || statusMatch || priorityMatch || assigneeMatch;
+  // Dynamic status options available in current KPI category
+  const availableStatuses = useMemo(() => {
+    const set = new Set();
+    categoryTasks.forEach((t) => {
+      if (t.status) set.add(String(t.status).toLowerCase());
     });
-  }, [categoryTasks, searchQuery]);
+    return Array.from(set).sort();
+  }, [categoryTasks]);
+
+  // Dynamic priority options available in current KPI category
+  const availablePriorities = useMemo(() => {
+    const order = ['urgent', 'high', 'medium', 'low'];
+    const set = new Set();
+    categoryTasks.forEach((t) => {
+      if (t.priority) set.add(String(t.priority).toLowerCase());
+    });
+    return order.filter((p) => set.has(p)).concat(Array.from(set).filter((p) => !order.includes(p)));
+  }, [categoryTasks]);
+
+  // Reset pagination to page 1 whenever filters, search, sort, or activeTab changes
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [searchQuery, statusFilter, priorityFilter, sortField, sortOrder, activeTab]);
+
+  // Apply filters, search query, and sorting
+  const displayedTasks = useMemo(() => {
+    let list = categoryTasks;
+
+    // Status filter
+    if (statusFilter !== 'all') {
+      list = list.filter((t) => String(t.status || '').toLowerCase() === statusFilter.toLowerCase());
+    }
+
+    // Priority filter
+    if (priorityFilter !== 'all') {
+      list = list.filter((t) => String(t.priority || '').toLowerCase() === priorityFilter.toLowerCase());
+    }
+
+    // Search query filter
+    if (searchQuery.trim()) {
+      const q = searchQuery.toLowerCase().trim();
+      list = list.filter((t) => {
+        const titleMatch = t.title?.toLowerCase().includes(q);
+        const idMatch = String(t.id).includes(q);
+        const deptMatch = t.department?.toLowerCase().includes(q);
+        const projectMatch = t.project_name?.toLowerCase().includes(q);
+        const statusMatch = t.status?.toLowerCase().includes(q);
+        const priorityMatch = t.priority?.toLowerCase().includes(q);
+        const assigneeMatch = Array.isArray(t.assigned_users_meta) &&
+          t.assigned_users_meta.some((u) => u.name?.toLowerCase().includes(q) || String(u.user_id).includes(q));
+        return titleMatch || idMatch || deptMatch || projectMatch || statusMatch || priorityMatch || assigneeMatch;
+      });
+    }
+
+    // Sorting
+    const sorted = [...list].sort((a, b) => {
+      let aVal = a[sortField];
+      let bVal = b[sortField];
+
+      if (sortField === 'id') {
+        aVal = Number(aVal) || 0;
+        bVal = Number(bVal) || 0;
+      } else if (sortField === 'priority') {
+        const priorityWeight = { urgent: 4, high: 3, medium: 2, low: 1 };
+        aVal = priorityWeight[String(aVal).toLowerCase()] || 0;
+        bVal = priorityWeight[String(bVal).toLowerCase()] || 0;
+      } else if (sortField === 'due_date') {
+        aVal = a.due_date || a.recurrence_next_date || '';
+        bVal = b.due_date || b.recurrence_next_date || '';
+      } else {
+        aVal = String(aVal || '').toLowerCase();
+        bVal = String(bVal || '').toLowerCase();
+      }
+
+      if (aVal < bVal) return sortOrder === 'ASC' ? -1 : 1;
+      if (aVal > bVal) return sortOrder === 'ASC' ? 1 : -1;
+      return 0;
+    });
+
+    return sorted;
+  }, [categoryTasks, statusFilter, priorityFilter, searchQuery, sortField, sortOrder]);
+
+  // Pagination calculation
+  const totalItems = displayedTasks.length;
+  const isViewingAll = pageSize >= VIEW_ALL_PAGE_SIZE;
+  const effectivePageSize = isViewingAll ? Math.max(totalItems, 1) : pageSize;
+  const totalPages = Math.max(1, Math.ceil(totalItems / effectivePageSize));
+
+  // Auto-clamp page if items shrink
+  useEffect(() => {
+    if (currentPage > totalPages && totalPages > 0) {
+      setCurrentPage(totalPages);
+    }
+  }, [currentPage, totalPages]);
+
+  // Paginated task slice
+  const paginatedTasks = useMemo(() => {
+    if (isViewingAll) {
+      return displayedTasks;
+    }
+    const start = (currentPage - 1) * pageSize;
+    return displayedTasks.slice(start, start + pageSize);
+  }, [displayedTasks, currentPage, pageSize, isViewingAll]);
 
   // Compute Completion Rate analytics metrics
   const completionMetrics = useMemo(() => {
@@ -283,7 +393,7 @@ const KpiDetailsModal = ({
 
         {/* Modal Toolbar / Tab Navigation */}
         <div className="task-kpi-modal-toolbar">
-          {kpiKey === 'completion_rate' ? (
+          {kpiKey === 'completion_rate' && (
             <div className="task-kpi-modal-tabs">
               <button
                 type="button"
@@ -300,32 +410,83 @@ const KpiDetailsModal = ({
                 <FaCheck /> Completed Tasks ({completionMetrics.completed})
               </button>
             </div>
-          ) : (
-            <div className="task-kpi-modal-search-wrap">
-              <FaSearch className="task-kpi-modal-search-icon" />
-              <input
-                type="text"
-                className="task-kpi-modal-search-input"
-                placeholder="Search by title, ID, assignee, or dept..."
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                autoFocus
-              />
-              {searchQuery && (
+          )}
+
+          {(kpiKey !== 'completion_rate' || activeTab === 'list') && (
+            <div className="task-kpi-modal-filter-row">
+              <div className="task-kpi-modal-search-wrap">
+                <FaSearch className="task-kpi-modal-search-icon" />
+                <input
+                  type="text"
+                  className="task-kpi-modal-search-input"
+                  placeholder="Search by title, ID, assignee, or dept..."
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  autoFocus={kpiKey !== 'completion_rate'}
+                />
+                {searchQuery && (
+                  <button
+                    type="button"
+                    className="task-kpi-modal-search-clear"
+                    onClick={() => setSearchQuery('')}
+                    title="Clear search"
+                  >
+                    <FaTimes />
+                  </button>
+                )}
+              </div>
+
+              {availableStatuses.length > 1 && (
+                <select
+                  className="task-kpi-modal-select"
+                  value={statusFilter}
+                  onChange={(e) => setStatusFilter(e.target.value)}
+                  title="Filter by status"
+                >
+                  <option value="all">All Statuses ({categoryTasks.length})</option>
+                  {availableStatuses.map((st) => (
+                    <option key={st} value={st}>
+                      {STATUS_CONFIG[st]?.label || st}
+                    </option>
+                  ))}
+                </select>
+              )}
+
+              {availablePriorities.length > 1 && (
+                <select
+                  className="task-kpi-modal-select"
+                  value={priorityFilter}
+                  onChange={(e) => setPriorityFilter(e.target.value)}
+                  title="Filter by priority"
+                >
+                  <option value="all">All Priorities</option>
+                  {availablePriorities.map((pr) => (
+                    <option key={pr} value={pr}>
+                      {pr.charAt(0).toUpperCase() + pr.slice(1)}
+                    </option>
+                  ))}
+                </select>
+              )}
+
+              {(searchQuery || statusFilter !== 'all' || priorityFilter !== 'all') && (
                 <button
                   type="button"
-                  className="task-kpi-modal-search-clear"
-                  onClick={() => setSearchQuery('')}
-                  title="Clear search"
+                  className="task-kpi-modal-reset-btn"
+                  onClick={() => {
+                    setSearchQuery('');
+                    setStatusFilter('all');
+                    setPriorityFilter('all');
+                  }}
+                  title="Reset filters"
                 >
-                  <FaTimes />
+                  <FaUndo /> Reset
                 </button>
               )}
             </div>
           )}
 
           <div className="task-kpi-modal-count-badge">
-            {kpiKey === 'completion_rate' ? (
+            {kpiKey === 'completion_rate' && activeTab === 'progress' ? (
               <span>Rate: <strong>{completionMetrics.rate}%</strong></span>
             ) : (
               <span>
@@ -533,109 +694,134 @@ const KpiDetailsModal = ({
                 <FaRegFolderOpen className="task-kpi-modal-empty-icon" />
                 <h4>No tasks found</h4>
                 <p>
-                  {searchQuery
-                    ? `No tasks match your search "${searchQuery}". Try a different keyword.`
+                  {searchQuery || statusFilter !== 'all' || priorityFilter !== 'all'
+                    ? 'No tasks match your active filters or search keyword.'
                     : `There are no ${kpiTitle.toLowerCase()} matching the current dashboard filters.`}
                 </p>
-                {searchQuery && (
+                {(searchQuery || statusFilter !== 'all' || priorityFilter !== 'all') && (
                   <button
                     type="button"
                     className="task-kpi-modal-empty-clear-btn"
-                    onClick={() => setSearchQuery('')}
+                    onClick={() => {
+                      setSearchQuery('');
+                      setStatusFilter('all');
+                      setPriorityFilter('all');
+                    }}
                   >
-                    Clear Search
+                    Reset Filters
                   </button>
                 )}
               </div>
             ) : (
-              <div className="task-scheduled-table-wrap task-kpi-table-wrap">
-                <table className="task-scheduled-table">
-                  <thead>
-                    <tr>
-                      <th>Task</th>
-                      <th>Status</th>
-                      <th>Priority</th>
-                      <th>Type</th>
-                      <th>Project/Program</th>
-                      <th>Due Date</th>
-                      <th>Assignees</th>
-                      <th>Action</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {displayedTasks.map((task) => (
-                      <tr
-                        key={task.id}
-                        className="task-scheduled-row"
-                        onClick={() => onSelectTask && onSelectTask(task.id)}
-                      >
-                        <td className="task-scheduled-name">
-                          <span className="task-scheduled-title" title={task.title}>
-                            {task.title}
-                          </span>
-                          <span className="task-scheduled-id">#{task.id}</span>
-                        </td>
-                        <td>
-                          <span className={`task-badge-status task-badge-status--${task.status || 'open'}`}>
-                            {STATUS_CONFIG[task.status]?.label || task.status}
-                          </span>
-                        </td>
-                        <td>
-                          <span className={`task-badge-priority task-badge-priority--${task.priority || 'medium'}`}>
-                            {task.priority || 'medium'}
-                          </span>
-                        </td>
-                        <td>
-                          <span className="task-type-tag">
-                            {task.task_type === 'recurring' ? 'Recurring' : 'One Time'}
-                          </span>
-                        </td>
-                        <td>
-                          <span className="task-project-text" title={task.project_name || task.department || ''}>
-                            {task.project_name || task.department || '—'}
-                          </span>
-                        </td>
-                        <td>
-                          <span className="task-kpi-due-text">
-                            {task.due_date || task.recurrence_next_date || '—'}
-                          </span>
-                        </td>
-                        <td>
-                          <div className="task-assignees-preview">
-                            {Array.isArray(task.assigned_users_meta) && task.assigned_users_meta.length > 0 ? (
-                              task.assigned_users_meta.slice(0, 3).map((assignee, idx) => (
-                                <span
-                                  key={idx}
-                                  className="task-assignee-avatar"
-                                  title={assignee.name || `User ${assignee.user_id}`}
-                                >
-                                  {(assignee.name ? assignee.name[0] : 'U').toUpperCase()}
-                                </span>
-                              ))
-                            ) : (
-                              <span className="task-unassigned">Unassigned</span>
-                            )}
-                            {task.assigned_users_meta?.length > 3 && (
-                              <span className="task-assignee-more">+{task.assigned_users_meta.length - 3}</span>
-                            )}
-                          </div>
-                        </td>
-                        <td>
-                          <button
-                            type="button"
-                            className="task-view-action-btn"
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              if (onSelectTask) onSelectTask(task.id);
-                            }}
-                          >
-                            View Details
-                          </button>
-                        </td>
+              <div className="task-kpi-table-and-pagination-container">
+                <div className="task-scheduled-table-wrap task-kpi-table-wrap">
+                  <table className="task-scheduled-table">
+                    <thead>
+                      <tr>
+                        <th>Task</th>
+                        <th>Status</th>
+                        <th>Priority</th>
+                        <th>Type</th>
+                        <th>Project/Program</th>
+                        <th>Due Date</th>
+                        <th>Assignees</th>
+                        <th>Action</th>
                       </tr>
-                    ))}
-                  </tbody>
-                </table>
+                    </thead>
+                    <tbody>
+                      {paginatedTasks.map((task) => (
+                        <tr
+                          key={task.id}
+                          className="task-scheduled-row"
+                          onClick={() => onSelectTask && onSelectTask(task.id)}
+                        >
+                          <td className="task-scheduled-name">
+                            <span className="task-scheduled-title" title={task.title}>
+                              {task.title}
+                            </span>
+                          </td>
+                          <td>
+                            <span className={`task-badge-status task-badge-status--${task.status || 'open'}`}>
+                              {STATUS_CONFIG[task.status]?.label || task.status}
+                            </span>
+                          </td>
+                          <td>
+                            <span className={`task-badge-priority task-badge-priority--${task.priority || 'medium'}`}>
+                              {task.priority || 'medium'}
+                            </span>
+                          </td>
+                          <td>
+                            <span className="task-type-tag">
+                              {task.task_type === 'recurring' ? 'Recurring' : 'One Time'}
+                            </span>
+                          </td>
+                          <td>
+                            <span className="task-project-text" title={task.project_name || task.department || ''}>
+                              {task.project_name || task.department || '—'}
+                            </span>
+                          </td>
+                          <td>
+                            <span className="task-kpi-due-text">
+                              {task.due_date || task.recurrence_next_date || '—'}
+                            </span>
+                          </td>
+                          <td>
+                            <div className="task-assignees-preview">
+                              {Array.isArray(task.assigned_users_meta) && task.assigned_users_meta.length > 0 ? (
+                                task.assigned_users_meta.slice(0, 3).map((assignee, idx) => (
+                                  <span
+                                    key={idx}
+                                    className="task-assignee-avatar"
+                                    title={assignee.name || `User ${assignee.user_id}`}
+                                  >
+                                    {(assignee.name ? assignee.name[0] : 'U').toUpperCase()}
+                                  </span>
+                                ))
+                              ) : (
+                                <span className="task-unassigned">Unassigned</span>
+                              )}
+                              {task.assigned_users_meta?.length > 3 && (
+                                <span className="task-assignee-more">+{task.assigned_users_meta.length - 3}</span>
+                              )}
+                            </div>
+                          </td>
+                          <td>
+                            <button
+                              type="button"
+                              className="task-view-action-btn"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                if (onSelectTask) onSelectTask(task.id);
+                              }}
+                            >
+                              View Details
+                            </button>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+
+                {totalItems > 0 && (
+                  <div className="task-kpi-pagination-wrap">
+                    <Pagination
+                      currentPage={currentPage}
+                      totalPages={totalPages}
+                      totalItems={totalItems}
+                      pageSize={pageSize}
+                      onPageChange={setCurrentPage}
+                      onPageSizeChange={setPageSize}
+                      onSortChange={(field, order) => {
+                        setSortField(field);
+                        setSortOrder(order);
+                      }}
+                      sortField={sortField}
+                      sortOrder={sortOrder}
+                      sortOptions={KPI_SORT_OPTIONS}
+                    />
+                  </div>
+                )}
               </div>
             )
           )}

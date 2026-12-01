@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useNavigate, useParams, useLocation } from 'react-router-dom';
 import axiosInstance from '../../../../utils/axios';
 import { toast } from 'react-toastify';
 import Navbar from '../../../Navbar';
@@ -15,6 +15,7 @@ import PrimaryButton from '../../../common/buttons/primary';
 import TaskActionBar from './TaskActionBar';
 import TimeTracker from './TimeTracker';
 import ProgressUpdate from './ProgressUpdate';
+import TaskSubtasksList from './TaskSubtasksList';
 import StatusUpdateModal from './StatusUpdateModal';
 import QuickActionModal from './QuickActionModal';
 import {
@@ -307,7 +308,10 @@ const ViewTask = ({
   onOpenRelatedTask,
 } = {}) => {
   const { id: routeId } = useParams();
-  const id = taskIdProp ?? routeId;
+  const { pathname } = useLocation();
+  const isSubtaskRoute = pathname.includes('/view/subtask-');
+  const subtaskRouteId = routeId?.startsWith('subtask-') ? routeId : `subtask-${routeId}`;
+  const id = taskIdProp ?? (isSubtaskRoute ? subtaskRouteId : routeId);
   const navigate = useNavigate();
   const { user, permissions } = useAuth();
   const [task, setTask] = useState(null);
@@ -336,6 +340,34 @@ const ViewTask = ({
   const [activeTab, setActiveTab] = useState('overview');
   const [dropActive, setDropActive] = useState(false);
 
+  // Subtasks state
+  const [subtasksTree, setSubtasksTree] = useState([]);
+  const [allSubtasks, setAllSubtasks] = useState([]);
+  const [subtasksTotal, setSubtasksTotal] = useState(0);
+  const [subtasksCompleted, setSubtasksCompleted] = useState(0);
+  const [subtasksLoading, setSubtasksLoading] = useState(false);
+  // Subtasks popup modal state
+  const [isSubtasksModalOpen, setIsSubtasksModalOpen] = useState(false);
+
+  const fetchSubtasks = useCallback(async (taskId) => {
+    if (!taskId) return;
+    try {
+      setSubtasksLoading(true);
+      const res = await axiosInstance.get(`/tasks/${taskId}/subtasks`);
+      const data = res.data?.data;
+      if (data) {
+        setSubtasksTree(Array.isArray(data.tree) ? data.tree : []);
+        setAllSubtasks(Array.isArray(data.subtasks) ? data.subtasks : []);
+        setSubtasksTotal(Number(data.total_count) || 0);
+        setSubtasksCompleted(Number(data.completed_count) || 0);
+      }
+    } catch (err) {
+      console.error('Failed to load subtasks:', err);
+    } finally {
+      setSubtasksLoading(false);
+    }
+  }, []);
+
   const getAttachmentHref = (urlStr) => {
     if (!urlStr) return '#';
     if (urlStr.startsWith('http://') || urlStr.startsWith('https://')) {
@@ -348,7 +380,7 @@ const ViewTask = ({
 
   useEffect(() => {
     setShowFullDescription(false);
-  }, [task?.id]);
+  }, [id]);
 
   useEffect(() => {
     let cancelled = false;
@@ -361,6 +393,7 @@ const ViewTask = ({
         if (!cancelled) {
           setTask(t);
           setAssignedUsersMeta(Array.isArray(t.assigned_users_meta) ? t.assigned_users_meta : []);
+          fetchSubtasks(t.id);
           // If it's not an approval workflow, immediately set approval loading to false
           const isApproval = String(t.workflow_type).toLowerCase() === 'approval_required';
           if (!isApproval) {
@@ -590,7 +623,8 @@ const ViewTask = ({
     if (t.code) return `#${t.code}`;
     const rawId = t.id != null ? String(t.id) : '';
     if (!rawId) return '-';
-    const padded = rawId.padStart(4, '0');
+    const num = rawId.startsWith('subtask-') ? rawId.replace('subtask-', '') : rawId;
+    const padded = num.padStart(4, '0');
     return `#ID-${padded}`;
   };
 
@@ -997,6 +1031,23 @@ const ViewTask = ({
     return allIds.includes(currentUid);
   }, [user, task]);
 
+  const isCurrentUserParentTaskAssignee = useMemo(() => {
+    if (!user || !task) return false;
+    if (!task.is_subtask) return isCurrentUserAssignee;
+    const currentUid = Number(user.id || user.user_id || 0);
+    if (!currentUid) return false;
+    const parentTask = task.parent_task;
+    const assignedIds = Array.isArray(parentTask?.assigned_user_ids)
+      ? parentTask.assigned_user_ids.map(Number)
+      : [];
+    const metaIds = Array.isArray(parentTask?.assigned_users_meta)
+      ? parentTask.assigned_users_meta
+          .map((item) => Number(item?.user_id || item?.id))
+          .filter((id) => Number.isInteger(id) && id > 0)
+      : [];
+    return [...assignedIds, ...metaIds].includes(currentUid);
+  }, [user, task, isCurrentUserAssignee]);
+
   const canEditTaskByCurrentUser =
     canUpdate && !(isCurrentUserAssignee && Number(task?.created_by_id) !== Number(user?.id));
   const canView = taskPerms.canView === true;
@@ -1024,10 +1075,17 @@ const ViewTask = ({
 
   const isCurrentUserCreator = useMemo(() => {
     if (!user || !task) return false;
-    const taskCreatorId = Number(task.created_by_id ?? task.created_by?.id ?? task.createdBy);
+    const creatorId = task.is_subtask
+      ? task.parent_task?.created_by_id ?? task.parent_task?.created_by?.id
+      : task.created_by_id ?? task.created_by?.id ?? task.createdBy;
+    const taskCreatorId = Number(creatorId);
     const uid = Number(user.id || user.user_id);
     return taskCreatorId > 0 && taskCreatorId === uid;
   }, [user, task]);
+
+  const taskCreatorId = task?.is_subtask
+    ? task.parent_task?.created_by_id ?? task.parent_task?.created_by?.id
+    : task?.created_by_id ?? task?.created_by?.id ?? task?.createdBy;
 
   const isSuperAdmin = useMemo(
     () => String(user?.role || '').toLowerCase() === 'super_admin',
@@ -1296,6 +1354,11 @@ const ViewTask = ({
 
   const handleQuickAction = (key) => {
     setQuickActionsDropdownOpen(false);
+    if (task?.is_subtask) return;
+    if (key === 'SUBTASK') {
+      setIsSubtasksModalOpen(true);
+      return;
+    }
     setQuickActionKey(key);
     setQuickActionOpen(true);
   };
@@ -1440,7 +1503,7 @@ const ViewTask = ({
   }, [task?.status, isApprovalWorkflow, isCurrentUserCreator, user?.role]);
 
   const availableQuickActions = useMemo(() => {
-    if (!task || approvalLoading) return [];
+    if (!task || task.is_subtask || approvalLoading) return [];
 
     const availabilityContext = {
       permissions: taskPerms,
@@ -1451,7 +1514,7 @@ const ViewTask = ({
       workflowType: String(task?.workflow_type || '').toUpperCase(),
       currentStatus: String(task?.status || '').toLowerCase(),
       currentUserId: user?.id,
-      createdByUserId: task?.created_by_id ?? task?.created_by?.id ?? task?.createdBy,
+      createdByUserId: taskCreatorId,
       reportedById: task?.reported_to_id,
       // Array of all reporting manager IDs for multi-manager action authorization
       reportedByIds: task?.reported_to_ids || task?.reported_to,
@@ -1465,6 +1528,7 @@ const ViewTask = ({
     ).map((q) => q.key);
   }, [
     task,
+    taskCreatorId,
     approvalLoading,
     taskPerms,
     user?.department,
@@ -1638,7 +1702,7 @@ const ViewTask = ({
   }, [progressActivities.length]);
 
   useEffect(() => {
-    if (!task?.id) {
+    if (!task?.id || task.is_subtask) {
       setTotalTimeSeconds(null);
       return;
     }
@@ -1656,7 +1720,7 @@ const ViewTask = ({
     return () => {
       cancelled = true;
     };
-  }, [task?.id]);
+  }, [task?.id, task?.is_subtask]);
 
   const primaryAssigneeChip = useMemo(() => {
     if (!assignedUsers?.length) return null;
@@ -1856,6 +1920,10 @@ const ViewTask = ({
     { key: 'checklist', label: `Checklist ${movDone}/${movTotal}` },
     { key: 'files', label: `Files ${attachmentCount}` },
     { key: 'activity', label: `Activity ${activityCount}` },
+    {
+      key: 'subtasks',
+      label: subtasksTotal > 0 ? `Subtasks ${subtasksCompleted}/${subtasksTotal}` : 'Subtasks',
+    },
   ];
 
   const renderFileRow = (a, isInitial) => {
@@ -2251,7 +2319,7 @@ const ViewTask = ({
                       userRole={user?.role}
                       isAssignee={isCurrentUserAssignee}
                       currentUserId={user?.id}
-                      createdByUserId={task?.created_by_id ?? task?.created_by?.id ?? task?.createdBy}
+                      createdByUserId={taskCreatorId}
                       reportedById={task.reported_to_id}
                       reportedByIds={
                         // Pass array of all reporting manager IDs for multi-manager action controls
@@ -2263,8 +2331,11 @@ const ViewTask = ({
                       approvalLoading={approvalLoading}
                       onStatusAction={handleStatusActionClick}
                       onQuickAction={handleQuickAction}
+                      hasIncompleteSubtasks={subtasksTotal > 0 && subtasksCompleted < subtasksTotal}
+                      incompleteSubtasksCount={subtasksTotal - subtasksCompleted}
                       disabled={statusActionLoading}
                       align="top"
+                      hideQuickActions
                     />
                     {isModal && (
                       <button type="button" className="tv2-icon-btn" onClick={handleBack} aria-label="Close">
@@ -2275,21 +2346,54 @@ const ViewTask = ({
                 </div>
               </header>
 
-              {/* ================================ TABS ================================ */}
-              <nav className="tv2-tabs" role="tablist" aria-label="Task sections">
-                {tabs.map((t) => (
-                  <button
-                    key={t.key}
-                    type="button"
-                    role="tab"
-                    aria-selected={activeTab === t.key}
-                    className={`tv2-tab${activeTab === t.key ? ' tv2-tab--active' : ''}`}
-                    onClick={() => setActiveTab(t.key)}
-                  >
-                    {t.label}
-                  </button>
-                ))}
-              </nav>
+              {/* ================================ TABS BAR ================================ */}
+              <div className="tv2-tabs-bar">
+                <nav className="tv2-tabs" role="tablist" aria-label="Task sections">
+                  {tabs.map((t) => {
+                    const isSelected = activeTab === t.key;
+                    return (
+                      <button
+                        key={t.key}
+                        type="button"
+                        role="tab"
+                        aria-selected={isSelected}
+                        className={`tv2-tab${isSelected ? ' tv2-tab--active' : ''}`}
+                        onClick={() => {
+                          setActiveTab(t.key);
+                        }}
+                      >
+                        {t.label}
+                      </button>
+                    );
+                  })}
+                </nav>
+
+                {!task.is_subtask && <div className="tv2-tabs-actions">
+                  <TaskActionBar
+                    taskId={task.id}
+                    currentStatus={task.status}
+                    permissions={taskPerms}
+                    userDepartment={user?.department}
+                    taskDepartment={task.department}
+                    workflowType={task.workflow_type}
+                    userRole={user?.role}
+                    isAssignee={isCurrentUserAssignee}
+                    currentUserId={user?.id}
+                    createdByUserId={taskCreatorId}
+                    reportedById={task.reported_to_id}
+                    reportedByIds={
+                      task.reported_to_ids || task.reported_to
+                    }
+                    approvalRequiredUserIds={task.approval_required_user_ids}
+                    approvalsMeta={approvalState?.approvals_meta}
+                    currentUserHasActedOnApproval={currentUserHasActedOnApproval}
+                    approvalLoading={approvalLoading}
+                    onQuickAction={handleQuickAction}
+                    disabled={statusActionLoading}
+                    onlyQuickActions
+                  />
+                </div>}
+              </div>
 
               {/* ================================ BODY ================================ */}
               <div className="tv2-body">
@@ -2691,6 +2795,39 @@ const ViewTask = ({
                     </section>
                   )}
 
+                  {/* ---- Subtasks Tab Pane ---- */}
+                  {activeTab === 'subtasks' && (
+                    <section className="tv2-subtasks-tab-pane" style={{ marginBottom: 20 }}>
+                      <TaskSubtasksList
+                        isOpen={true}
+                        embedded={true}
+                        taskId={task.is_subtask ? task.parent_task_id : task.id}
+                        taskTitle={task.title}
+                        workflowType={task.workflow_type}
+                        subtasksTree={subtasksTree}
+                        allSubtasks={allSubtasks}
+                        totalCount={subtasksTotal}
+                        completedCount={subtasksCompleted}
+                        taskPermissions={taskPerms}
+                        isCurrentUserCreator={isCurrentUserCreator || isSuperAdmin}
+                        isCurrentUserAssignee={isCurrentUserParentTaskAssignee}
+                        currentUser={user}
+                        contextParentSubtask={
+                          task.is_subtask
+                            ? {
+                                id: task.raw_subtask_id,
+                                depth: task.depth,
+                                title: task.title,
+                                assigned_user_ids: task.assigned_user_ids,
+                                assigned_users_meta: task.assigned_users_meta,
+                              }
+                            : null
+                        }
+                        onSubtasksChanged={() => fetchSubtasks(task.id)}
+                      />
+                    </section>
+                  )}
+
                   {/* ---- Extras (overview only) ---- */}
                   {showExtras && renderRecurrenceInfo()}
 
@@ -3089,7 +3226,7 @@ const ViewTask = ({
                     </dl>
                   </div>
 
-                  {!isApproverView && (
+                  {!isApproverView && !task.is_subtask && (
                     <div className="tv2-time">
                       <div className="tv2-time-head">
                         <span className="tv2-label">Time logged</span>
@@ -3101,14 +3238,16 @@ const ViewTask = ({
                     </div>
                   )}
 
-                  <div className="tv2-card tv2-reminder">
-                    <TaskDueRemindersPanel
-                      taskId={task.id}
-                      dueDate={task.due_date}
-                      isAssignee={isCurrentUserAssignee}
-                      disabled={!canInteractWithNotes}
-                    />
-                  </div>
+                  {!task.is_subtask && (
+                    <div className="tv2-card tv2-reminder">
+                      <TaskDueRemindersPanel
+                        taskId={task.id}
+                        dueDate={task.due_date}
+                        isAssignee={isCurrentUserAssignee}
+                        disabled={!canInteractWithNotes}
+                      />
+                    </div>
+                  )}
                 </aside>
               </div>
 
@@ -3361,8 +3500,37 @@ const ViewTask = ({
               </div>
             )}
 
+            {/* ---- Subtasks Popup Modal ---- */}
+            <TaskSubtasksList
+              isOpen={isSubtasksModalOpen}
+              onClose={() => setIsSubtasksModalOpen(false)}
+              taskId={task.is_subtask ? task.parent_task_id : task.id}
+              taskTitle={task.title}
+              workflowType={task.workflow_type}
+              subtasksTree={subtasksTree}
+              allSubtasks={allSubtasks}
+              totalCount={subtasksTotal}
+              completedCount={subtasksCompleted}
+              taskPermissions={taskPerms}
+              isCurrentUserCreator={isCurrentUserCreator || isSuperAdmin}
+              isCurrentUserAssignee={isCurrentUserParentTaskAssignee}
+              currentUser={user}
+              contextParentSubtask={
+                task.is_subtask
+                  ? {
+                      id: task.raw_subtask_id,
+                      depth: task.depth,
+                      title: task.title,
+                      assigned_user_ids: task.assigned_user_ids,
+                      assigned_users_meta: task.assigned_users_meta,
+                    }
+                  : null
+              }
+              onSubtasksChanged={() => fetchSubtasks(task.id)}
+            />
+
             <QuickActionModal
-              isOpen={quickActionOpen}
+              isOpen={quickActionOpen && !task.is_subtask}
               taskId={task.id}
               task={task}
               actionKey={quickActionKey}
