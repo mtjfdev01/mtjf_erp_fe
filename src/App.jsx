@@ -174,11 +174,13 @@ import {
 } from './components/dms/donation_box/history';
 import OperationalQueriesList from './components/dms/operational_queries/list';
 import OperationalQueryView from './components/dms/operational_queries/view';
+import WorkflowsAndOperations from './components/dms/operational_queries/workflows';
 import AgentScreen from './components/dms/agent';
 import AddDonationBoxDonation from './components/dms/donations/donation_box/add';
 import DonationBoxDonationsList from './components/dms/donations/donation_box/list';
 import ViewDonationBoxDonation from './components/dms/donations/donation_box/view';
 import DmsTodosPage from './components/dms/todos/list';
+import { TimesheetsPage } from './components/timesheets';
 import FundRaising from './components/dms/fund_raising';
 import ReconciliationList from './components/dms/reconciliation/list';
 import ReconciliationAdd from './components/dms/reconciliation/add';
@@ -641,6 +643,7 @@ const App = () => {
                                 <Route path="/dms/collection-unit-pocs/list" element={<CsrPocsList />} />
                                 <Route path="/dms/donation_box/pocs/list" element={<CsrPocsList />} />
                                 <Route path="/dms/operational-queries/list" element={<OperationalQueriesList />} />
+                                <Route path="/dms/operational-queries/workflows" element={<WorkflowsAndOperations />} />
                                 <Route path="/dms/operational-queries/view/:id" element={<OperationalQueryView />} />
                                 <Route path="/dms/organizations/list" element={<OrganizationsList />} />
                                 <Route path="/dms/organizations/add" element={<AddOrganization />} />
@@ -822,6 +825,9 @@ const App = () => {
                                 <Route path="/tasks/dashboard" element={<TaskReports />} />
                                 <Route path="/tasks/reports" element={<Navigate to="/tasks/dashboard" replace />} />
                                 <Route path="/tasks/receipt/:id" element={<TaskReceipt />} />
+
+                                {/* Timesheets — employee work logs */}
+                                <Route path="/timesheets" element={<TimesheetsPage />} />
 
                                 {/* Complaints — flat routes for all users */}
                                 <Route path="/tickets/list" element={<ComplaintsPage />} />

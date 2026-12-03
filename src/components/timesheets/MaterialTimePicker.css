@@ -1,0 +1,181 @@
+.mtp-trigger {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 42px;
+  padding: 8px 12px;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  background: #fff;
+  color: #111827;
+  font-size: 0.95rem;
+  cursor: pointer;
+  text-align: left;
+}
+
+.mtp-trigger:hover {
+  border-color: #93c5fd;
+}
+
+.mtp-trigger svg {
+  color: #2563eb;
+  flex-shrink: 0;
+}
+
+.mtp-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 12000;
+  background: rgba(15, 23, 42, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.mtp-dialog {
+  width: min(340px, 100%);
+  background: #fff;
+  border-radius: 20px;
+  padding: 18px 18px 12px;
+  box-shadow: 0 20px 50px rgba(15, 23, 42, 0.28);
+}
+
+.mtp-title {
+  margin: 0 0 16px;
+  font-size: 1.15rem;
+  font-weight: 600;
+  color: #111827;
+}
+
+.mtp-digital {
+  display: flex;
+  align-items: stretch;
+  gap: 6px;
+  margin-bottom: 18px;
+}
+
+.mtp-digit {
+  min-width: 72px;
+  padding: 10px 12px;
+  border: none;
+  border-radius: 10px;
+  background: #eff6ff;
+  color: #1d4ed8;
+  font-size: 2.4rem;
+  font-weight: 600;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.mtp-digit.is-active {
+  background: #2563eb;
+  color: #fff;
+}
+
+.mtp-colon {
+  display: flex;
+  align-items: center;
+  font-size: 2.2rem;
+  font-weight: 700;
+  color: #111827;
+  padding: 0 2px;
+}
+
+.mtp-period {
+  display: flex;
+  flex-direction: column;
+  margin-left: auto;
+  border: 1px solid #93c5fd;
+  border-radius: 10px;
+  overflow: hidden;
+  min-width: 52px;
+}
+
+.mtp-period button {
+  flex: 1;
+  border: none;
+  background: #fff;
+  color: #2563eb;
+  font-size: 0.85rem;
+  font-weight: 600;
+  padding: 10px 8px;
+  cursor: pointer;
+}
+
+.mtp-period button + button {
+  border-top: 1px solid #93c5fd;
+}
+
+.mtp-period button.is-active {
+  background: #2563eb;
+  color: #fff;
+}
+
+.mtp-clock-wrap {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 8px;
+}
+
+.mtp-clock {
+  touch-action: none;
+  cursor: pointer;
+  user-select: none;
+}
+
+.mtp-clock-face {
+  fill: #dbeafe;
+}
+
+.mtp-hand {
+  stroke: #1d4ed8;
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+
+.mtp-hub {
+  fill: #1d4ed8;
+}
+
+.mtp-hour-active-bg {
+  fill: #1d4ed8;
+}
+
+.mtp-hour-label {
+  fill: #374151;
+  font-size: 16px;
+  font-weight: 600;
+  pointer-events: none;
+}
+
+.mtp-hour-label.is-active {
+  fill: #fff;
+}
+
+.mtp-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 4px;
+  padding-top: 4px;
+}
+
+.mtp-btn-text {
+  border: none;
+  background: transparent;
+  color: #2563eb;
+  font-weight: 600;
+  font-size: 0.95rem;
+  padding: 10px 14px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.mtp-btn-text:hover {
+  background: #eff6ff;
+}
+
+.mtp-btn-text--primary {
+  font-weight: 700;
+}

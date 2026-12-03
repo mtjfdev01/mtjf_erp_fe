@@ -272,16 +272,30 @@ const RelocateDonationBox = () => {
         payload.require_collection_location = true;
       }
 
-      const response = await axiosInstance.patch(`/donation-box/${id}/relocate`, payload);
-      if (!response.data?.success) {
-        throw new Error(response.data?.message || 'Failed to relocate donation box');
+      // Actional OQ — manager approves before relocate / new-POC assign is applied
+      const queryRes = await axiosInstance.post('/operational-queries', {
+        subject_type: 'donation_box',
+        subject_id: Number(id),
+        action: 'relocate',
+        reason: relocateForm.relocation_note?.trim() || '',
+        payload,
+      });
+      if (!queryRes.data?.success) {
+        throw new Error(
+          queryRes.data?.message || 'Failed to submit relocation for approval',
+        );
       }
 
-      setSuccess('Donation box relocated successfully.');
+      setSuccess(
+        `Relocation submitted for manager approval (Query #${queryRes.data.data?.id}). The box will update after approval.`,
+      );
       setAuditRefreshKey((k) => k + 1);
-      await fetchDonationBox();
     } catch (err) {
-      setError(err.response?.data?.message || err.message || 'Failed to relocate donation box');
+      setError(
+        err.response?.data?.message ||
+          err.message ||
+          'Failed to submit relocation for approval',
+      );
     } finally {
       setRelocating(false);
     }
@@ -595,7 +609,7 @@ const RelocateDonationBox = () => {
 
           <div className="form-actions">
             <button type="submit" className="primary_btn" disabled={relocating}>
-              {relocating ? 'Relocating...' : 'Relocate box to new shop'}
+              {relocating ? 'Submitting…' : 'Submit relocation for approval'}
             </button>
           </div>
         </form>

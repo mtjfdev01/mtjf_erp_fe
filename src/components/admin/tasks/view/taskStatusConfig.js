@@ -82,7 +82,14 @@ const isSameDeptOrOrg = (context) => {
   const scope = context.permissions?.reportScope;
   if (!taskDept || !userDept) return true;
   if (userDept === taskDept) return true;
-  if (scope === 'org' || scope === 'department' || scope === 'team') return true;
+  if (
+    scope === 'org' ||
+    scope === 'department' ||
+    scope === 'team' ||
+    scope === 'team_direct' ||
+    scope === 'team_all'
+  )
+    return true;
   return false;
 };
 

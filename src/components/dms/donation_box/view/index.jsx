@@ -438,6 +438,7 @@ const ViewDonationBox = () => {
             >
               History & Tracking
             </button>
+            {String(donationBox.status || '').toLowerCase() === 'active' && (
             <button
               type="button"
               onClick={() => navigate(`/dms/donation-box-donations/add/${id}`)}
@@ -459,6 +460,7 @@ const ViewDonationBox = () => {
             >
               Add Collection
             </button>
+            )}
             <button
               type="button"
               onClick={() => navigate(`/dms/donation-box-donations/list/${id}`)}

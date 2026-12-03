@@ -784,15 +784,25 @@ const UserPermissions = ({ user, onSave, onCancel, isOpen }) => {
 
   const SCOPE_OPTIONS = [
     { value: 'self', label: 'Own records only' },
-    { value: 'team', label: 'Team (self + direct reports)' },
+    { value: 'team_direct', label: 'Team (self + direct reports)' },
+    {
+      value: 'team_all',
+      label: 'Team (Whole Team — self + all reportees)',
+    },
     { value: 'department', label: 'Whole department' },
     { value: 'org', label: 'All records in module' },
   ];
 
+  /** Normalize legacy `team` (full tree) to `team_all` in the picker. */
+  const normalizeScopeValue = (scopeValue) => {
+    if (scopeValue === 'team') return 'team_all';
+    return scopeValue;
+  };
+
   const getSubmoduleScope = (moduleKey, submoduleKey) => {
     const modulePerms = permissions[moduleKey]?.[submoduleKey];
     if (modulePerms?.view_all === true) return 'org';
-    return modulePerms?.scope || 'self';
+    return normalizeScopeValue(modulePerms?.scope || 'self');
   };
 
   const handleScopeChange = (moduleKey, submoduleKey, scopeValue) => {

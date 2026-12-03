@@ -722,7 +722,14 @@ export const hasPermissionByPath = (permissions, permissionPath) => {
  * // Multiple permissions (OR logic - returns true if user has ANY)
  * hasAnyPermission(permissions, ['fund_raising.donations.create', 'super_admin', 'fund_raising_manager'])
  */
-export const DATA_SCOPE_TYPES = ['self', 'team', 'department', 'org'];
+export const DATA_SCOPE_TYPES = [
+  'self',
+  'team_direct',
+  'team', // legacy alias of team_all
+  'team_all',
+  'department',
+  'org',
+];
 
 /**
  * Per-module data scope from permissions JSON (defaults to self).
@@ -945,8 +952,13 @@ export const getComplaintPermissions = (permissions, department, userRole) => {
     scope = 'org';
   } else if (modulePermissions.scope === 'department') {
     scope = 'department';
-  } else if (modulePermissions.scope === 'team') {
-    scope = 'team';
+  } else if (
+    modulePermissions.scope === 'team_all' ||
+    modulePermissions.scope === 'team'
+  ) {
+    scope = 'team_all';
+  } else if (modulePermissions.scope === 'team_direct') {
+    scope = 'team_direct';
   } else if (isAdmin) {
     scope = 'org';
   } else if (isDeptHeadRole) {

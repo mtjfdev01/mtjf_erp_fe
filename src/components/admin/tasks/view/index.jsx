@@ -14,6 +14,7 @@ import { splitDescriptionAndMov } from '../../../../utils/movEncoding';
 import PrimaryButton from '../../../common/buttons/primary';
 import TaskActionBar from './TaskActionBar';
 import TimeTracker from './TimeTracker';
+import LogTimeForm from '../../../timesheets/LogTimeForm';
 import ProgressUpdate from './ProgressUpdate';
 import TaskSubtasksList from './TaskSubtasksList';
 import StatusUpdateModal from './StatusUpdateModal';
@@ -315,6 +316,7 @@ const ViewTask = ({
   const navigate = useNavigate();
   const { user, permissions } = useAuth();
   const [task, setTask] = useState(null);
+  const [logTimeOpen, setLogTimeOpen] = useState(false);
 
   const [assignedUsersMeta, setAssignedUsersMeta] = useState([]);
   const [usersById, setUsersById] = useState({});
@@ -3234,6 +3236,14 @@ const ViewTask = ({
                           <span className="tv2-time-total">Total {formatTimeShort(totalTimeSeconds)}</span>
                         )}
                       </div>
+                      <button
+                        type="button"
+                        className="primary_btn"
+                        style={{ width: '100%', marginBottom: 10 }}
+                        onClick={() => setLogTimeOpen(true)}
+                      >
+                        Log Time
+                      </button>
                       <TimeTracker taskId={task.id} taskStatus={task.status} />
                     </div>
                   )}
@@ -3548,6 +3558,20 @@ const ViewTask = ({
                   setTask(updatedTask);
                 }
               }}
+            />
+
+            <LogTimeForm
+              open={logTimeOpen}
+              onClose={() => setLogTimeOpen(false)}
+              initialTask={
+                task
+                  ? {
+                      id: task.id,
+                      label: task.title || `#${task.id}`,
+                      name: task.title || `#${task.id}`,
+                    }
+                  : null
+              }
             />
           </div>
         )}

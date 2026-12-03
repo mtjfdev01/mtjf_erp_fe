@@ -1,18 +1,12 @@
 import React, { useState } from 'react';
-import SearchableDropdown from '../../../common/SearchableDropdown';
 import FormTextarea from '../../../common/FormTextarea';
 import FormInput from '../../../common/FormInput';
 import { PrimaryButton } from '../../../common/buttons';
 
-const userLabel = (user) => {
-  if (!user) return '';
-  const name = `${user.first_name || ''} ${user.last_name || ''}`.trim();
-  return name || user.email || `User #${user.id}`;
-};
-
 /**
- * Modal to collect reason + approver before submitting a status change
- * as an Operational Query (does not apply the change immediately).
+ * Status change → Operational Query.
+ * Approver is resolved on the server (requester's manager).
+ * Reason is optional. Approver picker is not shown.
  */
 const StatusChangeRequestModal = ({
   open,
@@ -25,7 +19,6 @@ const StatusChangeRequestModal = ({
   submitting = false,
 }) => {
   const [reason, setReason] = useState('');
-  const [approver, setApprover] = useState(null);
   const [error, setError] = useState('');
 
   if (!open) return null;
@@ -34,39 +27,15 @@ const StatusChangeRequestModal = ({
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!reason.trim() || reason.trim().length < 3) {
-      setError('Please enter a reason (at least 3 characters).');
-      return;
-    }
-    if (!approver?.id) {
-      setError('Please select who will approve this query.');
-      return;
-    }
     if (needsRemovalDate && !removalDate) {
       setError('Removal date is required when status is Removed.');
       return;
     }
     setError('');
     await onSubmit({
-      reason: reason.trim(),
-      approver_id: approver.id,
+      reason: String(reason || '').trim(),
       removal_date: needsRemovalDate ? removalDate : null,
     });
-  };
-
-  const searchUsers = async (term) => {
-    try {
-      const { default: axiosInstance } = await import('../../../../utils/axios');
-      const res = await axiosInstance.get('/users/options', {
-        params: { search: term, active: 'true' },
-      });
-      const data = Array.isArray(res.data)
-        ? res.data
-        : res.data?.data || [];
-      return Array.isArray(data) ? data : [];
-    } catch {
-      return [];
-    }
   };
 
   return (
@@ -84,8 +53,7 @@ const StatusChangeRequestModal = ({
           <div>
             <h3>Request status change</h3>
             <p className="donor-relationship-modal__subtitle">
-              Status will not change until the selected person approves this
-              operational query.
+              Status will not change until your manager approves this request.
             </p>
           </div>
           <button
@@ -132,7 +100,7 @@ const StatusChangeRequestModal = ({
           )}
 
           <FormTextarea
-            label="Reason"
+            label="Reason (optional)"
             name="reason"
             value={reason}
             onChange={(e) => {
@@ -140,35 +108,7 @@ const StatusChangeRequestModal = ({
               if (error) setError('');
             }}
             rows={3}
-            required
-            placeholder="Why should this status change?"
-          />
-
-          <SearchableDropdown
-            label="Who will approve?"
-            placeholder="Search user by name or email..."
-            onSearch={searchUsers}
-            onSelect={(user) => {
-              setApprover({
-                ...user,
-                name: userLabel(user),
-              });
-              if (error) setError('');
-            }}
-            onClear={() => setApprover(null)}
-            value={approver}
-            displayKey="name"
-            debounceDelay={300}
-            minSearchLength={1}
-            allowResearch
-            renderOption={(user) => (
-              <div style={{ padding: '4px 0' }}>
-                <div style={{ fontWeight: 600 }}>{userLabel(user)}</div>
-                {user.email && (
-                  <div style={{ fontSize: 12, color: '#64748b' }}>{user.email}</div>
-                )}
-              </div>
-            )}
+            placeholder="Optional note for your manager"
           />
 
           <div

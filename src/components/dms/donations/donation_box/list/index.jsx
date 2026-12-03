@@ -421,8 +421,15 @@ const DonationBoxDonationsList = () => {
             title = 'Collection Units Collections'  
             showBackButton={!!donationBoxId} 
             backPath={getBackPath()}
-            showAdd={true}
-            addPath='/dms/donation-box-donations/add'
+            showAdd={
+              !donationBoxId ||
+              String(donationBoxInfo?.status || '').toLowerCase() === 'active'
+            }
+            addPath={
+              donationBoxId
+                ? `/dms/donation-box-donations/add/${donationBoxId}`
+                : '/dms/donation-box-donations/add'
+            }
           />
           <div className="loading">Loading...</div>
         </div>
@@ -447,7 +454,10 @@ const DonationBoxDonationsList = () => {
           showFilterToggle
           filtersOpen={filtersOpen}
           onFilterToggle={toggleFilters}
-          showAdd={true}
+          showAdd={
+            !donationBoxId ||
+            String(donationBoxInfo?.status || '').toLowerCase() === 'active'
+          }
           addPath={
             donationBoxId
               ? `/dms/donation-box-donations/add/${donationBoxId}`

@@ -61,6 +61,7 @@ import {
   FiUpload,
   FiGitBranch,
   FiGitMerge,
+  FiClock,
 } from 'react-icons/fi';
 import { BiSolidDonateHeart } from 'react-icons/bi';
 import { departments } from '../../../utils/admin';
@@ -70,6 +71,7 @@ const COMPLAINT_MODULE_KEYS = new Set(['tickets', 'complaints']);
 
 const TASKS_LIST_PATH = '/tasks/list';
 const TASKS_DASHBOARD_PATH = '/tasks/dashboard';
+const TIMESHEETS_PATH = '/timesheets';
 const COMPLAINTS_LIST_PATH = '/tickets/list';
 const COMPLAINTS_DASHBOARD_PATH = '/tickets/dashboard';
 const GRIEVANCE_LIST_PATH = '/complaints/list';
@@ -200,6 +202,13 @@ const buildUnifiedTaskingGroup = (user, permissions) => {
         module: 'tasks',
         icon: FiBarChart2,
       },
+      {
+        label: 'Timesheets',
+        path: TIMESHEETS_PATH,
+        type: 'list',
+        module: 'tasks',
+        icon: FiClock,
+      },
     ],
   };
 };
@@ -250,6 +259,13 @@ const buildSuperAdminTaskingGroup = () => ({
       type: 'list',
       module: 'tasks',
       icon: FiBarChart2,
+    },
+    {
+      label: 'Timesheets',
+      path: TIMESHEETS_PATH,
+      type: 'list',
+      module: 'tasks',
+      icon: FiClock,
     },
   ],
 });
@@ -1257,6 +1273,14 @@ const operationalQueriesItems = () => [
     module: 'operational_queries',
     icon: FiClipboard,
   },
+  {
+    label: 'Workflows & Operations',
+    path: '/dms/operational-queries/workflows',
+    type: 'list',
+    module: 'operational_queries',
+    icon: FiClipboard,
+    requireSuperAdmin: true,
+  },
 ];
 
 // All department items for permission-based access
@@ -1491,6 +1515,11 @@ const canAccessSidebarEntry = (permissions, department, item, parentModule = nul
   const moduleKey = item.module || parentModule;
   const permDept =
     item.permissionDepartment || permissionDepartmentFor(department);
+
+  // Workflows & Operations registry — super_admin only
+  if (item.requireSuperAdmin === true) {
+    return isSuperAdmin(permissions);
+  }
 
   // Reconciliation Workbench: reconcilers + FR manager + super_admin
   if (

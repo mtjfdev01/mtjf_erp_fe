@@ -74,17 +74,25 @@ const AgentScreen = () => {
 
       const dueStops = overdueBoxes.map((box) => {
         const neverCollected = box.days_ago == null || !box.last_emptied_date;
+        const boxStatus = box.box_status
+          ? String(box.box_status).toLowerCase()
+          : 'active';
+        const isActive = boxStatus === 'active';
+        // Only active boxes can take a new collection
+        const canCollect = isActive && !neverCollected;
         return {
           id: box.id,
           key: `due-${box.id}`,
           title: stopTitle(box),
           meta: stopMeta(box, { includeLastAmount: !neverCollected }),
-          statusText: neverCollected
-            ? 'No collection ever logged'
-            : `Due — ${box.days_ago} day${box.days_ago === 1 ? '' : 's'} since last visit`,
-          statusTone: neverCollected ? 'alert' : 'due',
-          actionLabel: neverCollected ? 'Check' : 'Collect',
-          actionType: neverCollected ? 'check' : 'collect',
+          statusText: !isActive
+            ? `Status: ${box.box_status} — collection blocked`
+            : neverCollected
+              ? 'No collection ever logged'
+              : `Due — ${box.days_ago} day${box.days_ago === 1 ? '' : 's'} since last visit`,
+          statusTone: !isActive || neverCollected ? 'alert' : 'due',
+          actionLabel: canCollect ? 'Collect' : 'Check',
+          actionType: canCollect ? 'collect' : 'check',
         };
       });
 

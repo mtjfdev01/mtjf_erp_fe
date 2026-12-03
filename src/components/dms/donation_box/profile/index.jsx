@@ -362,6 +362,7 @@ const CollectionUnitProfile = () => {
             )}
             {targetBoxId && (
               <>
+                {String(donationBox?.status || '').toLowerCase() === 'active' && (
                 <button
                   type="button"
                   className="cup-btn cup-btn--primary"
@@ -369,6 +370,7 @@ const CollectionUnitProfile = () => {
                 >
                   <FiDollarSign /> Add Collection
                 </button>
+                )}
                 <button
                   type="button"
                   className="cup-btn cup-btn--secondary"
@@ -680,6 +682,7 @@ const CollectionUnitProfile = () => {
                       >
                         View in Full List
                       </button>
+                      {String(donationBox?.status || '').toLowerCase() === 'active' && (
                       <button
                         type="button"
                         className="cup-btn cup-btn--primary"
@@ -687,6 +690,7 @@ const CollectionUnitProfile = () => {
                       >
                         <FiDollarSign /> Add New Collection
                       </button>
+                      )}
                     </>
                   )}
                   {targetOrgId && (
