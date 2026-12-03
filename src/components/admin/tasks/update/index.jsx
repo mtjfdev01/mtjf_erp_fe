@@ -458,7 +458,8 @@ const UpdateTask = ({
   const [assignedUsers, setAssignedUsers] = useState([]);
   const [assignedUserDepartments, setAssignedUserDepartments] = useState({});
   const [approverUsers, setApproverUsers] = useState([]);
-  const [movItems, setMovItems] = useState([{ text: '', user_id: null }]);
+  const [movItems, setMovItems] = useState([]);
+  const [movItemsChanged, setMovItemsChanged] = useState(false);
   const [pendingAttachments, setPendingAttachments] = useState([]);
   const [existingAttachments, setExistingAttachments] = useState([]);
   const [removingAttachmentId, setRemovingAttachmentId] = useState(null);
@@ -537,6 +538,7 @@ const UpdateTask = ({
   }, [submitDisabled]);
 
   const handleMovChange = (index, value) => {
+    setMovItemsChanged(true);
     setMovItems((prev) => {
       const next = [...prev];
       next[index] = { ...next[index], text: value };
@@ -545,20 +547,24 @@ const UpdateTask = ({
   };
 
   const handleMovAdd = () => {
+    setMovItemsChanged(true);
     const defaultUserId =
       assignedUsers.length === 1 ? assignedUsers[0].id : null;
     setMovItems((prev) => [...prev, { text: '', user_id: defaultUserId }]);
   };
 
   const handleMovRemove = (index) => {
+    setMovItemsChanged(true);
     setMovItems((prev) => prev.filter((_, i) => i !== index));
   };
   const handleMovUserChange = (index, userId) => {
+    setMovItemsChanged(true);
     setMovItems((prev) => prev.map((item, itemIndex) => (
       itemIndex === index ? { ...item, user_id: userId } : item
     )));
   };
   const handleMovAssignAll = (userId) => {
+    setMovItemsChanged(true);
     setMovItems((prev) => prev.map((item) => ({ ...item, user_id: userId })));
   };
 
@@ -566,12 +572,14 @@ const UpdateTask = ({
   useEffect(() => {
     if (assignedUsers.length !== 1) return;
     const soleId = assignedUsers[0].id;
-    setMovItems((prev) =>
-      prev.map((item) =>
-        Number(item.user_id) === Number(soleId) ? item : { ...item, user_id: soleId },
-      ),
+    const updatedItems = movItems.map((item) =>
+      Number(item.user_id) === Number(soleId) ? item : { ...item, user_id: soleId },
     );
-  }, [assignedUsers]);
+    if (updatedItems.some((item, index) => item !== movItems[index])) {
+      setMovItems(updatedItems);
+      setMovItemsChanged(true);
+    }
+  }, [assignedUsers, movItems]);
 
   // Auto-calculate due date based on recurrence frequency
   const calculateDueDate = (startDate, frequency) => {
@@ -680,8 +688,9 @@ const UpdateTask = ({
                 (item) => Number(item.mov_index) === index,
               )?.user_id ?? null,
             }))
-            : [{ text: '', user_id: null }],
+            : [],
         );
+        setMovItemsChanged(false);
         setExistingAttachments(Array.isArray(t.attachments) ? t.attachments : []);
 
         const idsFromAssigned = Array.isArray(t.assigned_user_ids)
@@ -892,7 +901,6 @@ const UpdateTask = ({
         : [];
 
       // FIXED: Do NOT encode MOV into description - send it separately via mov_items field
-      // When no MOV text is submitted, omit MOV fields so existing data is not wiped.
       const titleTrimmed = String(form.title || '').trim();
       const descriptionTrimmed = String(form.description || '').trim();
 
@@ -973,7 +981,7 @@ const UpdateTask = ({
         recurrence_end_type: form.recurrence_end_type || undefined,
         recurrence_end_date: form.recurrence_end_date || undefined,
         recurrence_end_occurrences: form.recurrence_end_occurrences ? parseInt(form.recurrence_end_occurrences) : undefined,
-        ...(movItemsClean.length > 0
+        ...(movItemsChanged
           ? {
               mov_items: movItemsClean.map((item) => item.text),
               mov_assignments: movItemsClean.map((item, mov_index) => ({
@@ -1369,7 +1377,7 @@ const UpdateTask = ({
               {/* Done when (MOV) */}
               <div className="done-when-section">
                 <div className="done-when-header">
-                  Done when... <span>Means of verification the assignee must tick off</span>
+                  Done when... <span>Optional means of verification for the assignee</span>
                 </div>
 
                 {movItems.map((item, index) => (
@@ -1391,22 +1399,20 @@ const UpdateTask = ({
                         disabled={saving || !taskPerms.canUpdate}
                       />
                     )}
-                    {movItems.length > 1 && (
-                      <button
-                        type="button"
-                        className="done-when-remove-btn"
-                        onClick={() => handleMovRemove(index)}
-                        title="Remove"
-                        aria-label="Remove condition"
-                      >
-                        ✕
-                      </button>
-                    )}
+                    <button
+                      type="button"
+                      className="done-when-remove-btn"
+                      onClick={() => handleMovRemove(index)}
+                      title="Remove"
+                      aria-label="Remove condition"
+                    >
+                      ✕
+                    </button>
                   </div>
                 ))}
 
                 <button type="button" className="done-when-add-btn" onClick={handleMovAdd}>
-                  <FiPlus /> Add condition
+                  <FiPlus /> Add condition (optional)
                 </button>
               </div>
 
