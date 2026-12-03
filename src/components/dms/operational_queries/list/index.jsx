@@ -255,12 +255,18 @@ const OperationalQueriesList = () => {
                       </td>
                       <td>{formatUser(row.requested_by)}</td>
                       <td>
-                        {formatUser(row.approver)}
-                        {user?.id === row.approver_id && row.status === 'pending' ? (
-                          <span style={{ color: '#b45309', fontSize: 12, displayBlock: 'block' }}>
-                            Needs your decision
-                          </span>
-                        ) : null}
+                        {kindLabel(row.query_kind) === 'Informative' ? (
+                          <span style={{ color: '#64748b' }}>Automated / FYI</span>
+                        ) : (
+                          <>
+                            {formatUser(row.approver)}
+                            {user?.id === row.approver_id && row.status === 'pending' ? (
+                              <span style={{ color: '#b45309', fontSize: 12, displayBlock: 'block' }}>
+                                Needs your decision
+                              </span>
+                            ) : null}
+                          </>
+                        )}
                       </td>
                       <td>
                         <span className={`status-badge status-${row.status}`}>

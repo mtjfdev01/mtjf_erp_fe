@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import {
   FiClock,
   FiEdit2,
@@ -12,6 +12,10 @@ import PageHeader from '../../common/PageHeader';
 import ConfirmationModal from '../../common/ConfirmationModal';
 import { DateFilter, DateRangeFilter } from '../../common/filters';
 import LogTimeForm from '../LogTimeForm';
+import {
+  USE_DUMMY_TIMESHEETS,
+  buildDummyListPayload,
+} from '../dummyTimesheets';
 import './index.css';
 
 const startOfWeek = (date) => {
@@ -100,6 +104,22 @@ const TimesheetsPage = () => {
     setLoading(true);
     setError('');
     try {
+      // TEMP: frontend-only dummy data (toggle in dummyTimesheets.js)
+      if (USE_DUMMY_TIMESHEETS) {
+        const dummy = buildDummyListPayload();
+        setEntries(dummy.data);
+        setRangeTotals(dummy.totals);
+        const map = {};
+        dummy.days.forEach((day) => {
+          map[day.date] = {
+            duration_seconds: day.duration_seconds,
+            entry_count: day.entry_count,
+          };
+        });
+        setDayTotals(map);
+        return;
+      }
+
       const params = {
         ...rangeParams,
         pageSize: 200,
@@ -256,6 +276,11 @@ const TimesheetsPage = () => {
           showBackButton={false}
           onRefresh={load}
           refreshing={loading}
+          rightElement={
+            <Link to="/timesheets/dashboard" className="secondary_btn">
+              Team dashboard
+            </Link>
+          }
         />
 
         <div className="list-content timesheet-page">
@@ -374,24 +399,26 @@ const TimesheetsPage = () => {
                               {entry.task?.id ? ` · Task #${entry.task.id}` : ''}
                             </span>
                           </div>
-                          <div className="timesheet-entry__actions">
-                            <button
-                              type="button"
-                              className="timesheet-icon-btn"
-                              onClick={() => openEdit(entry)}
-                              title="Edit"
-                            >
-                              <FiEdit2 />
-                            </button>
-                            <button
-                              type="button"
-                              className="timesheet-icon-btn timesheet-icon-btn--danger"
-                              onClick={() => setDeleteTarget(entry)}
-                              title="Delete"
-                            >
-                              <FiTrash2 />
-                            </button>
-                          </div>
+                          {!USE_DUMMY_TIMESHEETS ? (
+                            <div className="timesheet-entry__actions">
+                              <button
+                                type="button"
+                                className="timesheet-icon-btn"
+                                onClick={() => openEdit(entry)}
+                                title="Edit"
+                              >
+                                <FiEdit2 />
+                              </button>
+                              <button
+                                type="button"
+                                className="timesheet-icon-btn timesheet-icon-btn--danger"
+                                onClick={() => setDeleteTarget(entry)}
+                                title="Delete"
+                              >
+                                <FiTrash2 />
+                              </button>
+                            </div>
+                          ) : null}
                         </li>
                       ))}
                     </ul>

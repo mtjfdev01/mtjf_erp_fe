@@ -247,10 +247,22 @@ const OperationalQueryView = () => {
               <span className="view-item-label">Created</span>
               <span className="view-item-value">{formatDate(row.created_at)}</span>
             </div>
-            <div className="view-item" style={{ gridColumn: '1 / -1' }}>
-              <span className="view-item-label">Reason</span>
-              <span className="view-item-value">{row.reason}</span>
-            </div>
+            {row.reason ? (
+              <div className="view-item" style={{ gridColumn: '1 / -1' }}>
+                <span className="view-item-label">
+                  {isInformative ? 'Summary (auto)' : 'Reason'}
+                </span>
+                <span className="view-item-value">{row.reason}</span>
+              </div>
+            ) : null}
+            {isInformative && (
+              <div className="view-item" style={{ gridColumn: '1 / -1' }}>
+                <span className="view-item-label">Input</span>
+                <span className="view-item-value" style={{ color: '#64748b' }}>
+                  Fully automated — no reason or other user input required.
+                </span>
+              </div>
+            )}
           </div>
           {(workbenchLink || (isInformative && subjectLink)) && (
             <div

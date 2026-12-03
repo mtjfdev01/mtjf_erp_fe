@@ -72,6 +72,7 @@ const COMPLAINT_MODULE_KEYS = new Set(['tickets', 'complaints']);
 const TASKS_LIST_PATH = '/tasks/list';
 const TASKS_DASHBOARD_PATH = '/tasks/dashboard';
 const TIMESHEETS_PATH = '/timesheets';
+const TIMESHEETS_DASHBOARD_PATH = '/timesheets/dashboard';
 const COMPLAINTS_LIST_PATH = '/tickets/list';
 const COMPLAINTS_DASHBOARD_PATH = '/tickets/dashboard';
 const GRIEVANCE_LIST_PATH = '/complaints/list';
@@ -203,11 +204,18 @@ const buildUnifiedTaskingGroup = (user, permissions) => {
         icon: FiBarChart2,
       },
       {
-        label: 'Timesheets',
+        label: 'My Timesheets',
         path: TIMESHEETS_PATH,
         type: 'list',
         module: 'tasks',
         icon: FiClock,
+      },
+      {
+        label: 'Timesheets Dashboard',
+        path: TIMESHEETS_DASHBOARD_PATH,
+        type: 'list',
+        module: 'tasks',
+        icon: FiBarChart2,
       },
     ],
   };
@@ -261,11 +269,18 @@ const buildSuperAdminTaskingGroup = () => ({
       icon: FiBarChart2,
     },
     {
-      label: 'Timesheets',
+      label: 'My Timesheets',
       path: TIMESHEETS_PATH,
       type: 'list',
       module: 'tasks',
       icon: FiClock,
+    },
+    {
+      label: 'Timesheets Dashboard',
+      path: TIMESHEETS_DASHBOARD_PATH,
+      type: 'list',
+      module: 'tasks',
+      icon: FiBarChart2,
     },
   ],
 });
