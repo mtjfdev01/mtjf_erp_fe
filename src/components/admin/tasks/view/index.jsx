@@ -3265,6 +3265,11 @@ const ViewTask = ({
               isOpen={statusModalOpen}
               taskId={task.id}
               action={statusModalAction}
+              isMultiAssignee={
+                (Array.isArray(task.assigned_user_ids) && task.assigned_user_ids.length > 0
+                  ? task.assigned_user_ids.length
+                  : assignedUsersMeta.length) > 1
+              }
               onClose={() => {
                 setStatusModalOpen(false);
                 setStatusModalAction(null);
