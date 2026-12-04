@@ -312,6 +312,7 @@ const ProgressUpdate = ({
         const payload = {
           progress: nextProgress,
           notes: note,
+          ...(allCompleted ? { force_complete: true } : {}),
         };
         const res = await axiosInstance.put(
           `/tickets/${taskId}/progress`,
@@ -336,7 +337,8 @@ const ProgressUpdate = ({
 
       toast.success('Progress updated');
     } catch (e2) {
-      const msg = e2.response?.data?.message || 'Failed to update progress.';
+      const rawMsg = e2.response?.data?.message;
+      const msg = (typeof rawMsg === 'string' ? rawMsg : rawMsg?.message) || 'Failed to update progress.';
       setError(msg);
       toast.error(msg);
     } finally {

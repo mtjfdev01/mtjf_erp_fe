@@ -8,6 +8,7 @@ const StatusUpdateModal = ({
   isOpen,
   taskId,
   action,
+  isMultiAssignee = true,
   onClose,
   onUpdated,
 }) => {
@@ -100,9 +101,11 @@ const StatusUpdateModal = ({
         confirmationCode === 'INCOMPLETE_MOV_CONFIRMATION_REQUIRED'
       ) {
         const count = Number(incompleteCount) || 0;
-        const confirmed = window.confirm(
-          `${count} assignees still have incomplete MOVs. Do you want to mark this task as Completed anyway?`,
-        );
+        const confirmed = !isMultiAssignee
+          ? true
+          : window.confirm(
+              `${count} assignees still have incomplete MOVs. Do you want to mark this task as Completed anyway?`,
+            );
         if (confirmed) {
           try {
             const res = await axiosInstance.post(`/tasks/${taskId}/status-transition`, {
@@ -116,13 +119,14 @@ const StatusUpdateModal = ({
             setNotes('');
             onClose();
           } catch (forceError) {
-            toast.error(forceError.response?.data?.message || 'Failed to complete task.');
+            const fMsg = forceError.response?.data?.message;
+            toast.error(typeof fMsg === 'string' ? fMsg : fMsg?.message || 'Failed to complete task.');
           }
         }
         return;
       }
       const msg =
-        responseMessage ||
+        (typeof responseMessage === 'string' ? responseMessage : responseMessage?.message) ||
         'Failed to update status.';
       toast.error(msg);
     } finally {
