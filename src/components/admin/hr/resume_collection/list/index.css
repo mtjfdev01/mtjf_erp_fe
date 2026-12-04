@@ -17,7 +17,12 @@
 .resume-collection-table .table-select-col {
   width: 44px;
   min-width: 44px;
+  max-width: 44px;
+  padding: 12px 8px;
   text-align: center;
+  overflow: visible;
+  text-overflow: clip;
+  white-space: nowrap;
 }
 
 .resume-collection-filters {
