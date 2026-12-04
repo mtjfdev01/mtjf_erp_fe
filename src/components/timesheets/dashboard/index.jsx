@@ -17,10 +17,6 @@ import {
   appendTeamFilterParams,
 } from '../../common/filters';
 import useFiltersPanel from '../../../hooks/useFiltersPanel';
-import {
-  USE_DUMMY_TIMESHEETS,
-  buildDummyDashboardPayload,
-} from '../dummyTimesheets';
 import './index.css';
 
 const startOfWeek = (date) => {
@@ -123,18 +119,6 @@ const TimesheetsDashboard = () => {
     setLoading(true);
     setError('');
     try {
-      // TEMP: frontend-only dummy data (toggle in dummyTimesheets.js)
-      if (USE_DUMMY_TIMESHEETS) {
-        const payload = buildDummyDashboardPayload();
-        setByReportee(payload.by_reportee);
-        setEntries(payload.data);
-        setTotals(payload.totals);
-        setFilterMeta({ reportee_count: payload.filters.reportee_count });
-        setTotalItems(payload.pagination.total);
-        setTotalPages(payload.pagination.totalPages);
-        return;
-      }
-
       const params = {
         ...rangeParams,
         page,

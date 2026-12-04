@@ -725,6 +725,10 @@ const UserPermissions = ({ user, onSave, onCancel, isOpen }) => {
           // Keep history visibility independently grantable from general task viewing.
           actions: ['create', 'list_view', 'view', 'update', 'delete', 'view_progress_history']
         },
+        timesheets: {
+          label: 'Timesheets',
+          actions: ['create', 'list_view', 'view', 'update', 'delete'],
+        },
         dashboard: {
           label: 'Dashboard',
           actions: ['view']
