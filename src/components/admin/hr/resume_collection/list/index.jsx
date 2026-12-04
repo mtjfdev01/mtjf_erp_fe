@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import axiosInstance from '../../../../../utils/axios';
 import Navbar from '../../../../Navbar';
@@ -8,7 +8,8 @@ import Pagination from '../../../../common/Pagination';
 import { SearchFilter, DropdownFilter, RefreshButton } from '../../../../common/filters';
 import { SearchButton, ClearButton } from '../../../../common/filters/index';
 import { departments } from '../../../../../utils/user';
-import { FiEye, FiTrash2, FiDownload } from 'react-icons/fi';
+import useListRowSelection from '../../../../../hooks/useListRowSelection';
+import { FiEye, FiTrash2, FiDownload, FiFileText } from 'react-icons/fi';
 import './index.css';
 
 const departmentLabel = (value) => {
@@ -36,6 +37,7 @@ const ResumeCollectionList = () => {
   const navigate = useNavigate();
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [exporting, setExporting] = useState(false);
   const [error, setError] = useState('');
 
   const [currentPage, setCurrentPage] = useState(1);
@@ -45,6 +47,22 @@ const ResumeCollectionList = () => {
 
   const [tempFilters, setTempFilters] = useState(emptyFilters());
   const [appliedFilters, setAppliedFilters] = useState(emptyFilters());
+
+  const selectionResetKey = useMemo(
+    () => JSON.stringify({ currentPage, pageSize, appliedFilters }),
+    [currentPage, pageSize, appliedFilters],
+  );
+
+  const {
+    selectedIds,
+    selectedCount,
+    isSelected,
+    toggleOne,
+    toggleAllOnPage,
+    clearSelection,
+    allOnPageSelected,
+    headerCheckboxRef,
+  } = useListRowSelection(items, 'id', selectionResetKey);
 
   useEffect(() => {
     fetchItems();
@@ -92,6 +110,85 @@ const ResumeCollectionList = () => {
     setTempFilters(empty);
     setAppliedFilters(empty);
     setCurrentPage(1);
+  };
+
+  const buildExportPayload = (ids) => {
+    const payload = {};
+    if (Array.isArray(ids) && ids.length > 0) {
+      payload.ids = ids;
+      return payload;
+    }
+    Object.entries(appliedFilters).forEach(([key, value]) => {
+      if (value && String(value).trim()) {
+        payload[key] = String(value).trim();
+      }
+    });
+    return payload;
+  };
+
+  const downloadExcelBlob = (blob, filename) => {
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = filename || 'resume-collection.xlsx';
+    link.click();
+    URL.revokeObjectURL(url);
+  };
+
+  const handleExportExcel = async ({ selectedOnly = false } = {}) => {
+    const ids = selectedOnly ? Array.from(selectedIds) : [];
+    if (selectedOnly && ids.length === 0) {
+      setError('Select at least one resume row to export.');
+      return;
+    }
+
+    try {
+      setExporting(true);
+      setError('');
+      const response = await axiosInstance.post(
+        '/resume-collection/export',
+        buildExportPayload(ids),
+        { responseType: 'blob' },
+      );
+
+      const contentType = response.headers['content-type'] || '';
+      if (contentType.includes('application/json')) {
+        const text = await response.data.text();
+        const parsed = JSON.parse(text);
+        throw new Error(parsed?.message || 'Failed to export');
+      }
+
+      const disposition = response.headers['content-disposition'] || '';
+      const match = disposition.match(/filename="?([^"]+)"?/i);
+      const filename =
+        match?.[1] ||
+        `resume-collection-${new Date().toISOString().slice(0, 10)}.xlsx`;
+
+      downloadExcelBlob(
+        new Blob([response.data], {
+          type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        }),
+        filename,
+      );
+
+      if (selectedOnly) clearSelection();
+    } catch (err) {
+      let message = 'Failed to export Excel';
+      if (err.response?.data instanceof Blob) {
+        try {
+          const text = await err.response.data.text();
+          const parsed = JSON.parse(text);
+          message = parsed?.message || message;
+        } catch {
+          message = err.message || message;
+        }
+      } else {
+        message = err.response?.data?.message || err.message || message;
+      }
+      setError(message);
+    } finally {
+      setExporting(false);
+    }
   };
 
   const handleDownload = async (row) => {
@@ -163,6 +260,28 @@ const ResumeCollectionList = () => {
             showAdd
             addPath="/hr/resume-collection/add"
             addTitle="Upload Resume"
+            rightElement={
+              <button
+                type="button"
+                className="btn btn-secondary resume-collection-export-btn"
+                onClick={() =>
+                  handleExportExcel({ selectedOnly: selectedCount > 0 })
+                }
+                disabled={exporting || loading || (selectedCount === 0 && totalItems === 0)}
+                title={
+                  selectedCount > 0
+                    ? `Export ${selectedCount} selected row(s) as Excel`
+                    : 'Export all matching filtered rows as Excel'
+                }
+              >
+                <FiFileText style={{ marginRight: 6 }} />
+                {exporting
+                  ? 'Exporting...'
+                  : selectedCount > 0
+                    ? `Export as Excel (${selectedCount})`
+                    : 'Export as Excel'}
+              </button>
+            }
           />
 
           {error && <div className="status-message status-message--error">{error}</div>}
@@ -253,6 +372,31 @@ const ResumeCollectionList = () => {
           </div>
         </div>
 
+          {selectedCount > 0 && (
+            <div className="list-selection-bar">
+              <span className="list-selection-bar__count">
+                {selectedCount} resume{selectedCount === 1 ? '' : 's'} selected
+              </span>
+              <div className="list-selection-bar__actions">
+                <button
+                  type="button"
+                  className="primary-btn"
+                  onClick={() => handleExportExcel({ selectedOnly: true })}
+                  disabled={exporting}
+                >
+                  {exporting ? 'Exporting...' : 'Export as Excel'}
+                </button>
+                <button
+                  type="button"
+                  className="list-selection-bar__clear"
+                  onClick={clearSelection}
+                >
+                  Clear selection
+                </button>
+              </div>
+            </div>
+          )}
+
           <div className="table-container resume-collection-table-container">
             {loading ? (
               <div className="loading">Loading...</div>
@@ -260,6 +404,16 @@ const ResumeCollectionList = () => {
               <table className="data-table resume-collection-table">
                 <thead>
                   <tr>
+                    <th className="table-select-col">
+                      <input
+                        ref={headerCheckboxRef}
+                        type="checkbox"
+                        checked={allOnPageSelected}
+                        onChange={toggleAllOnPage}
+                        disabled={items.length === 0}
+                        aria-label="Select all resumes on this page"
+                      />
+                    </th>
                     <th className="col-applicant">Applicant</th>
                     <th className="col-phone">Phone</th>
                     <th className="col-email">Email</th>
@@ -272,7 +426,18 @@ const ResumeCollectionList = () => {
                 <tbody>
                   {items.length > 0 ? (
                     items.map((row) => (
-                      <tr key={row.id}>
+                      <tr
+                        key={row.id}
+                        className={isSelected(row.id) ? 'row-selected' : ''}
+                      >
+                        <td className="table-select-col">
+                          <input
+                            type="checkbox"
+                            checked={isSelected(row.id)}
+                            onChange={() => toggleOne(row.id)}
+                            aria-label={`Select ${row.applicant_name || 'resume'}`}
+                          />
+                        </td>
                         <td className="col-applicant">
                           <span className="resume-collection-applicant">
                             {row.applicant_name || '—'}
@@ -292,7 +457,7 @@ const ResumeCollectionList = () => {
                     ))
                   ) : (
                     <tr>
-                      <td colSpan="7" className="no-data">
+                      <td colSpan="8" className="no-data">
                         No resumes in collection yet
                       </td>
                     </tr>

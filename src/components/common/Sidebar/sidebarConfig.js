@@ -972,6 +972,20 @@ const fundRaisingDepartmentItems = (isUser = false) => [
         icon: FiAlertCircle,
       },
       {
+        label: 'Crowdfunding / P2P',
+        path: '/dms/crowd-funding/list',
+        type: 'list',
+        module: 'crowd_funding',
+        icon: FiUsers,
+      },
+      {
+        label: 'P2P Fundraisers',
+        path: '/dms/crowd-funding/fundraisers/list',
+        type: 'list',
+        module: 'crowd_funding',
+        icon: FiHeart,
+      },
+      {
         label: 'Fundraising Targets',
         path: '/dms/targets/list',
         type: 'list',

@@ -350,6 +350,10 @@ const UserPermissions = ({ user, onSave, onCancel, isOpen }) => {
           label: 'Campaigns',
           actions: ['create', 'list_view', 'view', 'update', 'delete']
         },
+        crowd_funding: {
+          label: 'Crowdfunding / P2P',
+          actions: ['create', 'list_view', 'view', 'update', 'delete']
+        },
         surveys: {
           label: 'Surveys',
           actions: ['create', 'list_view', 'view', 'update', 'delete']

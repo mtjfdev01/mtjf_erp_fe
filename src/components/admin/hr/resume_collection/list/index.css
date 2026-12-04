@@ -2,6 +2,24 @@
   padding: 0 1.5rem 1.5rem;
 }
 
+.resume-collection-export-btn {
+  display: inline-flex;
+  align-items: center;
+  white-space: nowrap;
+}
+
+.resume-collection-list .list-selection-bar__actions {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+.resume-collection-table .table-select-col {
+  width: 44px;
+  min-width: 44px;
+  text-align: center;
+}
+
 .resume-collection-filters {
   padding: 16px 20px;
   margin-bottom: 16px;

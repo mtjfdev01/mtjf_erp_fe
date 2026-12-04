@@ -7,3 +7,4 @@ export * from './events';
 export * from './campaigns';
 export * from './appeals';
 export * from './event_pledges';
+export * from './crowd_funding';
