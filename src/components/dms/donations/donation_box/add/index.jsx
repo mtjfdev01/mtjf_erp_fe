@@ -55,8 +55,22 @@ const AddDonationBoxDonation = () => {
     if (error) setError('');
   };
 
+  const isBoxActive = (box) =>
+    String(box?.status || '').toLowerCase() === 'active';
+
   // Handle donation box selection from searchable dropdown
   const handleDonationBoxSelect = async (selectedBox) => {
+    if (selectedBox && !isBoxActive(selectedBox)) {
+      setError('Collections can only be added for active donation boxes');
+      setForm((prev) => ({
+        ...prev,
+        donation_box_id: '',
+        donation_box: null,
+      }));
+      setDonationBox(null);
+      return;
+    }
+
     setForm({
       ...form,
       donation_box_id: selectedBox.id,
@@ -67,7 +81,18 @@ const AddDonationBoxDonation = () => {
     try {
       const response = await axiosInstance.get(`/donation-box/${selectedBox.id}`);
       if (response.data?.success) {
-        setDonationBox(response.data.data);
+        const box = response.data.data;
+        if (!isBoxActive(box)) {
+          setError('Collections can only be added for active donation boxes');
+          setForm((prev) => ({
+            ...prev,
+            donation_box_id: '',
+            donation_box: null,
+          }));
+          setDonationBox(null);
+          return;
+        }
+        setDonationBox(box);
       }
     } catch (err) {
       console.error('Error fetching donation box details:', err);
@@ -122,6 +147,13 @@ const AddDonationBoxDonation = () => {
         return;
       }
 
+      const selected = form.donation_box || donationBox;
+      if (!isBoxActive(selected)) {
+        setError('Collections can only be added for active donation boxes');
+        setIsSubmitting(false);
+        return;
+      }
+
       // Validate collection amount
       const amount = parseFloat(form.collection_amount);
       if (isNaN(amount) || amount <= 0) {
@@ -167,8 +199,12 @@ const AddDonationBoxDonation = () => {
     try {
       const response = await axiosInstance.get(`/donation-box/${id}`);
       if (response.data.success) {
-        setDonationBox(response.data.data);
-        setForm({...form, donation_box_id: response.data.data.id});
+        const box = response.data.data;
+        setDonationBox(box);
+        setForm({ ...form, donation_box_id: box.id, donation_box: box });
+        if (!isBoxActive(box)) {
+          setError('Collections can only be added for active donation boxes');
+        }
       }
     }
     catch (err) {
@@ -208,6 +244,7 @@ const AddDonationBoxDonation = () => {
                 placeholder="Type Box Key Number or Shopkeeper name..."
                 apiEndpoint="/donation-box"
                 searchParamName="search"
+                apiParams={{ status: 'active' }}
                 onSelect={handleDonationBoxSelect}
                 onClear={handleClearDonationBox}
                 renderOption={renderDonationBoxOption}
@@ -353,7 +390,10 @@ const AddDonationBoxDonation = () => {
             <button 
               type="submit" 
               className="primary_btn" 
-              disabled={isSubmitting}
+              disabled={
+                isSubmitting ||
+                !isBoxActive(form.donation_box || donationBox)
+              }
             >
               {isSubmitting ? 'Adding...' : 'Add Donation'}
             </button>

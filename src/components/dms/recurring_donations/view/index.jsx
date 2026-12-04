@@ -123,13 +123,15 @@ const RecurringDonationView = () => {
         setError('');
         setSelectedIds(new Set());
         setEditingId(null);
-      } else {
-        setError(response.data.message || 'Failed to load recurring donation');
+        return response.data.data;
       }
+      setError(response.data.message || 'Failed to load recurring donation');
+      return null;
     } catch (err) {
       setError(
         err.response?.data?.message || 'Failed to load recurring donation',
       );
+      return null;
     } finally {
       setLoading(false);
     }
@@ -914,6 +916,7 @@ const RecurringDonationView = () => {
               entityId={subscription.id}
               attachments={subscription.attachments || []}
               canUpdate={canUpdate}
+              title="Subscription attachments"
               onChanged={load}
             />
           </section>
@@ -1599,8 +1602,13 @@ const RecurringDonationView = () => {
               title={`Installment #${installmentAttachmentTarget.id} attachments`}
               compact
               onChanged={async () => {
-                await load();
-                setInstallmentAttachmentTarget(null);
+                const targetId = installmentAttachmentTarget.id;
+                const refreshed = await load();
+                const next = (refreshed?.installments || []).find(
+                  (row) => Number(row.id) === Number(targetId),
+                );
+                if (next) setInstallmentAttachmentTarget(next);
+                else setInstallmentAttachmentTarget(null);
               }}
             />
             <div style={{ marginTop: 12 }}>

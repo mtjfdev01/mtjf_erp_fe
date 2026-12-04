@@ -174,11 +174,13 @@ import {
 } from './components/dms/donation_box/history';
 import OperationalQueriesList from './components/dms/operational_queries/list';
 import OperationalQueryView from './components/dms/operational_queries/view';
+import WorkflowsAndOperations from './components/dms/operational_queries/workflows';
 import AgentScreen from './components/dms/agent';
 import AddDonationBoxDonation from './components/dms/donations/donation_box/add';
 import DonationBoxDonationsList from './components/dms/donations/donation_box/list';
 import ViewDonationBoxDonation from './components/dms/donations/donation_box/view';
 import DmsTodosPage from './components/dms/todos/list';
+import { TimesheetsPage, TimesheetsDashboard } from './components/timesheets';
 import FundRaising from './components/dms/fund_raising';
 import ReconciliationList from './components/dms/reconciliation/list';
 import ReconciliationAdd from './components/dms/reconciliation/add';
@@ -199,6 +201,16 @@ import DonorRelationshipManagementOverview from './components/dms/donor_relation
 import FundRaisingDashboardPage from './components/dms/fund_raising_dashboard';
 import RecurringPerformanceDashboardPage from './components/dms/recurring_performance_dashboard';
 import { EventPledgesList, AddEventPledge, EditEventPledge, ViewEventPledge } from './components/dms/event_pledges';
+import {
+  CrowdfundingCampaignsList,
+  AddCrowdfundingCampaign,
+  EditCrowdfundingCampaign,
+  ViewCrowdfundingCampaign,
+  CrowdfundingFundraisersList,
+  AddCrowdfundingFundraiser,
+  EditCrowdfundingFundraiser,
+  ViewCrowdfundingFundraiser,
+} from './components/dms/crowd_funding';
 import EmailTemplateList from './components/dms/email_templates/list';
 import EmailTemplateForm from './components/dms/email_templates/form';
 import CommunicationSend from './components/dms/email_templates/send';
@@ -641,6 +653,7 @@ const App = () => {
                                 <Route path="/dms/collection-unit-pocs/list" element={<CsrPocsList />} />
                                 <Route path="/dms/donation_box/pocs/list" element={<CsrPocsList />} />
                                 <Route path="/dms/operational-queries/list" element={<OperationalQueriesList />} />
+                                <Route path="/dms/operational-queries/workflows" element={<WorkflowsAndOperations />} />
                                 <Route path="/dms/operational-queries/view/:id" element={<OperationalQueryView />} />
                                 <Route path="/dms/organizations/list" element={<OrganizationsList />} />
                                 <Route path="/dms/organizations/add" element={<AddOrganization />} />
@@ -749,6 +762,16 @@ const App = () => {
                                 <Route path="/dms/campaigns/view/:id" element={<ViewCampaign />} />
                                 <Route path="/dms/campaigns/edit/:id" element={<EditCampaign />} />
 
+                                {/* Crowdfunding / P2P */}
+                                <Route path="/dms/crowd-funding/list" element={<CrowdfundingCampaignsList />} />
+                                <Route path="/dms/crowd-funding/add" element={<AddCrowdfundingCampaign />} />
+                                <Route path="/dms/crowd-funding/view/:id" element={<ViewCrowdfundingCampaign />} />
+                                <Route path="/dms/crowd-funding/edit/:id" element={<EditCrowdfundingCampaign />} />
+                                <Route path="/dms/crowd-funding/fundraisers/list" element={<CrowdfundingFundraisersList />} />
+                                <Route path="/dms/crowd-funding/fundraisers/add" element={<AddCrowdfundingFundraiser />} />
+                                <Route path="/dms/crowd-funding/fundraisers/view/:id" element={<ViewCrowdfundingFundraiser />} />
+                                <Route path="/dms/crowd-funding/fundraisers/edit/:id" element={<EditCrowdfundingFundraiser />} />
+
                                 {/* Appeals */}
                                 <Route path="/dms/appeals/list" element={<AppealsList />} />
                                 <Route path="/dms/appeals/add" element={<AddAppeal />} />
@@ -822,6 +845,10 @@ const App = () => {
                                 <Route path="/tasks/dashboard" element={<TaskReports />} />
                                 <Route path="/tasks/reports" element={<Navigate to="/tasks/dashboard" replace />} />
                                 <Route path="/tasks/receipt/:id" element={<TaskReceipt />} />
+
+                                {/* Timesheets — employee work logs + manager dashboard */}
+                                <Route path="/timesheets/dashboard" element={<TimesheetsDashboard />} />
+                                <Route path="/timesheets" element={<TimesheetsPage />} />
 
                                 {/* Complaints — flat routes for all users */}
                                 <Route path="/tickets/list" element={<ComplaintsPage />} />

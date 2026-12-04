@@ -180,7 +180,7 @@ const EditDonationBox = () => {
     }
   };
 
-  const handleStatusQuerySubmit = async ({ reason, approver_id, removal_date }) => {
+  const handleStatusQuerySubmit = async ({ reason, removal_date }) => {
     setSubmittingStatusQuery(true);
     setError('');
     setSuccess('');
@@ -201,8 +201,7 @@ const EditDonationBox = () => {
         subject_type: 'donation_box',
         subject_id: Number(id),
         action: 'change_status',
-        reason,
-        approver_id,
+        reason: reason || '',
         payload: {
           status: settingsForm.status,
           removal_date:

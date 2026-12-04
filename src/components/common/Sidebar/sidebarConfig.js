@@ -61,6 +61,7 @@ import {
   FiUpload,
   FiGitBranch,
   FiGitMerge,
+  FiClock,
 } from 'react-icons/fi';
 import { BiSolidDonateHeart } from 'react-icons/bi';
 import { departments } from '../../../utils/admin';
@@ -70,6 +71,8 @@ const COMPLAINT_MODULE_KEYS = new Set(['tickets', 'complaints']);
 
 const TASKS_LIST_PATH = '/tasks/list';
 const TASKS_DASHBOARD_PATH = '/tasks/dashboard';
+const TIMESHEETS_PATH = '/timesheets';
+const TIMESHEETS_DASHBOARD_PATH = '/timesheets/dashboard';
 const COMPLAINTS_LIST_PATH = '/tickets/list';
 const COMPLAINTS_DASHBOARD_PATH = '/tickets/dashboard';
 const GRIEVANCE_LIST_PATH = '/complaints/list';
@@ -200,6 +203,20 @@ const buildUnifiedTaskingGroup = (user, permissions) => {
         module: 'tasks',
         icon: FiBarChart2,
       },
+      {
+        label: 'My Timesheets',
+        path: TIMESHEETS_PATH,
+        type: 'list',
+        module: 'tasks',
+        icon: FiClock,
+      },
+      {
+        label: 'Timesheets Dashboard',
+        path: TIMESHEETS_DASHBOARD_PATH,
+        type: 'list',
+        module: 'tasks',
+        icon: FiBarChart2,
+      },
     ],
   };
 };
@@ -247,6 +264,20 @@ const buildSuperAdminTaskingGroup = () => ({
     {
       label: 'Tasks Dashboard',
       path: TASKS_DASHBOARD_PATH,
+      type: 'list',
+      module: 'tasks',
+      icon: FiBarChart2,
+    },
+    {
+      label: 'My Timesheets',
+      path: TIMESHEETS_PATH,
+      type: 'list',
+      module: 'tasks',
+      icon: FiClock,
+    },
+    {
+      label: 'Timesheets Dashboard',
+      path: TIMESHEETS_DASHBOARD_PATH,
       type: 'list',
       module: 'tasks',
       icon: FiBarChart2,
@@ -941,6 +972,20 @@ const fundRaisingDepartmentItems = (isUser = false) => [
         icon: FiAlertCircle,
       },
       {
+        label: 'Crowdfunding / P2P',
+        path: '/dms/crowd-funding/list',
+        type: 'list',
+        module: 'crowd_funding',
+        icon: FiUsers,
+      },
+      {
+        label: 'P2P Fundraisers',
+        path: '/dms/crowd-funding/fundraisers/list',
+        type: 'list',
+        module: 'crowd_funding',
+        icon: FiHeart,
+      },
+      {
         label: 'Fundraising Targets',
         path: '/dms/targets/list',
         type: 'list',
@@ -1257,6 +1302,14 @@ const operationalQueriesItems = () => [
     module: 'operational_queries',
     icon: FiClipboard,
   },
+  {
+    label: 'Workflows & Operations',
+    path: '/dms/operational-queries/workflows',
+    type: 'list',
+    module: 'operational_queries',
+    icon: FiClipboard,
+    requireSuperAdmin: true,
+  },
 ];
 
 // All department items for permission-based access
@@ -1491,6 +1544,11 @@ const canAccessSidebarEntry = (permissions, department, item, parentModule = nul
   const moduleKey = item.module || parentModule;
   const permDept =
     item.permissionDepartment || permissionDepartmentFor(department);
+
+  // Workflows & Operations registry — super_admin only
+  if (item.requireSuperAdmin === true) {
+    return isSuperAdmin(permissions);
+  }
 
   // Reconciliation Workbench: reconcilers + FR manager + super_admin
   if (

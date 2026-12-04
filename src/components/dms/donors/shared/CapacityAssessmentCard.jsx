@@ -77,9 +77,13 @@ export default function CapacityAssessmentCard({
                   type="button"
                   className="primary_btn"
                   onClick={onEdit}
-                  style={{ fontSize: '0.82rem', padding: '0.45rem 0.95rem' }}
+                  style={{
+                    fontSize: '0.82rem',
+                    padding: '0.45rem 0.95rem',
+                    color: '#fff',
+                  }}
                 >
-                  <FiPlus size={14} style={{ marginRight: 4 }} />
+                  <FiPlus size={14} style={{ marginRight: 4, color: '#fff' }} />
                   Add Giving Capacity Assessment
                 </button>
               )}

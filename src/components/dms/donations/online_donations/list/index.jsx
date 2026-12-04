@@ -510,12 +510,10 @@ const OnlineDonationsList = ({
             };
           })(),
           
-          // Individual donor profile → donor_id. CSR donor profile → organization_id
-          // (CSR gifts often use an auto-created individual donor_id; do not filter by that.)
+          // Individual donor profile → donor_id. CSR donor profile → organization_id only.
           ...(csrDonorIdForFilter
             ? {
                 organization_id: csrDonorIdForFilter,
-                _csr_donor_id: csrDonorIdForFilter,
                 _profile_donations: true,
               }
             : donorIdForFilter
@@ -534,7 +532,10 @@ const OnlineDonationsList = ({
             ? { _profile_donations: true }
             : {}),
 
-          ...appendTeamFilterParams({}, appliedFilters),
+          // Profile embeds show that entity's full history — do not narrow by Team "me"
+          ...(isProfileScopedList
+            ? {}
+            : appendTeamFilterParams({}, appliedFilters)),
           ...(String(appliedFilters.referrer_any || '').toLowerCase() === 'true'
             ? { referrer_any: 'true' }
             : Array.isArray(appliedFilters.referrer_user_ids) &&

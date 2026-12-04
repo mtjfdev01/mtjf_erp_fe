@@ -120,6 +120,8 @@ export default function RecurringAttachmentPanel({
             fileInputId={`recurring-attachment-file-${entityId}`}
             onUpload={uploadAttachments}
             uploading={saving}
+            uploadLabel="Upload"
+            uploadingLabel="Uploading…"
           />
         </div>
       )}

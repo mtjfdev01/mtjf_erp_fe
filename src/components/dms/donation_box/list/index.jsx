@@ -410,7 +410,9 @@ const DonationBoxList = () => {
       label: 'Add Donation',
       color: '#16a34a',
       to: `/dms/donation-box-donations/add/${donationBox.id}`,
-      visible: canAddDonation
+      visible:
+        canAddDonation &&
+        String(donationBox.status || '').toLowerCase() === 'active',
     },
     {
       icon: <FiTrash2 />,
@@ -459,6 +461,13 @@ const DonationBoxList = () => {
     { value: 'quarterly', label: 'Quarterly' },
     { value: 'as-needed', label: 'As needed' },
   ];
+
+  const getFirstFrdOfficerName = (box) => {
+    const officer = Array.isArray(box?.assignedUsers) ? box.assignedUsers[0] : null;
+    if (!officer) return '';
+    const fullName = `${officer.first_name || ''} ${officer.last_name || ''}`.trim();
+    return fullName || officer.name || officer.email || '';
+  };
 
   const getLocationLabel = (box) => {
     const cityName =
@@ -679,7 +688,9 @@ const DonationBoxList = () => {
                 </tr>
               </thead>
               <tbody>
-                {donationBoxes.map(box => (
+                {donationBoxes.map(box => {
+                  const firstFrdOfficerName = getFirstFrdOfficerName(box);
+                  return (
                   <tr key={box.id}>
                     <td className="hide-on-mobile">
                       <div className="box-info">
@@ -690,6 +701,11 @@ const DonationBoxList = () => {
                         >
                           {box.box_id_no || (box.key_no ? `Key: ${box.key_no}` : `#${box.id}`)}
                         </Link>
+                        {firstFrdOfficerName ? (
+                          <div className="box-key hide-on-mobile" title="First FRD Officer">
+                            {firstFrdOfficerName}
+                          </div>
+                        ) : null}
                         {box.route?.name && (
                           <div className="box-key hide-on-mobile">Route: {box.route.name}</div>
                         )}
@@ -741,7 +757,8 @@ const DonationBoxList = () => {
                       <ActionMenu actions={getActionMenuItems(box)} />
                     </td>
                   </tr>
-                ))}
+                  );
+                })}
               </tbody>
             </table>
           </div>

@@ -96,15 +96,22 @@ const DonationPendingAttachments = forwardRef(function DonationPendingAttachment
     onChange?.(items.filter((item) => item.id !== id));
   };
 
-  const showUpload = typeof onUpload === 'function' && items.length > 0;
-  const lastItemId = items.length > 0 ? items[items.length - 1].id : null;
+  const draftReady =
+    Boolean(String(name || '').trim()) &&
+    Boolean(file) &&
+    file.size <= MAX_FILE_BYTES;
+  // Upload handler also collects the current draft via ref.collectForSubmit()
+  const showUpload =
+    typeof onUpload === 'function' && (items.length > 0 || draftReady);
 
   return (
     <div className="donation-pending-attachments">
       <h3 className="form-section-heading">{title}</h3>
-      {/* <p className="donation-pending-attachments__hint">
-        Choose a file, add a name/note, then click Add (or save the donation). Max 10MB each.
-      </p> */}
+      {typeof onUpload === 'function' ? (
+        <p className="donation-pending-attachments__hint">
+          Choose a file, enter a name, then click Upload. Use Add only if you want to queue several files first.
+        </p>
+      ) : null}
 
       <div className="donation-pending-attachments__form">
         <div className="donation-pending-attachments__row">
@@ -150,6 +157,21 @@ const DonationPendingAttachments = forwardRef(function DonationPendingAttachment
             >
               Add
             </PrimaryButton>
+            {typeof onUpload === 'function' ? (
+              <button
+                type="button"
+                className="primary_btn donation-pending-attachments__upload-btn"
+                onClick={onUpload}
+                disabled={disabled || uploading || !showUpload}
+                title={
+                  showUpload
+                    ? undefined
+                    : 'Select a file and enter a name (or Add to queue) first'
+                }
+              >
+                {uploading ? uploadingLabel : uploadLabel}
+              </button>
+            ) : null}
           </div>
         </div>
 
@@ -164,38 +186,25 @@ const DonationPendingAttachments = forwardRef(function DonationPendingAttachment
 
       {items.length > 0 && (
         <ul className="donation-pending-attachments__list">
-          {items.map((item) => {
-            const isLast = item.id === lastItemId;
-            return (
-              <li key={item.id} className="donation-pending-attachments__item">
-                <div className="donation-pending-attachments__item-main">
-                  <strong>{item.name}</strong>
-                  <span>{item.file?.name}</span>
-                </div>
-                <div className="donation-pending-attachments__item-actions">
-                  {showUpload && isLast ? (
-                    <button
-                      type="button"
-                      className="primary_btn donation-pending-attachments__upload-btn"
-                      onClick={onUpload}
-                      disabled={disabled || uploading}
-                    >
-                      {uploading ? uploadingLabel : uploadLabel}
-                    </button>
-                  ) : null}
-                  <button
-                    type="button"
-                    className="donation-pending-attachments__remove"
-                    onClick={() => handleRemove(item.id)}
-                    disabled={disabled}
-                    title="Remove"
-                  >
-                    <FiTrash2 />
-                  </button>
-                </div>
-              </li>
-            );
-          })}
+          {items.map((item) => (
+            <li key={item.id} className="donation-pending-attachments__item">
+              <div className="donation-pending-attachments__item-main">
+                <strong>{item.name}</strong>
+                <span>{item.file?.name}</span>
+              </div>
+              <div className="donation-pending-attachments__item-actions">
+                <button
+                  type="button"
+                  className="donation-pending-attachments__remove"
+                  onClick={() => handleRemove(item.id)}
+                  disabled={disabled}
+                  title="Remove"
+                >
+                  <FiTrash2 />
+                </button>
+              </div>
+            </li>
+          ))}
         </ul>
       )}
     </div>

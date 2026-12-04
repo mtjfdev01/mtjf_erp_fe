@@ -39,6 +39,10 @@
 
 .donation-pending-attachments__field--action {
   flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  flex-wrap: wrap;
 }
 
 .donation-pending-attachments__add-btn {

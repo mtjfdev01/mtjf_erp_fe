@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { toast } from 'react-toastify';
 import {
   FiUpload,
@@ -35,6 +35,7 @@ const DEFAULT_PAGE_SIZE = 20;
 const TABS = [
   { id: 'all', label: 'All' },
   { id: 'offline', label: 'Offline Donations' },
+  { id: 'online', label: 'Online Donations' },
   { id: 'donation_box', label: 'Donation Box Donations' },
   { id: 'recurring', label: 'Recurring Donations' },
   { id: 'in_kind', label: 'In Kind Donations' },
@@ -42,6 +43,7 @@ const TABS = [
 
 const CHANNEL_META = {
   offline: { icon: FiMapPin, theme: 'offline' },
+  online: { icon: FiZap, theme: 'online' },
   in_kind: { icon: FiGift, theme: 'in_kind' },
   recurring: { icon: FiRepeat, theme: 'recurring' },
 };
@@ -95,14 +97,27 @@ const RECURRING_SUB_TABS = [
   { id: 'subscriptions', label: 'Pending subscriptions' },
 ];
 
+const VALID_TABS = new Set(TABS.map((t) => t.id));
+
 const ReconciliationWorkbench = () => {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+
+  const initialTab = (() => {
+    const tab = String(searchParams.get('tab') || '').trim();
+    return VALID_TABS.has(tab) ? tab : 'recurring';
+  })();
+  const initialSearch = String(searchParams.get('search') || '').trim();
+  const initialRecurringSubTab = (() => {
+    const sub = String(searchParams.get('recurring_sub_tab') || '').trim();
+    return sub === 'subscriptions' || sub === 'installments' ? sub : 'installments';
+  })();
 
   // Tab & Filter States
-  const [activeTab, setActiveTab] = useState('recurring');
-  const [recurringSubTab, setRecurringSubTab] = useState('installments');
+  const [activeTab, setActiveTab] = useState(initialTab);
+  const [recurringSubTab, setRecurringSubTab] = useState(initialRecurringSubTab);
   const [selectedAgeBucket, setSelectedAgeBucket] = useState('all');
-  const [search, setSearch] = useState('');
+  const [search, setSearch] = useState(initialSearch);
   const [startDate, setStartDate] = useState('');
   const [endDate, setEndDate] = useState('');
   const [page, setPage] = useState(1);

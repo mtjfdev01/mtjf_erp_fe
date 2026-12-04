@@ -1175,7 +1175,12 @@ const TaskReports = () => {
   /** Task-visibility capabilities derived from role scope and permission flags. */
   const taskScopeCaps = useMemo(() => {
     const scope = rolePerms.scope;
-    const hasTeamScope = scope === 'team' || scope === 'department' || scope === 'org';
+    const hasTeamScope =
+      scope === 'team' ||
+      scope === 'team_direct' ||
+      scope === 'team_all' ||
+      scope === 'department' ||
+      scope === 'org';
     const hasDeptScope = scope === 'department' || scope === 'org';
     const hasOrgScope = scope === 'org';
     const isSelfOnly = scope === 'self';

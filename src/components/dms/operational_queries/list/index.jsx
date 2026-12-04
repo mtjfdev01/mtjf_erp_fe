@@ -18,21 +18,37 @@ import useFiltersPanel from '../../../../hooks/useFiltersPanel';
 
 const STATUS_OPTIONS = [
   { value: 'pending', label: 'Pending' },
+  { value: 'awaiting_response', label: 'Awaiting response' },
   { value: 'approved', label: 'Approved' },
   { value: 'rejected', label: 'Rejected' },
   { value: 'cancelled', label: 'Cancelled' },
+  { value: 'closed', label: 'Closed' },
 ];
 
 const SCOPE_OPTIONS = [
   { value: 'all', label: 'All queries' },
   { value: 'mine', label: 'Requested by me' },
-  { value: 'for_me', label: 'Awaiting my approval' },
+  { value: 'for_me', label: 'For me (approver / CC)' },
+];
+
+const KIND_OPTIONS = [
+  { value: 'actional', label: 'Actional' },
+  { value: 'informative', label: 'Informative' },
+  { value: 'all', label: 'Actional + Informative' },
 ];
 
 const emptyFilters = {
   search: '',
   status: 'pending',
   scope: 'all',
+  query_kind: 'actional',
+};
+
+const kindLabel = (kind) => {
+  const k = String(kind || '').toLowerCase();
+  if (k === 'informative' || k === 'notice') return 'Informative';
+  if (k === 'warning') return 'Warning';
+  return 'Actional';
 };
 
 const formatUser = (user) => {
@@ -71,6 +87,9 @@ const OperationalQueriesList = () => {
       pageSize,
       ...(appliedFilters.status ? { status: appliedFilters.status } : {}),
       ...(appliedFilters.scope ? { scope: appliedFilters.scope } : {}),
+      ...(appliedFilters.query_kind
+        ? { query_kind: appliedFilters.query_kind }
+        : {}),
       ...(appliedFilters.search?.trim()
         ? { search: appliedFilters.search.trim() }
         : {}),
@@ -163,6 +182,16 @@ const OperationalQueriesList = () => {
                 }
                 placeholder="All queries"
               />
+              <DropdownFilter
+                filterKey="query_kind"
+                label="Type"
+                data={KIND_OPTIONS}
+                filters={tempFilters}
+                onFilterChange={(key, value) =>
+                  setTempFilters((prev) => ({ ...prev, [key]: value }))
+                }
+                placeholder="Actional"
+              />
               <div className="filters-actions">
                 <SearchButton
                   onClick={() => {
@@ -189,6 +218,7 @@ const OperationalQueriesList = () => {
               <thead>
                 <tr>
                   <th>ID</th>
+                  <th>Type</th>
                   <th>Title</th>
                   <th>Subject</th>
                   <th>Requested by</th>
@@ -201,7 +231,7 @@ const OperationalQueriesList = () => {
               <tbody>
                 {rows.length === 0 ? (
                   <tr>
-                    <td colSpan={8} className="no-data">
+                    <td colSpan={9} className="no-data">
                       {loading ? (
                         <div className="loading">Loading...</div>
                       ) : (
@@ -217,6 +247,7 @@ const OperationalQueriesList = () => {
                           #{row.id}
                         </Link>
                       </td>
+                      <td>{kindLabel(row.query_kind)}</td>
                       <td>{row.title}</td>
                       <td>
                         {row.subject_meta?.label ||
@@ -224,12 +255,18 @@ const OperationalQueriesList = () => {
                       </td>
                       <td>{formatUser(row.requested_by)}</td>
                       <td>
-                        {formatUser(row.approver)}
-                        {user?.id === row.approver_id && row.status === 'pending' ? (
-                          <span style={{ color: '#b45309', fontSize: 12, displayBlock: 'block' }}>
-                            Needs your decision
-                          </span>
-                        ) : null}
+                        {kindLabel(row.query_kind) === 'Informative' ? (
+                          <span style={{ color: '#64748b' }}>Automated / FYI</span>
+                        ) : (
+                          <>
+                            {formatUser(row.approver)}
+                            {user?.id === row.approver_id && row.status === 'pending' ? (
+                              <span style={{ color: '#b45309', fontSize: 12, displayBlock: 'block' }}>
+                                Needs your decision
+                              </span>
+                            ) : null}
+                          </>
+                        )}
                       </td>
                       <td>
                         <span className={`status-badge status-${row.status}`}>
