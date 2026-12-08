@@ -296,6 +296,10 @@ const UserPermissions = ({ user, onSave, onCancel, isOpen }) => {
           label: 'Donor Merge',
           actions: ['list_view', 'view', 'create', 'unmerge']
         },
+        donor_csr_migrations: {
+          label: 'Convert to CSR',
+          actions: ['list_view', 'view', 'create', 'reverse']
+        },
         organizations: {
           label: 'CSR Donors',
           actions: ['create', 'list_view', 'view', 'update', 'delete']

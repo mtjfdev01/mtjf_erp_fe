@@ -28,6 +28,12 @@ import {
   appendTeamFilterParams,
 } from '../../common/filters';
 import LogTimeForm from '../LogTimeForm';
+import {
+  USE_TIMESHEET_DUMMY_DATA,
+  buildDummyTimesheetEntries,
+  buildDummyTimesheetSummary,
+  filterDummyEntriesByRange,
+} from '../dummyData';
 import './index.css';
 
 const HOUR_MS = 60 * 60 * 1000;
@@ -231,6 +237,39 @@ const TimesheetsPage = () => {
     setLoading(true);
     setError('');
     try {
+      if (USE_TIMESHEET_DUMMY_DATA) {
+        let dummy = buildDummyTimesheetEntries({
+          anchorDate: weekStart,
+          currentUserId: currentUserId || 1,
+          currentUser: user,
+        });
+        dummy = filterDummyEntriesByRange(dummy, weekStartKey, weekEndKey);
+        if (teamFilters.team_filter === 'me' && currentUserId) {
+          dummy = dummy.filter((e) => Number(e.user_id) === currentUserId);
+        } else if (
+          teamFilters.team_filter === 'user' &&
+          teamFilters.team_filter_user_id
+        ) {
+          const uid = Number(teamFilters.team_filter_user_id);
+          dummy = dummy.filter((e) => Number(e.user_id) === uid);
+        }
+        const summary = buildDummyTimesheetSummary(dummy);
+        setEntries(dummy);
+        setRangeTotals({
+          duration_seconds: Number(summary.totals.duration_seconds || 0),
+          entry_count: Number(summary.totals.entry_count || 0),
+        });
+        const map = {};
+        summary.days.forEach((day) => {
+          map[day.date] = {
+            duration_seconds: Number(day.duration_seconds || 0),
+            entry_count: Number(day.entry_count || 0),
+          };
+        });
+        setDayTotals(map);
+        return;
+      }
+
       const params = {
         start_date: weekStartKey,
         end_date: weekEndKey,
@@ -273,7 +312,7 @@ const TimesheetsPage = () => {
     } finally {
       setLoading(false);
     }
-  }, [weekStartKey, weekEndKey, teamFilters]);
+  }, [weekStart, weekStartKey, weekEndKey, teamFilters, currentUserId, user]);
 
   useEffect(() => {
     load();
@@ -459,6 +498,11 @@ const TimesheetsPage = () => {
 
   const handleDelete = async () => {
     if (!deleteTarget?.id) return;
+    if (USE_TIMESHEET_DUMMY_DATA || deleteTarget._dummy) {
+      setEntries((prev) => prev.filter((e) => e.id !== deleteTarget.id));
+      setDeleteTarget(null);
+      return;
+    }
     try {
       await axiosInstance.delete(`/timesheets/${deleteTarget.id}`);
       setDeleteTarget(null);

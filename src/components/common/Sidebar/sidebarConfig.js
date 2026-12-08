@@ -840,6 +840,13 @@ const fundRaisingDepartmentItems = (isUser = false) => [
         module: 'donor_merges',
         icon: FiGitMerge,
       },
+      {
+        label: 'Convert to CSR',
+        path: '/dms/donor-csr-migrations/list',
+        type: 'list',
+        module: 'donor_csr_migrations',
+        icon: FiRepeat,
+      },
     ],
   },
   {
@@ -1298,6 +1305,13 @@ const operationalQueriesItems = () => [
   {
     label: 'Operational Queries',
     path: '/dms/operational-queries/list',
+    type: 'list',
+    module: 'operational_queries',
+    icon: FiClipboard,
+  },
+  {
+    label: 'Create Query',
+    path: '/dms/operational-queries/add',
     type: 'list',
     module: 'operational_queries',
     icon: FiClipboard,

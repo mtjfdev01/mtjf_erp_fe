@@ -463,6 +463,22 @@ export const canViewModule = (permissions, department, module) => {
     );
   }
 
+  // Individual → CSR conversion: own flags, or donor/CSR create-update rights
+  if (department === 'fund_raising' && module === 'donor_csr_migrations') {
+    const fr = permissions[department];
+    if (!fr) return false;
+    const specific = fr.donor_csr_migrations;
+    if (specific?.view === true || specific?.list_view === true) return true;
+    if (permissions.fund_raising_manager === true) return true;
+    return (
+      fr.donors?.update === true ||
+      fr.online_donors?.update === true ||
+      fr.offline_donors?.update === true ||
+      fr.organizations?.create === true ||
+      fr.organizations?.update === true
+    );
+  }
+
   // CSR donors / CSR POCs share access in sidebar when either submodule is granted
   if (
     department === 'fund_raising' &&

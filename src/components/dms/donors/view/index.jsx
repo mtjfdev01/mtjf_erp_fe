@@ -46,6 +46,7 @@ import {
   FiSidebar,
   FiGitBranch,
   FiGitMerge,
+  FiRepeat,
   FiAlertCircle,
 } from 'react-icons/fi';
 import { GiPayMoney } from 'react-icons/gi';
@@ -408,6 +409,31 @@ const ViewDonor = ({
             </div>
           ) : null}
 
+          {donor.migrated_to_csr_donor_id ? (
+            <div className="donor-merge-banner donor-merge-banner--merged" role="status">
+              <FiRepeat aria-hidden="true" />
+              <div>
+                <strong>Converted to CSR</strong>
+                <p>
+                  Individual donor #{donor.id} → CSR donor #{donor.migrated_to_csr_donor_id}
+                  {donor.migrated_to_csr_at
+                    ? ` on ${formatMergeDate(donor.migrated_to_csr_at)}`
+                    : ''}
+                  . Donations are linked under the corporate donor.
+                </p>
+              </div>
+              <button
+                type="button"
+                className="secondary_btn"
+                onClick={() =>
+                  navigate(`/dms/csr-donors/view/${donor.migrated_to_csr_donor_id}`)
+                }
+              >
+                Open CSR donor
+              </button>
+            </div>
+          ) : null}
+
           <div
             className={`donor-crm-layout${infoExpanded ? ' donor-crm-layout--info-expanded' : ''}${
               asideHidden ? ' donor-crm-layout--aside-hidden' : ''
@@ -585,6 +611,23 @@ const ViewDonor = ({
                     <FiSend />
                     Send Email
                   </button>
+                  {!donor.merged_into_donor_id &&
+                    !donor.migrated_to_csr_donor_id &&
+                    donor.donor_type !== 'csr' && (
+                      <button
+                        type="button"
+                        className="donor-profile-btn"
+                        onClick={() =>
+                          navigate(
+                            `/dms/donor-csr-migrations/convert?donor=${donor.id}`,
+                          )
+                        }
+                        title="Convert this accidental individual into a CSR donor"
+                      >
+                        <FiRepeat />
+                        Convert to CSR
+                      </button>
+                    )}
                 </div>
               </section>
 
