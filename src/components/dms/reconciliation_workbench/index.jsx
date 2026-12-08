@@ -26,6 +26,8 @@ import {
   isViewAllPageSize,
   resolveViewAllPageSize,
 } from '../../common/Pagination';
+import { useAuth } from '../../../context/AuthContext';
+import { canAccessReconciliationWorkbench } from '../../../utils/permissions';
 import ReconciliationWorkbenchSlipModal from './ReconciliationWorkbenchSlipModal';
 import ReconciliationWorkbenchReviewModal from './ReconciliationWorkbenchReviewModal';
 import './reconciliationWorkbench.css';
@@ -102,6 +104,11 @@ const VALID_TABS = new Set(TABS.map((t) => t.id));
 const ReconciliationWorkbench = () => {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
+  const { permissions } = useAuth();
+  const canAccess = useMemo(
+    () => canAccessReconciliationWorkbench(permissions),
+    [permissions],
+  );
 
   const initialTab = (() => {
     const tab = String(searchParams.get('tab') || '').trim();
@@ -151,6 +158,7 @@ const ReconciliationWorkbench = () => {
 
   // Fetch workbench items from API
   const fetchWorkbenchData = useCallback(async () => {
+    if (!canAccess) return;
     setLoading(true);
     try {
       const params = {
@@ -185,7 +193,17 @@ const ReconciliationWorkbench = () => {
     } finally {
       setLoading(false);
     }
-  }, [activeTab, recurringSubTab, selectedAgeBucket, search, startDate, endDate, page, limit]);
+  }, [
+    canAccess,
+    activeTab,
+    recurringSubTab,
+    selectedAgeBucket,
+    search,
+    startDate,
+    endDate,
+    page,
+    limit,
+  ]);
 
   useEffect(() => {
     fetchWorkbenchData();
@@ -376,6 +394,22 @@ const ReconciliationWorkbench = () => {
     }
     return 'Context / Type';
   }, [activeTab, recurringSubTab]);
+
+  if (!canAccess) {
+    return (
+      <>
+        <Navbar />
+        <div className="rw-page">
+          <div className="rw-header">
+            <h1 className="rw-title">Reconciliation Workbench</h1>
+          </div>
+          <div className="rw-empty" style={{ padding: '2rem' }}>
+            You do not have permission to view the reconciliation workbench.
+          </div>
+        </div>
+      </>
+    );
+  }
 
   return (
     <>

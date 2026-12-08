@@ -262,6 +262,20 @@ export const canViewModule = (permissions, department, module) => {
     return canAccessFundraisingDashboard(permissions);
   }
 
+  // Sensitive FR modules: explicit permission only (no blanket FR-manager / donor-update fallthrough)
+  if (department === 'fund_raising' && module === 'donor_merges') {
+    return canAccessDonorMergesModule(permissions);
+  }
+  if (department === 'fund_raising' && module === 'reconciliation') {
+    return canAccessBankReconciliationModule(permissions);
+  }
+  if (department === 'fund_raising' && module === 'reconciliation_workbench') {
+    return canAccessReconciliationWorkbench(permissions);
+  }
+  if (department === 'fund_raising' && module === 'reconciliation_desk') {
+    return canAccessReconciliationDeskModule(permissions);
+  }
+
   if (
     department === 'fund_raising' &&
     (permissions.fund_raising_manager === true ||
@@ -447,20 +461,6 @@ export const canViewModule = (permissions, department, module) => {
     if (specific?.view === true || specific?.list_view === true) return true;
     const recurring = fr.recurring_donations;
     return recurring?.view === true || recurring?.list_view === true;
-  }
-
-  // Donor merge: own flags, or donor update rights (matches BE elevated guards)
-  if (department === 'fund_raising' && module === 'donor_merges') {
-    const fr = permissions[department];
-    if (!fr) return false;
-    const specific = fr.donor_merges;
-    if (specific?.view === true || specific?.list_view === true) return true;
-    if (permissions.fund_raising_manager === true) return true;
-    return (
-      fr.donors?.update === true ||
-      fr.online_donors?.update === true ||
-      fr.offline_donors?.update === true
-    );
   }
 
   // Individual → CSR conversion: own flags, or donor/CSR create-update rights
@@ -799,6 +799,10 @@ export default {
   hasDepartmentAccess,
   canViewModule,
   canAccessFundraisingDashboard,
+  canAccessDonorMergesModule,
+  canAccessBankReconciliationModule,
+  canAccessReconciliationDeskModule,
+  canAccessReconciliationWorkbench,
   fundRaisingDonorsHas,
   fundRaisingOrganizationsOrPocsHas,
   isSuperAdmin,
@@ -1159,18 +1163,77 @@ export const donationStatusOptionsForUser = (
 
 
 /**
- * Access check for Reconciliation Workbench.
- * Shown ONLY to users who have reconciler capabilities or super_admin / fund_raising_manager.
+ * Donor Merge — explicit fund_raising.donor_merges flags only
+ * (plus super_admin / fund_raising_manager).
+ */
+export const canAccessDonorMergesModule = (permissions, user = null) => {
+  if (!permissions && !user) return false;
+  if (isSuperAdmin(permissions) || user?.role === 'super_admin') return true;
+  if (
+    permissions?.fund_raising_manager === true ||
+    permissions?.fund_raising?.manager === true ||
+    user?.role === 'fund_raising_manager'
+  ) {
+    return true;
+  }
+  const mod = permissions?.fund_raising?.donor_merges;
+  return mod?.list_view === true || mod?.view === true;
+};
+
+/**
+ * Bank Reconciliation list/upload — explicit fund_raising.reconciliation flags.
+ */
+export const canAccessBankReconciliationModule = (permissions, user = null) => {
+  if (!permissions && !user) return false;
+  if (isSuperAdmin(permissions) || user?.role === 'super_admin') return true;
+  if (
+    permissions?.fund_raising_manager === true ||
+    permissions?.fund_raising?.manager === true ||
+    user?.role === 'fund_raising_manager'
+  ) {
+    return true;
+  }
+  const mod = permissions?.fund_raising?.reconciliation;
+  return (
+    mod?.list_view === true ||
+    mod?.view === true ||
+    mod?.create === true
+  );
+};
+
+/**
+ * Reconciliation Desk — explicit fund_raising.reconciliation_desk flags.
+ */
+export const canAccessReconciliationDeskModule = (permissions, user = null) => {
+  if (!permissions && !user) return false;
+  if (isSuperAdmin(permissions) || user?.role === 'super_admin') return true;
+  if (
+    permissions?.fund_raising_manager === true ||
+    permissions?.fund_raising?.manager === true ||
+    user?.role === 'fund_raising_manager'
+  ) {
+    return true;
+  }
+  const mod = permissions?.fund_raising?.reconciliation_desk;
+  return mod?.list_view === true || mod?.view === true;
+};
+
+/**
+ * Reconciliation Workbench — explicit fund_raising.reconciliation_workbench flags.
+ * Channel reconciler flags alone no longer unlock the menu.
  */
 export const canAccessReconciliationWorkbench = (permissions, user = null) => {
   if (!permissions && !user) return false;
-  if (permissions?.super_admin === true || user?.role === 'super_admin') return true;
-  if (permissions?.fund_raising_manager === true || user?.role === 'fund_raising_manager') return true;
-  return (
-    canReconcileDonations(permissions) ||
-    canReconcileBoxCollections(permissions) ||
-    canReconcileRecurring(permissions)
-  );
+  if (isSuperAdmin(permissions) || user?.role === 'super_admin') return true;
+  if (
+    permissions?.fund_raising_manager === true ||
+    permissions?.fund_raising?.manager === true ||
+    user?.role === 'fund_raising_manager'
+  ) {
+    return true;
+  }
+  const mod = permissions?.fund_raising?.reconciliation_workbench;
+  return mod?.list_view === true || mod?.view === true;
 };
 
 /**

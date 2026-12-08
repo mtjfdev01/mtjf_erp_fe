@@ -1564,7 +1564,7 @@ const canAccessSidebarEntry = (permissions, department, item, parentModule = nul
     return isSuperAdmin(permissions);
   }
 
-  // Reconciliation Workbench: reconcilers + FR manager + super_admin
+  // Reconciliation Workbench: explicit workbench flags + FR manager + super_admin
   if (
     moduleKey === 'reconciliation_workbench' &&
     permDept === 'fund_raising'

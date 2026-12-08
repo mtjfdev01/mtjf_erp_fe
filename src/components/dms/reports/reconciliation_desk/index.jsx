@@ -2,6 +2,8 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { FiGift, FiMapPin, FiRepeat } from 'react-icons/fi';
 import Navbar from '../../../Navbar';
 import axios from '../../../../utils/axios';
+import { useAuth } from '../../../../context/AuthContext';
+import { canAccessReconciliationDeskModule } from '../../../../utils/permissions';
 import './reconciliationDesk.css';
 
 const CHANNEL_META = {
@@ -41,11 +43,20 @@ const outcomeFillClass = (tone) => {
 const formatCount = (n) => Number(n || 0).toLocaleString('en-US');
 
 const ReconciliationDesk = () => {
+  const { permissions } = useAuth();
+  const canAccess = useMemo(
+    () => canAccessReconciliationDeskModule(permissions),
+    [permissions],
+  );
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [data, setData] = useState(null);
 
   const fetchDesk = useCallback(async () => {
+    if (!canAccess) {
+      setLoading(false);
+      return;
+    }
     try {
       setLoading(true);
       setError('');
@@ -65,7 +76,7 @@ const ReconciliationDesk = () => {
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [canAccess]);
 
   useEffect(() => {
     fetchDesk();
@@ -90,6 +101,26 @@ const ReconciliationDesk = () => {
     'rejected_this_month',
     'payfast_success',
   ];
+
+  if (!canAccess) {
+    return (
+      <>
+        <Navbar />
+        <div className="rdk-container">
+          <div className="rdk-wrap">
+            <div className="rdk-header">
+              <div className="rdk-title-row">
+                <h1>Reconciliation Desk</h1>
+              </div>
+            </div>
+            <div className="rdk-error">
+              You do not have permission to view the reconciliation desk.
+            </div>
+          </div>
+        </div>
+      </>
+    );
+  }
 
   return (
     <>

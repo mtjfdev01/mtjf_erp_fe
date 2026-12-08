@@ -23,6 +23,7 @@ const ReconciliationAdd = () => {
   const canUpload = useMemo(
     () =>
       permissions?.super_admin === true ||
+      permissions?.fund_raising_manager === true ||
       hasPermission(permissions, 'fund_raising', 'reconciliation', 'create'),
     [permissions],
   );

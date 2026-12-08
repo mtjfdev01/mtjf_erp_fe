@@ -9,7 +9,10 @@ import { DropdownFilter, DateRangeFilter, CollapsibleFilters } from '../../../co
 import { SearchButton, ClearButton } from '../../../common/filters';
 import useFiltersPanel from '../../../../hooks/useFiltersPanel';
 import { useAuth } from '../../../../context/AuthContext';
-import { hasPermission } from '../../../../utils/permissions';
+import {
+  canAccessBankReconciliationModule,
+  hasPermission,
+} from '../../../../utils/permissions';
 import { FiEye } from 'react-icons/fi';
 import '../reconciliation.css';
 
@@ -29,6 +32,10 @@ const formatDate = (value) => {
 const ReconciliationList = () => {
   const navigate = useNavigate();
   const { permissions } = useAuth();
+  const canList = useMemo(
+    () => canAccessBankReconciliationModule(permissions),
+    [permissions],
+  );
   const canUpload = useMemo(
     () =>
       permissions?.super_admin === true ||
@@ -61,8 +68,9 @@ const ReconciliationList = () => {
   });
 
   useEffect(() => {
+    if (!canList) return;
     fetchRecords();
-  }, [currentPage, pageSize, sortField, sortOrder, appliedFilters]);
+  }, [canList, currentPage, pageSize, sortField, sortOrder, appliedFilters]);
 
   const handleSortChange = (field, order) => {
     setSortField(field);
@@ -136,6 +144,20 @@ const ReconciliationList = () => {
       visible: true,
     },
   ];
+
+  if (!canList) {
+    return (
+      <>
+        <Navbar />
+        <div className="list-wrapper">
+          <PageHeader title="Bank Reconciliation" showBackButton={false} />
+          <div className="error-message">
+            You do not have permission to view bank reconciliation.
+          </div>
+        </div>
+      </>
+    );
+  }
 
   return (
     <>

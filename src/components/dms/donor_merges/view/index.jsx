@@ -6,7 +6,11 @@ import Navbar from '../../../Navbar';
 import PageHeader from '../../../common/PageHeader';
 import ConfirmationModal from '../../../common/ConfirmationModal';
 import { useAuth } from '../../../../context/AuthContext';
-import { hasPermission, isSuperAdmin } from '../../../../utils/permissions';
+import {
+  canAccessDonorMergesModule,
+  hasPermission,
+  isSuperAdmin,
+} from '../../../../utils/permissions';
 import '../donorMerges.css';
 
 const DonorMergeView = () => {
@@ -19,17 +23,27 @@ const DonorMergeView = () => {
   const [unmergeOpen, setUnmergeOpen] = useState(false);
   const [busy, setBusy] = useState(false);
 
+  const canView = useMemo(
+    () => canAccessDonorMergesModule(permissions, user),
+    [permissions, user],
+  );
+
   const canUnmerge = useMemo(() => {
     const role = String(user?.role || '').toLowerCase();
     return (
       isSuperAdmin(permissions) ||
       role === 'super_admin' ||
       permissions?.fund_raising_manager === true ||
+      role === 'fund_raising_manager' ||
       hasPermission(permissions, 'fund_raising', 'donor_merges', 'unmerge')
     );
   }, [permissions, user]);
 
   const load = async () => {
+    if (!canView) {
+      setLoading(false);
+      return;
+    }
     try {
       setLoading(true);
       const res = await axiosInstance.get(`/donor-merges/${id}`);
@@ -49,7 +63,7 @@ const DonorMergeView = () => {
   useEffect(() => {
     load();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [id]);
+  }, [id, canView]);
 
   const doUnmerge = async () => {
     try {
@@ -68,6 +82,24 @@ const DonorMergeView = () => {
       setUnmergeOpen(false);
     }
   };
+
+  if (!canView) {
+    return (
+      <>
+        <Navbar />
+        <div className="form-content">
+          <PageHeader
+            title="Merge record"
+            backPath="/dms/donor-merges/list"
+            showAdd={false}
+          />
+          <div className="error-message">
+            You do not have permission to view donor merges.
+          </div>
+        </div>
+      </>
+    );
+  }
 
   if (loading) {
     return (

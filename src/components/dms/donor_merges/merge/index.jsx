@@ -49,9 +49,8 @@ const DonorMergeWizard = () => {
       isSuperAdmin(permissions) ||
       role === 'super_admin' ||
       permissions?.fund_raising_manager === true ||
-      hasPermission(permissions, 'fund_raising', 'donor_merges', 'create') ||
-      hasPermission(permissions, 'fund_raising', 'online_donors', 'update') ||
-      hasPermission(permissions, 'fund_raising', 'offline_donors', 'update')
+      role === 'fund_raising_manager' ||
+      hasPermission(permissions, 'fund_raising', 'donor_merges', 'create')
     );
   }, [permissions, user]);
 
