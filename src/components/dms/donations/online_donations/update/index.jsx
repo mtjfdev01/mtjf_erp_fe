@@ -45,6 +45,7 @@ const donationMethodOptions = [
   { value: 'meezan', label: 'Meezan Bank' },
   { value: 'blinq', label: 'Blinq' },
   { value: 'payfast', label: 'Payfast' },
+  { value: 'alfalah', label: 'Alfalah' },
   { value: 'stripe', label: 'Stripe' },
   { value: 'stripe_embed', label: 'Stripe (embed)' },
   { value: 'in_kind', label: 'In Kind' },

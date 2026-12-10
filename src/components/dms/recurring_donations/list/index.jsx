@@ -57,6 +57,8 @@ const METHOD_OPTIONS = [
   { value: 'cheque', label: 'Cheque' },
   { value: 'whatsapp', label: 'WhatsApp' },
   { value: 'online', label: 'Online' },
+  { value: 'payfast', label: 'Payfast' },
+  { value: 'alfalah', label: 'Alfalah' },
   { value: 'stripe', label: 'Stripe' },
   { value: 'stripe_embed', label: 'Stripe (embed)' },
 ];

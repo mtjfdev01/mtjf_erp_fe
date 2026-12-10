@@ -888,6 +888,7 @@ const OnlineDonationsList = ({
         { value: 'bank_transfer', label: 'Bank Transfer' },
         { value: 'credit_card', label: 'Credit Card' },
         { value: 'online', label: 'Online' },
+        { value: 'alfalah', label: 'Alfalah' },
         { value: 'whatsapp', label: 'WhatsApp' },
         { value: 'in_kind', label: 'In Kind' },
         { value: 'reconciliation', label: 'Reconciliation' },
@@ -897,6 +898,10 @@ const OnlineDonationsList = ({
       { value: 'meezan', label: 'Meezan Bank' },
       { value: 'blinq', label: 'Blinq' },
       { value: 'payfast', label: 'Payfast' },
+      { value: 'alfalah', label: 'Alfalah' },
+      { value: 'cash', label: 'Cash' },
+      { value: 'cheque', label: 'Cheque' },
+      { value: 'bank_transfer', label: 'Bank Transfer' },
     ];
   }, [isOfflineRoute]);
 
