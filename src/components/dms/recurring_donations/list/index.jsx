@@ -192,6 +192,9 @@ const RecurringDonationsList = () => {
         setRows(response.data.data || []);
         setTotalItems(response.data.pagination?.total || 0);
         setTotalPages(response.data.pagination?.totalPages || 1);
+        setTotalDonationAmount(
+          Number(response.data.totalDonationAmount) || 0,
+        );
       } else {
         setError(response.data.message || 'Failed to fetch recurring donations');
       }
@@ -501,6 +504,29 @@ const RecurringDonationsList = () => {
             </div>
           </div>
         </CollapsibleFilters>
+
+        <div style={{ marginLeft: '10px', marginBottom: '12px' }}>
+          <div
+            style={{
+              fontSize: '14px',
+              color: '#6c757d',
+              marginBottom: '2px',
+              marginLeft: '10px',
+            }}
+          >
+            Total Donation Amount
+          </div>
+          <div
+            style={{
+              fontSize: '20px',
+              fontWeight: 'bold',
+              color: '#28a745',
+              marginLeft: '10px',
+            }}
+          >
+            PKR {Number(totalDonationAmount || 0).toLocaleString()}
+          </div>
+        </div>
 
         <div className="table-container">
           <table className="data-table">

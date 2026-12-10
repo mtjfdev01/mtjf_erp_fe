@@ -5,11 +5,23 @@
   background-color: #f1f5f9;
   min-height: calc(100vh - var(--navbar-height, 64px));
   color: #0f172a;
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+  overflow-x: hidden;
+}
+
+.rdk-container *,
+.rdk-container *::before,
+.rdk-container *::after {
+  box-sizing: border-box;
 }
 
 .rdk-wrap {
   max-width: 1480px;
   margin: 0 auto;
+  width: 100%;
+  min-width: 0;
 }
 
 .rdk-header {
@@ -146,7 +158,7 @@
 
 .rdk-channel-card__stats {
   display: grid;
-  grid-template-columns: 1fr 1fr 1fr;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 10px;
 }
 
@@ -202,6 +214,7 @@
   padding: 18px 18px 14px;
   box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
   min-height: 120px;
+  min-width: 0;
   display: flex;
   flex-direction: column;
 }
@@ -215,11 +228,13 @@
 
 .rdk-kpi__value {
   margin: 0 0 8px;
-  font-size: 30px;
+  font-size: clamp(22px, 3.2vw, 30px);
   font-weight: 700;
   letter-spacing: -0.03em;
   line-height: 1.1;
   color: #0f172a;
+  overflow-wrap: anywhere;
+  word-break: break-word;
 }
 
 .rdk-kpi__value--amber {
@@ -265,6 +280,8 @@
   display: flex;
   flex-direction: column;
   min-height: 320px;
+  min-width: 0;
+  overflow: hidden;
 }
 
 .rdk-card__title {
@@ -339,8 +356,16 @@
   line-height: 1.25;
 }
 
+.rdk-table-wrap {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
 .rdk-table {
   width: 100%;
+  min-width: 420px;
   border-collapse: collapse;
   margin-top: 16px;
   font-size: 13px;
@@ -397,20 +422,25 @@
 .rdk-outcome-row__top {
   display: flex;
   justify-content: space-between;
+  align-items: flex-start;
   gap: 10px;
   margin-bottom: 6px;
   font-size: 13px;
+  flex-wrap: wrap;
 }
 
 .rdk-outcome-row__label {
   color: #334155;
   font-weight: 500;
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .rdk-outcome-row__meta {
   color: #64748b;
   font-weight: 600;
-  white-space: nowrap;
+  white-space: normal;
+  text-align: right;
 }
 
 .rdk-outcome-track {
@@ -463,4 +493,43 @@
   color: #64748b;
   font-size: 14px;
   margin-bottom: 12px;
+}
+
+@media (max-width: 1100px) {
+  .rdk-container {
+    padding: 22px 18px 48px;
+  }
+
+  .rdk-channel-card__stats {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+}
+
+@media (max-width: 760px) {
+  .rdk-container {
+    padding: 16px 12px 40px;
+  }
+
+  .rdk-title-row h1 {
+    font-size: 22px;
+  }
+
+  .rdk-channel-section,
+  .rdk-card {
+    padding: 14px 14px 16px;
+  }
+
+  .rdk-age-chart {
+    gap: 8px;
+    min-height: 180px;
+  }
+
+  .rdk-age-label {
+    font-size: 10px;
+  }
+
+  .rdk-kpi {
+    min-height: 0;
+  }
 }

@@ -241,28 +241,30 @@ const ReconciliationDesk = () => {
             <section className="rdk-card">
               <h2 className="rdk-card__title">{byMethod.title}</h2>
               <p className="rdk-card__subtitle">{byMethod.subtitle}</p>
-              <table className="rdk-table">
-                <thead>
-                  <tr>
-                    <th>Method</th>
-                    <th>Records</th>
-                    <th>Amount</th>
-                    <th>Oldest</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {(byMethod.items || []).map((row) => (
-                    <tr key={row.id || row.method}>
-                      <td>{row.method}</td>
-                      <td>{row.records}</td>
-                      <td>{row.amount_formatted}</td>
-                      <td className={oldestClass(row.oldest_tone)}>
-                        {row.oldest}
-                      </td>
+              <div className="rdk-table-wrap">
+                <table className="rdk-table">
+                  <thead>
+                    <tr>
+                      <th>Method</th>
+                      <th>Records</th>
+                      <th>Amount</th>
+                      <th>Oldest</th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
+                  </thead>
+                  <tbody>
+                    {(byMethod.items || []).map((row) => (
+                      <tr key={row.id || row.method}>
+                        <td>{row.method}</td>
+                        <td>{row.records}</td>
+                        <td>{row.amount_formatted}</td>
+                        <td className={oldestClass(row.oldest_tone)}>
+                          {row.oldest}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
             </section>
 
             <section className="rdk-card">
