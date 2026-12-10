@@ -165,3 +165,49 @@ export const formatAuditValue = (value) => {
   if (value === null || value === undefined || value === '') return '—';
   return String(value);
 };
+
+export const USER_AUDIT_ACTION_LABELS = {
+  created: 'Created',
+  updated: 'Updated',
+  archived: 'Archived',
+  password_changed: 'Password changed',
+  password_revealed: 'Password revealed',
+  permissions_updated: 'Permissions updated',
+};
+
+export const USER_AUDIT_SOURCE_LABELS = {
+  staff_ui: 'Staff',
+  admin_api: 'Admin API',
+  system: 'System',
+};
+
+export const USER_AUDIT_FIELD_LABELS = {
+  email: 'Email',
+  role: 'Role',
+  department: 'Department',
+  isActive: 'Active',
+  is_archived: 'Archived',
+  first_name: 'First name',
+  last_name: 'Last name',
+  phone: 'Phone',
+  dob: 'Date of birth',
+  address: 'Address',
+  cnic: 'CNIC',
+  gender: 'Gender',
+  joining_date: 'Joining date',
+  emergency_contact: 'Emergency contact',
+  blood_group: 'Blood group',
+  assigned_countries: 'Assigned countries',
+  assigned_regions: 'Assigned regions',
+  assigned_districts: 'Assigned districts',
+  assigned_tehsils: 'Assigned tehsils',
+  assigned_cities: 'Assigned cities',
+  assigned_routes: 'Assigned routes',
+  geographic_off: 'Geographic off',
+  manager_id: 'Primary manager ID',
+  manager_ids: 'Reporting managers',
+  permission_role_id: 'Permission role template',
+  referral_code: 'Referral code',
+  permissions: 'Permissions',
+  password: 'Password',
+};

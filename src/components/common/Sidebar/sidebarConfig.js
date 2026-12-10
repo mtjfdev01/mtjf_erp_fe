@@ -593,6 +593,13 @@ const adminDepartmentItems = () => [
     // ]
   },
   {
+    label: 'Software Assignments',
+    path: '/admin/software-assignments',
+    type: 'list',
+    module: 'software_assignments',
+    icon: FiGrid,
+  },
+  {
     label: 'Reporting Hierarchy',
     path: '/dms/reporting-hierarchy',
     type: 'list',
@@ -1648,6 +1655,20 @@ const filterItemsByPermissions = (items, permissions, department, parentModule =
 };
 
 // Get sidebar configuration based on user role, department, and permissions
+const portalSection = () => ({
+  id: 'portal',
+  label: 'Portal',
+  items: [
+    {
+      label: 'My Apps',
+      path: '/my-apps',
+      type: 'list',
+      icon: FiGrid,
+      // No module → visible to every authenticated staff user
+    },
+  ],
+});
+
 export const getSidebarConfig = (user, permissions = null) => {
   if (!user) return [];
 
@@ -1660,6 +1681,7 @@ export const getSidebarConfig = (user, permissions = null) => {
   // Super admin: Program (incl. Aid) + DMS Menu + Fund Raising + To-Dos + Tasks + Communication + CEO Office.
   if (isSuperAdminRole || isSuperAdminPermission) {
     const sections = [
+      portalSection(),
       departmentConfigs.program(false),
       departmentConfigs.admin(false),
       departmentConfigs.fund_raising(false),
@@ -1677,7 +1699,7 @@ export const getSidebarConfig = (user, permissions = null) => {
 
   // CEO / PA role or CEO department: include CEO Office section but with items filtered by actual permissions
   if (isCeoRole || isCeoDepartment) {
-    const sections = [];
+    const sections = [portalSection()];
 
     if (permissions) {
       const permissionSections = allDepartmentItems(isUser)
@@ -1716,9 +1738,9 @@ export const getSidebarConfig = (user, permissions = null) => {
   }
 
   // For non-super-admin users, sidebar is derived from permission map only.
-  if (!permissions) return [];
+  if (!permissions) return [portalSection()];
 
-  const sections = allDepartmentItems(isUser)
+  const sections = [portalSection(), ...allDepartmentItems(isUser)
     .map((config) => {
       const filteredItems = filterItemsByPermissions(
         config.items,
@@ -1731,7 +1753,7 @@ export const getSidebarConfig = (user, permissions = null) => {
         items: filteredItems,
       };
     })
-    .filter((section) => section.items.length > 0);
+    .filter((section) => section.items.length > 0)];
 
   const unifiedTaskingGroup = buildUnifiedTaskingGroup(user, permissions);
   if (unifiedTaskingGroup) {

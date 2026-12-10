@@ -589,6 +589,14 @@ const UserPermissions = ({ user, onSave, onCancel, isOpen }) => {
           label: 'Users',
           actions: ['create','list_view', 'view', 'update', 'delete', 'csv_xport']
         },
+        software_assignments: {
+          label: 'Software Assignments',
+          actions: ['list_view', 'view', 'update']
+        },
+        software_apps: {
+          label: 'Software Registry',
+          actions: ['list_view', 'update']
+        },
         reporting_hierarchy: {
           label: 'Reporting Hierarchy',
           actions: ['create', 'list_view', 'view', 'update', 'delete']

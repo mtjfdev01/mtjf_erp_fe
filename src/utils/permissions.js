@@ -284,6 +284,21 @@ export const canViewModule = (permissions, department, module) => {
     return true;
   }
 
+  // Software Assignments — explicit flags or user-admin update rights
+  if (department === 'admin' && module === 'software_assignments') {
+    const mod = permissions.admin?.software_assignments;
+    if (mod?.view === true || mod?.list_view === true || mod?.update === true) {
+      return true;
+    }
+    if (
+      permissions.admin?.users?.update === true ||
+      permissions.users?.update === true
+    ) {
+      return true;
+    }
+    return false;
+  }
+
   // Role Creation / permission roles (admin.permission_roles or permissions.manage)
   if (department === 'admin' && module === 'permission_roles') {
     const mod = permissions.admin?.permission_roles;
@@ -792,43 +807,6 @@ export const hasAnyPermission = (permissions, requiredPermissions) => {
   return false;
 };
 
-export default {
-  hasPermission,
-  hasAidPermission,
-  hasModuleAccess,
-  hasDepartmentAccess,
-  canViewModule,
-  canAccessFundraisingDashboard,
-  canAccessDonorMergesModule,
-  canAccessBankReconciliationModule,
-  canAccessReconciliationDeskModule,
-  canAccessReconciliationWorkbench,
-  fundRaisingDonorsHas,
-  fundRaisingOrganizationsOrPocsHas,
-  isSuperAdmin,
-  isProgramDepartmentManager,
-  getAidScopedProgram,
-  withAidProgramApiFilter,
-  getAccessibleModules,
-  getModulePermissions,
-  hasPermissionByPath,
-  hasAnyPermission,
-  getModuleDataScope,
-  hasModuleViewAll,
-  DATA_SCOPE_TYPES,
-};
-
-  // // Single permission
-  // const canCreate = hasAnyPermission('fund_raising.donations.create');
-
-  // // Multiple permissions (OR logic - returns true if user has ANY)
-  // const canAccess = hasAnyPermission([
-  //   'fund_raising.donations.create',
-  //   'super_admin',
-  //   'fund_raising_manager'
-  // ]);
-
-  
 export const getTaskPermissions = (permissions, department, userRole) => {
   const role = String(userRole || '').toLowerCase();
   const isAdmin = isSuperAdmin(permissions) || role === 'super_admin' || role === 'admin';
@@ -1284,4 +1262,32 @@ export const canAccessAgentScreen = (permissions, user = null) => {
     fr.donations?.create === true;
 
   return hasCollectionUnits && hasDonors && hasDonations;
+};
+
+// Default export must come after all const helpers (avoids TDZ / before-initialization errors).
+export default {
+  hasPermission,
+  hasAidPermission,
+  hasModuleAccess,
+  hasDepartmentAccess,
+  canViewModule,
+  canAccessFundraisingDashboard,
+  canAccessDonorMergesModule,
+  canAccessBankReconciliationModule,
+  canAccessReconciliationDeskModule,
+  canAccessReconciliationWorkbench,
+  canAccessAgentScreen,
+  fundRaisingDonorsHas,
+  fundRaisingOrganizationsOrPocsHas,
+  isSuperAdmin,
+  isProgramDepartmentManager,
+  getAidScopedProgram,
+  withAidProgramApiFilter,
+  getAccessibleModules,
+  getModulePermissions,
+  hasPermissionByPath,
+  hasAnyPermission,
+  getModuleDataScope,
+  hasModuleViewAll,
+  DATA_SCOPE_TYPES,
 };

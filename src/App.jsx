@@ -13,6 +13,8 @@ import AdminDashboard from './components/admin/dashboard/doughnut_charts/AdminDa
 import CreateUser from './components/admin/user/CreateUser';
 import UpdateUser from './components/admin/user/UpdateUser';
 import UserList from './components/admin/user/UserList';
+import SoftwareAssignments from './components/admin/software_assignments';
+import MyApps from './components/my_apps';
 import PermissionRolesList from './components/admin/permission_roles/list';
 import PermissionRoleForm from './components/admin/permission_roles/form';
 import ApiKeysList from './components/admin/api_keys/list';
@@ -310,6 +312,8 @@ const App = () => {
                         <Routes>
                     <Route path="/" element={<Login />} />
                     <Route path="/privacy-policy" element={<PrivacyPolicy />} />
+                    {/* Central apps portal — no sidebar / ERP chrome */}
+                    <Route path="/my-apps" element={<MyApps />} />
                     <Route
                       path="/*"
                       element={
@@ -340,6 +344,10 @@ const App = () => {
                                 <Route path="/admin/users" element={<UserList />} />
                                 <Route path="/admin/users/create" element={<CreateUser />} />
                                 <Route path="/admin/users/edit/:id" element={<UpdateUser />} />
+                                <Route
+                                  path="/admin/software-assignments"
+                                  element={<SoftwareAssignments />}
+                                />
                                 {/* Role Creation / Permission Roles */}
                                 <Route
                                   path="/admin/permission-roles"
