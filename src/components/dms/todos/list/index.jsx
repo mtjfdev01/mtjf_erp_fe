@@ -131,7 +131,7 @@ const DmsTodosPage = () => {
   const [priority, setPriority] = useState('');
   const [page, setPage] = useState(1);
   const [total, setTotal] = useState(0);
-  const pageSize = 10;
+  const pageSize = 20;
 
   const now = new Date();
   const [calYear, setCalYear] = useState(now.getFullYear());

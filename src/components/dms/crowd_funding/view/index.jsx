@@ -49,7 +49,7 @@ const ViewCrowdfundingCampaign = () => {
             params: { campaign_id: id, pageSize: 20 },
           }),
           axiosInstance.get(`/dms/crowd-funding/campaigns/${id}/donations`, {
-            params: { pageSize: 10 },
+            params: { pageSize: 20 },
           }),
         ]);
         if (cancelled) return;

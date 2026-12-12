@@ -73,7 +73,7 @@ const DonationBoxDonationsList = () => {
 
   const [paginationState, setPaginationState] = usePersistedFilters(paginationKey, {
     currentPage: 1,
-    pageSize: 10,
+    pageSize: 20,
     sortField: 'collection_date',
     sortOrder: 'DESC',
   });

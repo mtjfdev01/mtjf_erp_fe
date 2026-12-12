@@ -172,7 +172,7 @@ export async function handleOfflineRequest(config) {
 
   if (method === 'get' && url === '/donors') {
     const page = Math.max(1, parseInt(params.page, 10) || 1);
-    const pageSize = parseInt(params.pageSize, 10) || 10;
+    const pageSize = parseInt(params.pageSize, 10) || 20;
     let rows = (await getAllRecords(STORES.donors)).map(donorToApi);
     const search = (params.search || '').trim().toLowerCase();
     if (search) {

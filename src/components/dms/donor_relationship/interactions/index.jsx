@@ -123,7 +123,7 @@ const InteractionsList = () => {
   const [searchApplied, setSearchApplied] = useState('');
   const [typeFilter, setTypeFilter] = useState('');
   const [page, setPage] = useState(1);
-  const [pageSize, setPageSize] = useState(10);
+  const [pageSize, setPageSize] = useState(20);
 
   const fetchList = useCallback(async () => {
     try {

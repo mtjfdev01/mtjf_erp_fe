@@ -968,7 +968,7 @@ const TaskReports = () => {
   }, []);
   // Pagination & filter state for Scheduled Tasks / Tasks Overview card
   const [scheduledPage, setScheduledPage] = useState(1);
-  const [scheduledPageSize, setScheduledPageSize] = useState(10);
+  const [scheduledPageSize, setScheduledPageSize] = useState(20);
   const [scheduledSortField, setScheduledSortField] = useState('id');
   const [scheduledSortOrder, setScheduledSortOrder] = useState('DESC');
   const [scheduledSearchQuery, setScheduledSearchQuery] = useState('');

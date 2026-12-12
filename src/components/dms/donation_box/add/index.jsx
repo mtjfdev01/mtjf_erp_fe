@@ -155,7 +155,13 @@ const AddDonationBox = () => {
         fetchCities(value);
       }
     } else if (name === 'city') {
-      setForm(prev => ({ ...prev, city_id: value, route_id: '' }));
+      // Keep city + city_id in sync (select value is city id)
+      setForm((prev) => ({
+        ...prev,
+        city: value,
+        city_id: value,
+        route_id: '',
+      }));
       setRoutes([]);
       if (value) {
         fetchRoutes(value);
@@ -184,22 +190,24 @@ const AddDonationBox = () => {
 
       const unitName = form.name?.trim() || form.shop_name?.trim() || '';
       const isDonationBox = form.type === 'Donation Boxes';
+      const cityIdNum = Number(form.city_id || form.city);
       const donationBoxData = {
         type: form.type || DEFAULT_COLLECTION_UNIT_TYPE,
         name: unitName,
         shop_name: unitName,
         key_no: isDonationBox ? (form.key_no || null) : (form.key_no || null),
-        city_id: form.city_id || null,
+        // City optional for Unit ID; when present backend auto-fills box_id_no
+        city_id:
+          Number.isFinite(cityIdNum) && cityIdNum > 0 ? cityIdNum : null,
         route_id: form.route_id ? Number(form.route_id) : null,
         assigned_user_ids: assignedIds,
         shopkeeper: form.shopkeeper || null,
         cell_no: form.cell_no || null,
         landmark_marketplace: form.landmark_marketplace || null,
-        route: form.route || null,
         box_type: isDonationBox ? form.box_type : 'custom',
         active_since: form.active_since,
         status: form.status,
-        collection_frequency: form.collection_frequency,
+        frequency: form.collection_frequency || 'weekly',
         // GPS check only applies when coordinates are actually saved
         require_collection_location: hasCoords,
       };
@@ -250,12 +258,10 @@ const AddDonationBox = () => {
   ];
 
   const boxTypeOptions = [
-    { value: 'small', label: 'Small' },
-    { value: 'medium', label: 'Medium' },
-    { value: 'large', label: 'Large' },
-    { value: 'medium_star', label: 'Medium/Star' },
-    { value: 'premium', label: 'Premium' },
-    { value: 'standard', label: 'Standard' }
+    { value: 'small', label: 'Small (S)' },
+    { value: 'medium', label: 'Medium (M)' },
+    { value: 'large', label: 'Large (L)' },
+    { value: 'custom', label: 'Custom (C)' },
   ];
 
   const statusOptions = [

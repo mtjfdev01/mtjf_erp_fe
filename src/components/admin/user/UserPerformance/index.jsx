@@ -306,7 +306,7 @@ const UserPerformance = () => {
   const [teamSearchInput, setTeamSearchInput] = useState('');
   const [teamSearch, setTeamSearch] = useState('');
   const [teamPage, setTeamPage] = useState(1);
-  const [teamPageSize, setTeamPageSize] = useState(10);
+  const [teamPageSize, setTeamPageSize] = useState(20);
   const [teamTotalItems, setTeamTotalItems] = useState(0);
   const [teamTotalPages, setTeamTotalPages] = useState(1);
   const [teamTotalReports, setTeamTotalReports] = useState(0);

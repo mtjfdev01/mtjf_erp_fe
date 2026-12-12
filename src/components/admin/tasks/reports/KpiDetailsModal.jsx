@@ -95,7 +95,7 @@ const KpiDetailsModal = ({
   const [statusFilter, setStatusFilter] = useState('all');
   const [priorityFilter, setPriorityFilter] = useState('all');
   const [currentPage, setCurrentPage] = useState(1);
-  const [pageSize, setPageSize] = useState(10);
+  const [pageSize, setPageSize] = useState(20);
   const [sortField, setSortField] = useState('id');
   const [sortOrder, setSortOrder] = useState('DESC');
   const [activeTab, setActiveTab] = useState(kpiKey === 'completion_rate' ? 'progress' : 'list');

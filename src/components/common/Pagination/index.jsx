@@ -8,6 +8,9 @@ import './Pagination.css';
  */
 export const VIEW_ALL_PAGE_SIZE = 10000;
 
+/** Default rows-per-page for listing screens. */
+export const DEFAULT_PAGE_SIZE = 20;
+
 const STANDARD_PAGE_SIZES = [10, 15, 20, 30];
 
 /** Positive LIMIT large enough to cover the full result set. */
@@ -26,13 +29,19 @@ export function isViewAllPageSize(pageSize) {
  * Ensures API requests never send a non-positive LIMIT.
  * Maps legacy View All (-1) / View All sizes to max(totalItems, floor).
  */
-export function normalizePageSize(pageSize, totalItems = 0, fallback = 10) {
+export function normalizePageSize(
+  pageSize,
+  totalItems = 0,
+  fallback = DEFAULT_PAGE_SIZE,
+) {
   const n = Number(pageSize);
   if (n === -1 || n >= VIEW_ALL_PAGE_SIZE) {
     return resolveViewAllPageSize(totalItems);
   }
   if (!Number.isFinite(n) || n < 1) {
-    return Number.isFinite(fallback) && fallback > 0 ? fallback : 10;
+    return Number.isFinite(fallback) && fallback > 0
+      ? fallback
+      : DEFAULT_PAGE_SIZE;
   }
   return Math.floor(n);
 }
@@ -41,7 +50,7 @@ const Pagination = ({
   currentPage = 1,
   totalPages = 1,
   totalItems = 0,
-  pageSize = 10,
+  pageSize = DEFAULT_PAGE_SIZE,
   onPageChange,
   onPageSizeChange,
   onSortChange,
@@ -156,7 +165,7 @@ const Pagination = ({
 
   const safePageSize = viewingAll
     ? Math.max(totalItems, 1)
-    : Math.max(Number(pageSize) || 10, 1);
+    : Math.max(Number(pageSize) || DEFAULT_PAGE_SIZE, 1);
   const startItem = viewingAll ? 1 : (currentPage - 1) * safePageSize + 1;
   const endItem = viewingAll
     ? totalItems

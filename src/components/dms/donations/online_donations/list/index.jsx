@@ -167,7 +167,7 @@ const OnlineDonationsList = ({
   // Pagination state — persisted so it survives navigation
   const [paginationState, setPaginationState] = usePersistedFilters(
     `${listStoragePrefix}:pagination:v2`,
-    { currentPage: 1, pageSize: 10, sortField: 'id', sortOrder: 'DESC' }
+    { currentPage: 1, pageSize: 20, sortField: 'id', sortOrder: 'DESC' }
   );
   const { currentPage, pageSize, sortField, sortOrder } = paginationState;
   const setCurrentPage = (v) => setPaginationState(prev => ({ ...prev, currentPage: typeof v === 'function' ? v(prev.currentPage) : v }));

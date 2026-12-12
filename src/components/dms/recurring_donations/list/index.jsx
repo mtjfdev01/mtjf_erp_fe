@@ -94,7 +94,7 @@ const RecurringDonationsList = () => {
   const [error, setError] = useState('');
   const { filtersOpen, toggleFilters } = useFiltersPanel();
   const [currentPage, setCurrentPage] = useState(1);
-  const [pageSize, setPageSize] = useState(10);
+  const [pageSize, setPageSize] = useState(20);
   const [totalItems, setTotalItems] = useState(0);
   const [totalDonationAmount, setTotalDonationAmount] = useState(0);
   const [totalPages, setTotalPages] = useState(1);

@@ -256,7 +256,7 @@ const AidFamilyHeadPersonalFields = ({
     setRegistryLookingUp(true);
     try {
       const res = await axiosInstance.get('/aid/people', {
-        params: { search: digits, page: 1, pageSize: 10 },
+        params: { search: digits, page: 1, pageSize: 20 },
       });
       const rows = res.data?.data || [];
       const hit = rows.find(

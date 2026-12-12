@@ -28,7 +28,7 @@ const InstructionRegister = () => {
   const [usersMap, setUsersMap] = useState(new Map()); // Map user ID to user
   const [notes, setNotes] = useState([]); // Filtered notes to display
   const [stats, setStats] = useState({ total: 0, completed: 0, inProgress: 0, pending: 0, critical: 0 });
-  const [pagination, setPagination] = useState({ page: 1, pageSize: 10, total: 0, totalPages: 0 });
+  const [pagination, setPagination] = useState({ page: 1, pageSize: 20, total: 0, totalPages: 0 });
   const [filters, setFilters] = useState({
     category: '',
     department: '',
