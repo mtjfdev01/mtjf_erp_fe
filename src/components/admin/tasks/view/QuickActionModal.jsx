@@ -9,6 +9,14 @@ import {
   QUICK_ACTION_LABEL_MAP,
 } from './taskStatusConfig';
 import SearchableMultiSelect from '../../../common/SearchableMultiSelect';
+import { formatBusinessDate } from '../../../../utils/pakistanTime';
+
+const formatDueLabel = (value) => {
+  if (!value) return 'Not set';
+  const raw = String(value).trim();
+  if (/^\d{4}-\d{2}-\d{2}/.test(raw)) return formatBusinessDate(raw.slice(0, 10));
+  return formatBusinessDate(value);
+};
 
 const QuickActionModal = ({
   isOpen,
@@ -235,14 +243,14 @@ const QuickActionModal = ({
                       <span style={{ color: '#64748b' }}>Original Due Date:</span>
                       <strong>
                         {task.original_due_date
-                          ? new Date(task.original_due_date).toLocaleDateString()
-                          : (task.due_date ? new Date(task.due_date).toLocaleDateString() : 'Not set')}
+                          ? formatDueLabel(task.original_due_date)
+                          : formatDueLabel(task.due_date)}
                       </strong>
                     </div>
                     <div style={{ display: 'flex', justifyContent: 'space-between' }}>
                       <span style={{ color: '#64748b' }}>Current Due Date:</span>
                       <strong style={{ color: '#0f172a' }}>
-                        {task.due_date ? new Date(task.due_date).toLocaleDateString() : 'Not set'}
+                        {formatDueLabel(task.due_date)}
                       </strong>
                     </div>
                   </div>

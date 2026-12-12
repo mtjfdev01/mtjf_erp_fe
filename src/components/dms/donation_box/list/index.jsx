@@ -313,7 +313,10 @@ const DonationBoxList = () => {
   };
 
   const formatDate = (dateString) => {
-    return new Date(dateString).toLocaleDateString();
+    if (!dateString) return '-';
+    return new Date(dateString).toLocaleDateString('en-PK', {
+      timeZone: 'Asia/Karachi',
+    });
   };
 
   const getStatusBadge = (status) => {

@@ -350,7 +350,15 @@ const DonationBoxDonationsList = () => {
 
   const formatDate = (dateString) => {
     if (!dateString) return '-';
-    return new Date(dateString).toLocaleDateString();
+    // collection_date is a DATE; created_at timestamps use Karachi via getDate if needed
+    const raw = String(dateString).trim();
+    if (/^\d{4}-\d{2}-\d{2}/.test(raw)) {
+      const [y, m, d] = raw.slice(0, 10).split('-');
+      return `${Number(m)}/${Number(d)}/${y}`;
+    }
+    return new Date(dateString).toLocaleDateString('en-PK', {
+      timeZone: 'Asia/Karachi',
+    });
   };
 
   const formatAmount = (amount) => {

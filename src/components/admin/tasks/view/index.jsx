@@ -30,6 +30,13 @@ import './index.css';
 import './TaskViewModal.css';
 import { FaExclamationTriangle } from 'react-icons/fa';
 import {
+  formatDateTimePkt,
+  formatYmdPkt,
+  getPktDateTimeParts,
+  parseBackendUtcDate,
+  startOfDayPkt,
+} from '../../../../utils/pakistanTime';
+import {
   FiArrowLeft,
   FiCalendar,
   FiFileText,
@@ -575,41 +582,59 @@ const ViewTask = ({
     if (!s) return '';
     return String(s).split('_').map(w => w[0] ? w[0].toUpperCase() + w.slice(1) : '').join(' ');
   };
-  const formatDate = (d) => d ? new Date(d).toLocaleString() : '-';
+  const formatDate = (d) => (d ? formatDateTimePkt(d) : '-');
 
   const parseAsLocal = (dateInput) => {
     if (!dateInput) return new Date(NaN);
-    if (dateInput instanceof Date) return new Date(dateInput);
+    if (dateInput instanceof Date) return startOfDayPkt(dateInput);
 
-    // If it's a date string from backend (YYYY-MM-DD), parse as local midnight
+    // Business date YYYY-MM-DD → calendar midnight (no TZ shift)
     if (typeof dateInput === 'string' && dateInput.includes('-') && !dateInput.includes('T') && !dateInput.includes(':')) {
       const [year, month, day] = dateInput.split('-').map(Number);
       return new Date(year, month - 1, day);
     }
-    return new Date(dateInput);
+    const ymd = formatYmdPkt(dateInput);
+    if (!ymd) return new Date(NaN);
+    const [year, month, day] = ymd.split('-').map(Number);
+    return new Date(year, month - 1, day);
   };
 
   const formatDateOnly = (date) => {
     if (!date) return 'N/A';
-    // Use string parsing to avoid timezone shift for "YYYY-MM-DD" dates
-    const d = parseAsLocal(date);
-    if (Number.isNaN(d.getTime())) return 'N/A';
-
+    const raw = String(date).trim();
+    if (/^\d{4}-\d{2}-\d{2}$/.test(raw) || (raw.includes('-') && !raw.includes('T') && !raw.includes(':'))) {
+      const d = parseAsLocal(raw.slice(0, 10));
+      if (Number.isNaN(d.getTime())) return 'N/A';
+      return d.toLocaleDateString('en-GB', {
+        day: '2-digit',
+        month: 'short',
+        year: 'numeric',
+      });
+    }
+    const d = parseBackendUtcDate(date);
+    if (!d) return 'N/A';
     return d.toLocaleDateString('en-GB', {
       day: '2-digit',
       month: 'short',
-      year: 'numeric'
+      year: 'numeric',
+      timeZone: 'Asia/Karachi',
     });
   };
 
-  // "5 Oct, 1:00 AM"
+  // "5 Oct, 1:00 AM" in Asia/Karachi
   const formatDayTime = (date) => {
     if (!date) return '—';
-    const d = new Date(date);
+    const d = parseBackendUtcDate(date) || new Date(date);
     if (Number.isNaN(d.getTime())) return '—';
-    const day = d.getDate();
-    const month = d.toLocaleString('en-GB', { month: 'short' });
-    const time = d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+    const day = Number(
+      new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Karachi', day: 'numeric' }).format(d),
+    );
+    const month = d.toLocaleString('en-GB', { timeZone: 'Asia/Karachi', month: 'short' });
+    const time = d.toLocaleTimeString('en-US', {
+      timeZone: 'Asia/Karachi',
+      hour: 'numeric',
+      minute: '2-digit',
+    });
     return `${day} ${month}, ${time}`;
   };
 
@@ -646,20 +671,26 @@ const ViewTask = ({
     if (!rawDate) return null;
     const dueObj = parseAsLocal(rawDate);
     if (Number.isNaN(dueObj.getTime())) return null;
-    const now = new Date();
     const sLower = String(statusRaw || '').toLowerCase();
     if (['completed', 'closed', 'cancelled'].includes(sLower)) return null;
 
-    // A task becomes overdue ONLY after 12:00 PM (noon) on the due date.
-    const dueNoon = new Date(dueObj);
-    dueNoon.setHours(12, 0, 0, 0);
-
+    // Overdue after 12:00 PM Asia/Karachi on the due date.
+    const nowPkt = getPktDateTimeParts(new Date());
     const startOfDueDay = new Date(dueObj);
     startOfDueDay.setHours(0, 0, 0, 0);
-    const startOfNowDay = new Date(now);
-    startOfNowDay.setHours(0, 0, 0, 0);
+    const startOfNowDay = new Date(nowPkt.year, nowPkt.month - 1, nowPkt.day);
+    const dueNoon = new Date(dueObj);
+    dueNoon.setHours(12, 0, 0, 0);
+    const nowAsPktWall = new Date(
+      nowPkt.year,
+      nowPkt.month - 1,
+      nowPkt.day,
+      nowPkt.hour,
+      nowPkt.minute,
+      nowPkt.second,
+    );
 
-    if (now > dueNoon) {
+    if (nowAsPktWall > dueNoon) {
       const diffMs = startOfNowDay.getTime() - startOfDueDay.getTime();
       const overdueDays = Math.round(diffMs / 86400000);
 
@@ -840,15 +871,23 @@ const ViewTask = ({
   const [currentUserHasActedOnApproval, setCurrentUserHasActedOnApproval] =
     useState(false);
 
+  const pktNowWallClock = () => {
+    const p = getPktDateTimeParts(new Date());
+    return {
+      now: new Date(p.year, p.month - 1, p.day, p.hour, p.minute, p.second),
+      startOfDay: new Date(p.year, p.month - 1, p.day),
+    };
+  };
+
   const isTaskOverdueAfterToday = () => {
     if (!task || !task.due_date) return false;
     const dueVal = parseAsLocal(task.due_date);
     if (Number.isNaN(dueVal.getTime())) return false;
-    const now = new Date();
+    const { now } = pktNowWallClock();
     const statusVal = String(task.status || '').toLowerCase();
     if (['completed', 'closed', 'cancelled'].includes(statusVal)) return false;
 
-    // Red banner should only appear AFTER the due date (next day onwards)
+    // Red banner should only appear AFTER the due date (next day onwards, PKT)
     const startOfNextDay = new Date(dueVal);
     startOfNextDay.setDate(startOfNextDay.getDate() + 1);
     startOfNextDay.setHours(0, 0, 0, 0);
@@ -860,18 +899,16 @@ const ViewTask = ({
     if (!task || !task.due_date) return false;
     const dueVal = parseAsLocal(task.due_date);
     if (Number.isNaN(dueVal.getTime())) return false;
-    const now = new Date();
+    const { now, startOfDay: startOfNowDay } = pktNowWallClock();
     const statusVal = String(task.status || '').toLowerCase();
     if (['completed', 'closed', 'cancelled'].includes(statusVal)) return false;
 
-    // Amber warning if it's past 12 PM on the due date today.
+    // Amber warning if it's past 12 PM PKT on the due date today.
     const dueNoon = new Date(dueVal);
     dueNoon.setHours(12, 0, 0, 0);
 
     const startOfDueDay = new Date(dueVal);
     startOfDueDay.setHours(0, 0, 0, 0);
-    const startOfNowDay = new Date(now);
-    startOfNowDay.setHours(0, 0, 0, 0);
 
     return (
       startOfDueDay.getTime() === startOfNowDay.getTime() &&
@@ -883,7 +920,7 @@ const ViewTask = ({
     if (!task || !task.due_date) return false;
     const dueVal = parseAsLocal(task.due_date);
     if (Number.isNaN(dueVal.getTime())) return false;
-    const now = new Date();
+    const { now, startOfDay: startOfNowDay } = pktNowWallClock();
     const statusVal = String(task.status || '').toLowerCase();
     if (['completed', 'closed', 'cancelled'].includes(statusVal)) return false;
 
@@ -892,8 +929,6 @@ const ViewTask = ({
 
     const startOfDueDay = new Date(dueVal);
     startOfDueDay.setHours(0, 0, 0, 0);
-    const startOfNowDay = new Date(now);
-    startOfNowDay.setHours(0, 0, 0, 0);
 
     return (
       startOfDueDay.getTime() === startOfNowDay.getTime() &&
@@ -907,8 +942,7 @@ const ViewTask = ({
     if (Number.isNaN(dueVal.getTime())) return 0;
     const startOfDueDay = new Date(dueVal);
     startOfDueDay.setHours(0, 0, 0, 0);
-    const startOfNowDay = new Date();
-    startOfNowDay.setHours(0, 0, 0, 0);
+    const { startOfDay: startOfNowDay } = pktNowWallClock();
     return Math.max(0, Math.round((startOfNowDay.getTime() - startOfDueDay.getTime()) / 86400000));
   };
 
@@ -2855,7 +2889,7 @@ const ViewTask = ({
                           <ul style={{ margin: '4px 0 0 0', paddingLeft: '16px' }}>
                             {approvalState.rejected_note.map((rn, idx) => (
                               <li key={idx}>
-                                {rn.note || rn.reason} {rn.decided_at && <span style={{ opacity: 0.7, fontSize: '10px' }}>({new Date(rn.decided_at).toLocaleString()})</span>}
+                                {rn.note || rn.reason} {rn.decided_at && <span style={{ opacity: 0.7, fontSize: '10px' }}>({formatDateTimePkt(rn.decided_at)})</span>}
                               </li>
                             ))}
                           </ul>
@@ -2928,7 +2962,7 @@ const ViewTask = ({
                                   </span>
                                 </div>
                                 <span style={{ fontSize: '11px', color: '#64748b' }}>
-                                  {ext.created_at ? new Date(ext.created_at).toLocaleString() : ''}
+                                  {ext.created_at ? formatDateTimePkt(ext.created_at) : ''}
                                 </span>
                               </div>
 
@@ -2951,7 +2985,7 @@ const ViewTask = ({
                                 <div style={{ borderTop: '1px dashed rgba(0,0,0,0.1)', paddingTop: '6px', marginTop: '4px', fontSize: '12px', color: '#475569' }}>
                                   <div>
                                     <strong>{isAppr ? 'Approved' : 'Rejected'} by: </strong>
-                                    {getUserDisplayName(ext.reviewed_by)} on {new Date(ext.reviewed_at).toLocaleString()}
+                                    {getUserDisplayName(ext.reviewed_by)} on {formatDateTimePkt(ext.reviewed_at)}
                                   </div>
                                   {ext.review_note && (
                                     <div style={{ marginTop: '2px', color: isRej ? '#991b1b' : '#166534' }}>

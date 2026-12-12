@@ -27,6 +27,11 @@ import {
   TASK_DEPARTMENT_OPTIONS,
   TASK_PROJECT_PROGRAM_OPTIONS,
 } from '../shared/taskFilterOptions';
+import {
+  formatDatePkt,
+  formatYmdPkt,
+  startOfDayPkt,
+} from '../../../../utils/pakistanTime';
 
 const DONE_STATUSES = ['completed', 'closed', 'cancelled'];
 const INITIAL_VISIBLE = 3;
@@ -40,44 +45,52 @@ const GROUP_BY_OPTIONS = [
 
 const capitalize = (s) => (s ? s.split('_').map((w) => w[0].toUpperCase() + w.slice(1)).join(' ') : '');
 
-// Normalizes a Date or date string to local midnight (00:00:00)
-const startOfDay = (d) => {
-  const x = new Date(d);
-  x.setHours(0, 0, 0, 0);
-  return x;
-};
+// Karachi calendar midnight — overdue / “today” must not follow browser or UTC day.
+const startOfDay = (d) => startOfDayPkt(d);
 
-// Parses a date-only string (e.g. 'YYYY-MM-DD' or ISO timestamp) to local date at midnight,
-// preventing unexpected timezone shifts that could cause tasks to misclassify between today and overdue.
+// Parses a date-only string (e.g. 'YYYY-MM-DD') without TZ shift; timestamps → Karachi day.
 const parseDateOnly = (d) => {
   if (!d) return null;
-  if (d instanceof Date) return startOfDay(d);
+  if (d instanceof Date) return startOfDayPkt(d);
   const s = String(d).trim();
   if (/^\d{4}-\d{2}-\d{2}/.test(s)) {
     const [year, month, day] = s.slice(0, 10).split('-').map(Number);
     return new Date(year, month - 1, day);
   }
-  const parsed = new Date(d);
-  return Number.isNaN(parsed.getTime()) ? null : startOfDay(parsed);
+  const ymd = formatYmdPkt(d);
+  if (!ymd) return null;
+  const [year, month, day] = ymd.split('-').map(Number);
+  return new Date(year, month - 1, day);
 };
 
 const formatDate = (d) => {
   if (!d) return '-';
-  const date = parseDateOnly(d);
-  if (!date || Number.isNaN(date.getTime())) return '-';
-  return `${String(date.getDate()).padStart(2, '0')}/${String(date.getMonth() + 1).padStart(2, '0')}/${date.getFullYear()}`;
+  const s = String(d).trim();
+  if (/^\d{4}-\d{2}-\d{2}/.test(s)) {
+    const [y, m, day] = s.slice(0, 10).split('-');
+    return `${day}/${m}/${y}`;
+  }
+  return formatDatePkt(d);
 };
 
 const formatShortDate = (d) => {
   const date = parseDateOnly(d);
   if (!date || Number.isNaN(date.getTime())) return '-';
-  return date.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+  // date is already calendar Y/M/D — do not re-apply a TZ (would shift the day).
+  return date.toLocaleDateString('en-GB', {
+    day: 'numeric',
+    month: 'short',
+  });
 };
 
 const formatLongDate = (d) => {
   const date = parseDateOnly(d);
   if (!date || Number.isNaN(date.getTime())) return '-';
-  return date.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+  return date.toLocaleDateString('en-GB', {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+  });
 };
 
 const formatTaskId = (t) => {

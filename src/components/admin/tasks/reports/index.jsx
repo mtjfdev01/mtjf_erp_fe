@@ -17,6 +17,7 @@ import './index.css';
 import TeamPerformance from './team-performance';
 import TaskViewModal from '../view/TaskViewModal';
 import KpiDetailsModal from './KpiDetailsModal';
+import { getPktDateParts, todayYmdPkt } from '../../../../utils/pakistanTime';
 
 Chart.register(...registerables);
 
@@ -823,7 +824,7 @@ const ProjectProgramWiseReport = React.memo(({ projects }) => {
       rows.push([project.label, ...counts, total]);
     });
 
-    downloadCsv(rows, `project_program_task_report_${new Date().toISOString().slice(0, 10)}.csv`);
+    downloadCsv(rows, `project_program_task_report_${todayYmdPkt()}.csv`);
   }, [filteredProjects]);
 
   return (
@@ -1091,7 +1092,7 @@ const TaskReports = () => {
       rows.push([userEntry.label || userEntry.name || 'Unknown', userEntry.role || '', ...counts, total]);
     });
 
-    downloadCsv(rows, `user_task_report_${new Date().toISOString().slice(0, 10)}.csv`);
+    downloadCsv(rows, `user_task_report_${todayYmdPkt()}.csv`);
   }, [filteredUserReportUsers]);
 
   const handleExportDepartmentReport = useCallback(() => {
@@ -1146,7 +1147,7 @@ const TaskReports = () => {
       rows.push([formattedDept, ...counts, total]);
     });
 
-    downloadCsv(rows, `department_task_report_${new Date().toISOString().slice(0, 10)}.csv`);
+    downloadCsv(rows, `department_task_report_${todayYmdPkt()}.csv`);
   }, [taskStats, hiddenDepartmentBarDepartments]);
 
   /** Task dashboard scope: user's department (permissions resolved against it). */
@@ -1357,7 +1358,7 @@ const TaskReports = () => {
 
     let overdue = taskStats?.overdue_tasks || 0;
     if (selectedDay && !taskStats) {
-      const todayIso = new Date().toISOString().slice(0, 10);
+      const todayIso = todayYmdPkt();
       if (selectedDay < todayIso) {
         overdue = open + inProgress + pendingApproval + draft + blocked;
       }
@@ -1492,7 +1493,7 @@ const TaskReports = () => {
     [calendarMonth]
   );
 
-  const todayStr = toLocalYMD(new Date());
+  const todayStr = todayYmdPkt();
 
   const selectedDayLabel = useMemo(() => {
     if (!selectedDay) return '';
@@ -1648,8 +1649,15 @@ const TaskReports = () => {
   }, []);
 
   const getDateRangeForDuration = useCallback((durationValue) => {
-    const today = new Date();
-    const formatDateToYYYYMMDD = (date) => date.toISOString().split('T')[0];
+    // Build ranges from Asia/Karachi calendar day (not browser local / UTC).
+    const { year, month, day } = getPktDateParts(new Date());
+    const today = new Date(year, month - 1, day);
+    const formatDateToYYYYMMDD = (date) => {
+      const y = date.getFullYear();
+      const m = String(date.getMonth() + 1).padStart(2, '0');
+      const d = String(date.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    };
     let from;
     let to;
     switch (durationValue) {

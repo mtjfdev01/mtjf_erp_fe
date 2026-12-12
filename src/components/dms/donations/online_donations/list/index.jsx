@@ -12,6 +12,7 @@ import { SearchButton } from '../../../../common/filters/index';
 import HybridDropdown from '../../../../common/HybridDropdown';
 import SearchableDropdown from '../../../../common/SearchableDropdown';
 import { getDate, getTime } from '../../../../../utils/functions';
+import { getPktDateParts } from '../../../../../utils/pakistanTime';
 import usePersistedFilters from '../../../../../hooks/usePersistedFilters';
 import useOfflineDataRefresh from '../../../../../hooks/useOfflineDataRefresh';
 import useNotificationListRefresh from '../../../../../hooks/useNotificationListRefresh';
@@ -178,14 +179,14 @@ const OnlineDonationsList = ({
   const [totalItems, setTotalItems] = useState(0);
   const [totalPages, setTotalPages] = useState(1);
 
-  /** Same window as Fund Raising Dashboard months=24: previous calendar year → end of current month. */
+  /** Same window as Fund Raising Dashboard months=24: previous calendar year → end of current month (Asia/Karachi). */
   const getDashboardAlignedPeriod = () => {
-    const now = new Date();
-    const year = now.getUTCFullYear();
-    const start = new Date(Date.UTC(year - 1, 0, 1));
-    const end = new Date(Date.UTC(year, now.getUTCMonth() + 1, 0));
-    const iso = (d) => d.toISOString().slice(0, 10);
-    return { start_date: iso(start), end_date: iso(end) };
+    const { year, month } = getPktDateParts(new Date());
+    const pad = (n) => String(n).padStart(2, '0');
+    const start_date = `${year - 1}-01-01`;
+    const lastDay = new Date(Date.UTC(year, month, 0)).getUTCDate();
+    const end_date = `${year}-${pad(month)}-${pad(lastDay)}`;
+    return { start_date, end_date };
   };
 
   const EMPTY_FILTERS = {
@@ -993,8 +994,8 @@ const OnlineDonationsList = ({
         country: donation.country || '-',
         city: donation.city || '-',
         orderId: donation.orderId || '-',
-        date: donation.date ? new Date(donation.date).toLocaleDateString() : '-',
-        created_at: donation.created_at ? new Date(donation.created_at).toLocaleDateString() : '-'
+        date: donation.date ? getDate(donation.date) : '-',
+        created_at: donation.created_at ? getDate(donation.created_at) : '-'
       };
     });
   };

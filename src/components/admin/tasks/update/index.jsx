@@ -27,6 +27,13 @@ import MovAssignmentPicker from '../shared/MovAssignmentPicker';
 import '../../../../styles/variables.css';
 import './index.css';
 
+const formatCalendarYmd = (date) => {
+  const y = date.getFullYear();
+  const m = String(date.getMonth() + 1).padStart(2, '0');
+  const d = String(date.getDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+};
+
 /* ------------------------------------------------------------------ */
 /* Helpers used only by the popup design                               */
 /* ------------------------------------------------------------------ */
@@ -585,10 +592,11 @@ const UpdateTask = ({
   const calculateDueDate = (startDate, frequency) => {
     if (!startDate || !frequency) return '';
 
-    const start = new Date(startDate);
-    if (isNaN(start.getTime())) return '';
-
-    const dueDate = new Date(start);
+    const raw = String(startDate).slice(0, 10);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(raw)) return '';
+    const [y, m, d] = raw.split('-').map(Number);
+    const dueDate = new Date(y, m - 1, d);
+    if (isNaN(dueDate.getTime())) return '';
 
     switch (frequency) {
       case 'daily':
@@ -606,17 +614,17 @@ const UpdateTask = ({
       case 'annually':
         dueDate.setFullYear(dueDate.getFullYear() + 1);
         break;
-      case 'other':
+      case 'other': {
         // For custom days, add the custom_recurrence_days
         const customDays = parseInt(form.custom_recurrence_days) || 1;
         dueDate.setDate(dueDate.getDate() + customDays);
         break;
+      }
       default:
         return '';
     }
 
-    // Format as YYYY-MM-DD
-    return dueDate.toISOString().split('T')[0];
+    return formatCalendarYmd(dueDate);
   };
 
   useEffect(() => {

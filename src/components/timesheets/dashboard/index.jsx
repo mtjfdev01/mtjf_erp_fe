@@ -17,11 +17,6 @@ import {
   appendTeamFilterParams,
 } from '../../common/filters';
 import useFiltersPanel from '../../../hooks/useFiltersPanel';
-import { useAuth } from '../../../context/AuthContext';
-import {
-  USE_TIMESHEET_DUMMY_DATA,
-  buildDummyTimesheetDashboard,
-} from '../dummyData';
 import './index.css';
 
 const startOfWeek = (date) => {
@@ -87,7 +82,6 @@ const defaultFilters = () => {
 };
 
 const TimesheetsDashboard = () => {
-  const { user } = useAuth();
   const { filtersOpen, toggleFilters } = useFiltersPanel();
   const [tempFilters, setTempFilters] = useState(defaultFilters);
   const [appliedFilters, setAppliedFilters] = useState(defaultFilters);
@@ -125,29 +119,6 @@ const TimesheetsDashboard = () => {
     setLoading(true);
     setError('');
     try {
-      if (USE_TIMESHEET_DUMMY_DATA) {
-        const anchor = rangeParams.start_date
-          ? new Date(`${rangeParams.start_date}T00:00:00`)
-          : new Date();
-        const payload = buildDummyTimesheetDashboard({
-          anchorDate: Number.isNaN(anchor.getTime()) ? new Date() : anchor,
-          currentUserId: Number(user?.id) || 1,
-          currentUser: user,
-          page,
-          pageSize,
-          search: appliedFilters.search || '',
-          teamFilter: appliedFilters.team_filter || 'entire',
-          teamFilterUserId: appliedFilters.team_filter_user_id || null,
-        });
-        setByReportee(payload.by_reportee);
-        setEntries(payload.data);
-        setTotals(payload.totals);
-        setFilterMeta({ reportee_count: payload.filters.reportee_count });
-        setTotalItems(payload.pagination.total);
-        setTotalPages(payload.pagination.totalPages);
-        return;
-      }
-
       const params = {
         ...rangeParams,
         page,
@@ -191,7 +162,7 @@ const TimesheetsDashboard = () => {
     } finally {
       setLoading(false);
     }
-  }, [appliedFilters, rangeParams, page, pageSize, user]);
+  }, [appliedFilters, rangeParams, page, pageSize]);
 
   useEffect(() => {
     load();
