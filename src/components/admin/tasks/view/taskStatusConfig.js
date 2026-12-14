@@ -68,7 +68,7 @@ export const QUICK_ACTIONS = [
   // { key: 'ESCALATE', label: 'Escalate to manager' },
   { key: 'MOVE_PROJECT', label: 'Move to another project' },
   // { key: 'ADD_TAGS', label: 'Add tags / labels' },
-  { key: 'GENERATE_REPORT', label: 'Generate report' },
+  // { key: 'GENERATE_REPORT', label: 'Generate report' },
 ];
 
 export const QUICK_ACTION_LABEL_MAP = QUICK_ACTIONS.reduce((acc, item) => {

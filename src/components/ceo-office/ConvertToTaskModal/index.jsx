@@ -1068,7 +1068,7 @@ const ConvertToTaskModal = ({
                 options={[
                   { value: 'one_time', label: 'One-time' },
                   { value: 'recurring', label: 'Recurring' },
-                  { value: 'project_linked', label: 'Project-linked' },
+                  // { value: 'project_linked', label: 'Project-linked' },
                 ]}
               />
 
