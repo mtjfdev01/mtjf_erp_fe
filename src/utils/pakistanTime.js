@@ -1,9 +1,29 @@
 /**
- * Pin DMS date/time display and calendar helpers to Asia/Karachi (PKT, UTC+5).
- * Backend timestamps are UTC; do not use browser-local toLocale* for business dates.
+ * Single business timezone for the whole ERP frontend.
+ *
+ * Change APP_TIMEZONE (or Vite env VITE_APP_TIMEZONE) to retarget all date
+ * display, “today”, and week/range helpers. Backend timestamps are UTC.
  */
 
-export const PAKISTAN_TIMEZONE = 'Asia/Karachi';
+export const APP_TIMEZONE =
+  (typeof import.meta !== 'undefined' &&
+    import.meta.env &&
+    String(import.meta.env.VITE_APP_TIMEZONE || '').trim()) ||
+  'Asia/Karachi';
+
+/**
+ * Fixed UTC offset hours for APP_TIMEZONE (Karachi has no DST).
+ * Update together with APP_TIMEZONE if you retarget the org timezone.
+ */
+export const APP_TIMEZONE_UTC_OFFSET_HOURS = Number(
+  (typeof import.meta !== 'undefined' &&
+    import.meta.env &&
+    import.meta.env.VITE_APP_TIMEZONE_UTC_OFFSET) ||
+    5,
+);
+
+/** @deprecated Prefer APP_TIMEZONE — kept for existing imports. */
+export const PAKISTAN_TIMEZONE = APP_TIMEZONE;
 
 /**
  * Parse backend timestamps as UTC.
@@ -28,12 +48,12 @@ export function parseBackendUtcDate(ts) {
   return Number.isNaN(d.getTime()) ? null : d;
 }
 
-/** YYYY-MM-DD in Asia/Karachi for an instant. */
+/** YYYY-MM-DD in APP_TIMEZONE for an instant. */
 export function formatYmdPkt(date = new Date()) {
   const d = date instanceof Date ? date : parseBackendUtcDate(date);
   if (!d) return '';
   return new Intl.DateTimeFormat('en-CA', {
-    timeZone: PAKISTAN_TIMEZONE,
+    timeZone: APP_TIMEZONE,
     year: 'numeric',
     month: '2-digit',
     day: '2-digit',
@@ -44,16 +64,16 @@ export function todayYmdPkt() {
   return formatYmdPkt(new Date());
 }
 
-/** Display date e.g. 12/11/2026 in en-PK / Karachi. */
+/** Display date e.g. 12/11/2026 in en-PK / APP_TIMEZONE. */
 export function formatDatePkt(ts, fallback = '-') {
   const d = parseBackendUtcDate(ts);
   if (!d) return fallback;
-  return d.toLocaleDateString('en-PK', { timeZone: PAKISTAN_TIMEZONE });
+  return d.toLocaleDateString('en-PK', { timeZone: APP_TIMEZONE });
 }
 
 /**
- * Business date column (YYYY-MM-DD) → local calendar label without TZ shift.
- * Timestamps → Asia/Karachi calendar day.
+ * Business date column (YYYY-MM-DD) → calendar label without TZ shift.
+ * Timestamps → APP_TIMEZONE calendar day.
  */
 export function formatBusinessDate(value, fallback = '-') {
   if (value == null || value === '') return fallback;
@@ -65,24 +85,36 @@ export function formatBusinessDate(value, fallback = '-') {
   return formatDatePkt(value, fallback);
 }
 
-/** Display time e.g. 11:15 AM in Karachi. */
+/** Display time e.g. 11:15 AM in APP_TIMEZONE. */
 export function formatTimePkt(ts, fallback = '-') {
   const d = parseBackendUtcDate(ts);
   if (!d) return fallback;
   return d.toLocaleTimeString('en-PK', {
-    timeZone: PAKISTAN_TIMEZONE,
+    timeZone: APP_TIMEZONE,
     hour: '2-digit',
     minute: '2-digit',
     hour12: true,
   });
 }
 
-/** Display date + time in Karachi. */
+/** 24h HH:mm in APP_TIMEZONE (timesheet timeline). */
+export function formatTime24Pkt(ts, fallback = '—') {
+  const d = parseBackendUtcDate(ts);
+  if (!d) return fallback;
+  return d.toLocaleTimeString('en-GB', {
+    timeZone: APP_TIMEZONE,
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: false,
+  });
+}
+
+/** Display date + time in APP_TIMEZONE. */
 export function formatDateTimePkt(ts, fallback = '-') {
   const d = parseBackendUtcDate(ts);
   if (!d) return fallback;
   return d.toLocaleString('en-PK', {
-    timeZone: PAKISTAN_TIMEZONE,
+    timeZone: APP_TIMEZONE,
     year: 'numeric',
     month: 'numeric',
     day: 'numeric',
@@ -93,11 +125,11 @@ export function formatDateTimePkt(ts, fallback = '-') {
 }
 
 /**
- * Calendar Y/M/D parts in Asia/Karachi (for building local date ranges).
+ * Calendar Y/M/D parts in APP_TIMEZONE (for building date ranges).
  */
 export function getPktDateParts(date = new Date()) {
   const dtf = new Intl.DateTimeFormat('en-US', {
-    timeZone: PAKISTAN_TIMEZONE,
+    timeZone: APP_TIMEZONE,
     year: 'numeric',
     month: '2-digit',
     day: '2-digit',
@@ -113,10 +145,10 @@ export function getPktDateParts(date = new Date()) {
   };
 }
 
-/** Calendar Y/M/D + H/M/S in Asia/Karachi (for noon/overdue checks). */
+/** Calendar Y/M/D + H/M/S in APP_TIMEZONE (for noon/overdue checks). */
 export function getPktDateTimeParts(date = new Date()) {
   const dtf = new Intl.DateTimeFormat('en-US', {
-    timeZone: PAKISTAN_TIMEZONE,
+    timeZone: APP_TIMEZONE,
     year: 'numeric',
     month: '2-digit',
     day: '2-digit',
@@ -140,12 +172,22 @@ export function getPktDateTimeParts(date = new Date()) {
 }
 
 /**
- * Local Date at Karachi calendar midnight (for day-diff / overdue math).
+ * Local Date at APP_TIMEZONE calendar midnight (for day-diff / overdue math).
  * Prefer for "today" comparisons — not browser local midnight.
  */
 export function startOfDayPkt(date = new Date()) {
   const { year, month, day } = getPktDateParts(date);
   return new Date(year, month - 1, day, 0, 0, 0, 0);
+}
+
+/** Monday 00:00 of the APP_TIMEZONE week containing `date`. */
+export function startOfWeekPkt(date = new Date()) {
+  const { year, month, day } = getPktDateParts(date);
+  const localMidnight = new Date(year, month - 1, day, 0, 0, 0, 0);
+  const dow = localMidnight.getDay(); // 0=Sun … matches calendar Y/M/D wall
+  const diff = dow === 0 ? -6 : 1 - dow;
+  localMidnight.setDate(localMidnight.getDate() + diff);
+  return localMidnight;
 }
 
 /** Add calendar days to a YYYY-MM-DD (or Date) and return YYYY-MM-DD. */
@@ -157,4 +199,33 @@ export function addDaysYmdPkt(ymdOrDate, days) {
   const [y, m, d] = ymd.split('-').map(Number);
   const dt = new Date(Date.UTC(y, m - 1, d + Number(days || 0), 12, 0, 0));
   return formatYmdPkt(dt);
+}
+
+/** Format a calendar Date (Y/M/D wall) as YYYY-MM-DD without TZ shift. */
+export function toCalendarYmd(date) {
+  if (!(date instanceof Date) || Number.isNaN(date.getTime())) return '';
+  const y = date.getFullYear();
+  const m = String(date.getMonth() + 1).padStart(2, '0');
+  const d = String(date.getDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+}
+
+/**
+ * Build an ISO instant from APP_TIMEZONE wall date + HH:mm
+ * e.g. 2025-12-06 + 10:30 → 2025-12-06T10:30:00+05:00
+ */
+export function appTzWallToIso(dateKey, timeValue) {
+  if (!dateKey || !timeValue) return null;
+  const ymd = String(dateKey).slice(0, 10);
+  const [hRaw, mRaw] = String(timeValue).split(':');
+  const h = Number(hRaw);
+  const m = Number(mRaw);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(ymd) || !Number.isFinite(h) || !Number.isFinite(m)) {
+    return null;
+  }
+  const sign = APP_TIMEZONE_UTC_OFFSET_HOURS >= 0 ? '+' : '-';
+  const abs = Math.abs(APP_TIMEZONE_UTC_OFFSET_HOURS);
+  const offH = String(Math.floor(abs)).padStart(2, '0');
+  const offM = String(Math.round((abs % 1) * 60)).padStart(2, '0');
+  return `${ymd}T${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:00${sign}${offH}:${offM}`;
 }

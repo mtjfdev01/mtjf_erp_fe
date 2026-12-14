@@ -3605,15 +3605,6 @@ const ViewTask = ({
             <LogTimeForm
               open={logTimeOpen}
               onClose={() => setLogTimeOpen(false)}
-              initialTask={
-                task
-                  ? {
-                      id: task.id,
-                      label: task.title || `#${task.id}`,
-                      name: task.title || `#${task.id}`,
-                    }
-                  : null
-              }
             />
           </div>
         )}

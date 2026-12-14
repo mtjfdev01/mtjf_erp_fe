@@ -12,7 +12,7 @@ import { SearchButton } from '../../../../common/filters/index';
 import HybridDropdown from '../../../../common/HybridDropdown';
 import SearchableDropdown from '../../../../common/SearchableDropdown';
 import { getDate, getTime } from '../../../../../utils/functions';
-import { getPktDateParts } from '../../../../../utils/pakistanTime';
+import { getPktDateParts, todayYmdPkt } from '../../../../../utils/pakistanTime';
 import usePersistedFilters from '../../../../../hooks/usePersistedFilters';
 import useOfflineDataRefresh from '../../../../../hooks/useOfflineDataRefresh';
 import useNotificationListRefresh from '../../../../../hooks/useNotificationListRefresh';
@@ -1002,7 +1002,7 @@ const OnlineDonationsList = ({
 
   // Generate filename with current date
   const getCSVFilename = () => {
-    const today = new Date().toISOString().split('T')[0];
+    const today = todayYmdPkt();
     if (isInKindDonationsRoute) return `in-kind-donations-${today}`;
     if (isCsrDonationsRoute) return `csr-donations-${today}`;
     if (isOfflineRoute) return `offline-donations-${today}`;

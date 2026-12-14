@@ -1,13 +1,10 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
 import axiosInstance from '../../../../utils/axios';
 import Navbar from '../../../Navbar';
 import PageHeader from '../../../common/PageHeader';
 import FormInput from '../../../common/FormInput';
 import FormSelect from '../../../common/FormSelect';
-import SearchableDropdown from '../../../common/SearchableDropdown';
 import {
-  FiBox,
   FiCalendar,
   FiCheck,
   FiCheckCircle,
@@ -17,25 +14,12 @@ import {
   FiClock,
   FiFlag,
   FiMapPin,
-  FiMoreVertical,
   FiPlus,
   FiRefreshCw,
   FiSearch,
   FiAlertTriangle,
 } from 'react-icons/fi';
 import './DmsTodos.css';
-
-const RELATED_TYPE_OPTIONS = [
-  { value: '', label: 'All Types' },
-  { value: 'none', label: 'General' },
-  { value: 'donation_box', label: 'Donation Box' },
-  { value: 'donor', label: 'Donor' },
-  { value: 'volunteer', label: 'Volunteer' },
-  { value: 'appeal', label: 'Appeal' },
-  { value: 'campaign', label: 'Campaign' },
-  { value: 'event', label: 'Event' },
-  { value: 'other', label: 'Other' },
-];
 
 const PRIORITY_OPTIONS = [
   { value: '', label: 'All Priorities' },
@@ -53,24 +37,12 @@ const RECURRENCE_OPTIONS = [
   { value: 'annually', label: 'Annually' },
 ];
 
-const RELATED_TYPE_LABELS = {
-  none: 'General',
-  donation_box: 'Donation Box',
-  donor: 'Donor',
-  volunteer: 'Volunteer',
-  appeal: 'Appeal',
-  campaign: 'Campaign',
-  event: 'Event',
-  other: 'Other',
-};
-
 const emptyForm = () => ({
   title: '',
   notes: '',
   due_date: '',
   priority: 'medium',
-  related_type: 'none',
-  related_id: '',
+  related_to: '',
   is_recurring: false,
   recurrence_rule: 'weekly',
   recurrence_end_type: 'never',
@@ -111,7 +83,6 @@ function buildCalendar(year, month) {
 }
 
 const DmsTodosPage = () => {
-  const navigate = useNavigate();
   const canUpdate = true;
 
   const [tab, setTab] = useState('pending');
@@ -127,7 +98,6 @@ const DmsTodosPage = () => {
   const [error, setError] = useState('');
   const [search, setSearch] = useState('');
   const [appliedSearch, setAppliedSearch] = useState('');
-  const [relatedType, setRelatedType] = useState('');
   const [priority, setPriority] = useState('');
   const [page, setPage] = useState(1);
   const [total, setTotal] = useState(0);
@@ -140,7 +110,6 @@ const DmsTodosPage = () => {
 
   const [showAdd, setShowAdd] = useState(false);
   const [form, setForm] = useState(emptyForm());
-  const [selectedBox, setSelectedBox] = useState(null);
   const [saving, setSaving] = useState(false);
   const [actionId, setActionId] = useState(null);
 
@@ -173,8 +142,6 @@ const DmsTodosPage = () => {
       const reqPage = override.page ?? page;
       const reqSelectedDate =
         override.selectedDate !== undefined ? override.selectedDate : selectedDate;
-      const reqRelatedType =
-        override.relatedType !== undefined ? override.relatedType : relatedType;
       const reqPriority =
         override.priority !== undefined ? override.priority : priority;
       const reqSearch =
@@ -189,14 +156,8 @@ const DmsTodosPage = () => {
         sortOrder: tab === 'pending' ? 'ASC' : 'DESC',
       };
       if (reqSearch.trim()) params.search = reqSearch.trim();
-      if (reqRelatedType) params.related_type = reqRelatedType;
       if (reqPriority) params.priority = reqPriority;
       if (reqSelectedDate) params.due_date = reqSelectedDate;
-
-      // Debug: verify the list endpoint is being called with expected filters.
-      // Remove once confirmed.
-      // eslint-disable-next-line no-console
-      console.log('DmsTodosPage fetchTodos params:', params);
 
       const res = await axiosInstance.get('/dms/todos', { params });
       if (res.data?.success) {
@@ -214,7 +175,7 @@ const DmsTodosPage = () => {
     } finally {
       setLoading(false);
     }
-  }, [page, pageSize, tab, appliedSearch, relatedType, priority, selectedDate]);
+  }, [page, pageSize, tab, appliedSearch, priority, selectedDate]);
 
   useEffect(() => {
     fetchSummary();
@@ -222,11 +183,10 @@ const DmsTodosPage = () => {
   }, [fetchSummary, fetchTodos]);
 
   const hasActiveFilters =
-    Boolean(selectedDate || relatedType || priority || appliedSearch.trim());
+    Boolean(selectedDate || priority || appliedSearch.trim());
 
   const clearFilters = () => {
     setSelectedDate('');
-    setRelatedType('');
     setPriority('');
     setSearch('');
     setAppliedSearch('');
@@ -252,7 +212,6 @@ const DmsTodosPage = () => {
 
   const openAdd = () => {
     setForm(emptyForm());
-    setSelectedBox(null);
     setShowAdd(true);
   };
 
@@ -260,10 +219,6 @@ const DmsTodosPage = () => {
     e.preventDefault();
     if (!form.title.trim()) {
       setError('Title is required');
-      return;
-    }
-    if (form.related_type === 'donation_box' && !form.related_id) {
-      setError('Please select a donation box');
       return;
     }
     if (form.is_recurring && !form.recurrence_rule) {
@@ -274,23 +229,14 @@ const DmsTodosPage = () => {
     try {
       setSaving(true);
       setError('');
-      const relatedType = form.related_type || 'none';
-      const relatedIdRequired = [
-        'donation_box',
-        'donor',
-        'volunteer',
-        'appeal',
-        'campaign',
-        'event',
-      ].includes(relatedType);
-
+      const relatedTo = String(form.related_to || '').trim();
       const payload = {
         title: form.title.trim(),
         notes: form.notes?.trim() || undefined,
         due_date: form.due_date || undefined,
         priority: form.priority || 'medium',
-        related_type: relatedType,
-        related_id: relatedIdRequired ? Number(form.related_id) : undefined,
+        related_type: relatedTo ? 'other' : 'none',
+        related_meta: relatedTo ? { label: relatedTo } : undefined,
         is_recurring: !!form.is_recurring,
       };
       if (form.is_recurring) {
@@ -314,14 +260,12 @@ const DmsTodosPage = () => {
       setTab('pending');
       setPage(1);
       setSelectedDate('');
-      setRelatedType('');
       setPriority('');
       setSearch('');
       setAppliedSearch('');
       await refreshAll({
         page: 1,
         selectedDate: '',
-        relatedType: '',
         priority: '',
         appliedSearch: '',
       });
@@ -492,19 +436,6 @@ const DmsTodosPage = () => {
 
           <div className="dms-todos-toolbar">
             <select
-              value={relatedType}
-              onChange={(e) => {
-                setRelatedType(e.target.value);
-                setPage(1);
-              }}
-            >
-              {RELATED_TYPE_OPTIONS.map((o) => (
-                <option key={o.value || 'all'} value={o.value}>
-                  {o.label}
-                </option>
-              ))}
-            </select>
-            <select
               value={priority}
               onChange={(e) => {
                 setPriority(e.target.value);
@@ -553,7 +484,6 @@ const DmsTodosPage = () => {
               <span>
                 Filters active
                 {selectedDate ? ` · Due ${selectedDate}` : ''}
-                {relatedType ? ` · Type: ${relatedType}` : ''}
                 {priority ? ` · Priority: ${priority}` : ''}
                 {appliedSearch.trim() ? ` · Search: "${appliedSearch.trim()}"` : ''}
               </span>
@@ -588,17 +518,18 @@ const DmsTodosPage = () => {
             ) : (
               todos.map((todo) => {
                 const meta = todo.related_meta || {};
-                const typeLabel =
-                  RELATED_TYPE_LABELS[todo.related_type] || 'General';
+                const relatedLabel = meta.label || meta.address || '';
                 return (
                   <div key={todo.id} className="dms-todos-row">
                     <div className="dms-todos-row-icon">
-                      {todo.related_type === 'donation_box' ? <FiBox /> : <FiClipboard />}
+                      <FiClipboard />
                     </div>
                     <div className="dms-todos-row-main">
                       <div className="dms-todos-row-title-line">
                         <strong>{todo.title}</strong>
-                        <span className="dms-todos-type-pill">{typeLabel}</span>
+                        {relatedLabel ? (
+                          <span className="dms-todos-type-pill">{relatedLabel}</span>
+                        ) : null}
                         {todo.is_recurring ? (
                           <span className="dms-todos-recur-pill">
                             <FiRefreshCw /> {todo.recurrence_rule || 'recurring'}
@@ -606,17 +537,13 @@ const DmsTodosPage = () => {
                         ) : null}
                       </div>
                       <div className="dms-todos-row-meta">
-                        {meta.address || meta.label ? (
+                        {meta.address && meta.label && meta.address !== meta.label ? (
                           <span>
-                            <FiMapPin /> {meta.address || meta.label}
+                            <FiMapPin /> {meta.address}
                           </span>
                         ) : null}
                         {meta.box_id_no ? (
                           <span>Box ID: {meta.box_id_no}</span>
-                        ) : todo.related_id && todo.related_type !== 'none' ? (
-                          <span>
-                            Ref: {todo.related_type} #{todo.related_id}
-                          </span>
                         ) : null}
                       </div>
                     </div>
@@ -637,29 +564,6 @@ const DmsTodosPage = () => {
                           <FiCheck /> Mark as Done
                         </button>
                       ) : null}
-                      {(() => {
-                        if (!todo.related_id) return null;
-                        const viewPathByType = {
-                          donation_box: `/dms/donation_box/view/${todo.related_id}`,
-                          donor: `/dms/donors/view/${todo.related_id}`,
-                          volunteer: `/dms/volunteers/view/${todo.related_id}`,
-                          appeal: `/dms/appeals/view/${todo.related_id}`,
-                          campaign: `/dms/campaigns/view/${todo.related_id}`,
-                          event: `/dms/events/view/${todo.related_id}`,
-                        };
-                        const viewPath = viewPathByType[todo.related_type];
-                        if (!viewPath) return null;
-                        return (
-                          <button
-                            type="button"
-                            className="dms-todos-more-btn"
-                            title="Open related record"
-                            onClick={() => navigate(viewPath)}
-                          >
-                            <FiMoreVertical />
-                          </button>
-                        );
-                      })()}
                     </div>
                   </div>
                 );
@@ -729,68 +633,16 @@ const DmsTodosPage = () => {
                 ]}
                 onChange={(e) => setForm((f) => ({ ...f, priority: e.target.value }))}
               />
-              <FormSelect
-                name="related_type"
+              <FormInput
+                name="related_to"
                 label="Related to"
-                value={form.related_type}
-                options={RELATED_TYPE_OPTIONS.filter((o) => o.value).map((o) => ({
-                  value: o.value,
-                  label: o.label,
-                }))}
-                onChange={(e) => {
-                  const related_type = e.target.value;
-                  setForm((f) => ({
-                    ...f,
-                    related_type,
-                    related_id: '',
-                  }));
-                  setSelectedBox(null);
-                }}
+                type="text"
+                value={form.related_to}
+                placeholder="e.g. shop name, donor, campaign…"
+                onChange={(e) =>
+                  setForm((f) => ({ ...f, related_to: e.target.value }))
+                }
               />
-
-              {form.related_type === 'donation_box' ? (
-                <SearchableDropdown
-                  label="Donation Box"
-                  required
-                  placeholder="Type box key or shop name..."
-                  apiEndpoint="/donation-box"
-                  searchParamName="search"
-                  displayKey="shop_name"
-                  minSearchLength={1}
-                  debounceDelay={300}
-                  value={selectedBox}
-                  onSelect={(box) => {
-                    setSelectedBox(box);
-                    setForm((f) => ({
-                      ...f,
-                      related_id: box?.id || '',
-                    }));
-                  }}
-                  onClear={() => {
-                    setSelectedBox(null);
-                    setForm((f) => ({ ...f, related_id: '' }));
-                  }}
-                  renderOption={(box) => (
-                    <>
-                      <div style={{ fontWeight: 600 }}>{box?.shop_name}</div>
-                      <div style={{ fontSize: '0.85em', color: '#666' }}>
-                        Key: {box?.key_no || '—'} · Box ID: {box?.box_id_no || '—'}
-                      </div>
-                    </>
-                  )}
-                />
-              ) : ['donor', 'volunteer', 'appeal', 'campaign', 'event'].includes(form.related_type) ? (
-                <FormInput
-                  name="related_id"
-                  label="Related record ID"
-                  type="number"
-                  value={form.related_id}
-                  required
-                  onChange={(e) =>
-                    setForm((f) => ({ ...f, related_id: e.target.value }))
-                  }
-                />
-              ) : null}
 
               <FormInput
                 name="notes"

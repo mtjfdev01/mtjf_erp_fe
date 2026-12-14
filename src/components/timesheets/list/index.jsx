@@ -28,19 +28,18 @@ import {
   appendTeamFilterParams,
 } from '../../common/filters';
 import LogTimeForm from '../LogTimeForm';
+import {
+  formatTime24Pkt,
+  startOfWeekPkt,
+  toCalendarYmd,
+  todayYmdPkt,
+} from '../../../utils/pakistanTime';
 import './index.css';
 
 const HOUR_MS = 60 * 60 * 1000;
 const DAY_MS = 24 * HOUR_MS;
 
-const startOfWeek = (date) => {
-  const d = new Date(date);
-  const day = d.getDay();
-  const diff = day === 0 ? -6 : 1 - day;
-  d.setDate(d.getDate() + diff);
-  d.setHours(0, 0, 0, 0);
-  return d;
-};
+const startOfWeek = (date) => startOfWeekPkt(date);
 
 const addDays = (date, n) => {
   const d = new Date(date);
@@ -49,10 +48,11 @@ const addDays = (date, n) => {
 };
 
 const toDateKey = (date) => {
-  const d = date instanceof Date ? date : new Date(date);
-  if (Number.isNaN(d.getTime())) return '';
-  const pad = (n) => String(n).padStart(2, '0');
-  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  if (date instanceof Date) return toCalendarYmd(date);
+  if (typeof date === 'string' && /^\d{4}-\d{2}-\d{2}/.test(date)) {
+    return date.slice(0, 10);
+  }
+  return toCalendarYmd(new Date(date));
 };
 
 const formatDuration = (totalSeconds) => {
@@ -64,12 +64,7 @@ const formatDuration = (totalSeconds) => {
   return `${h}h ${String(m).padStart(2, '0')}m`;
 };
 
-const formatTime = (value) => {
-  if (!value) return '—';
-  const d = new Date(value);
-  if (Number.isNaN(d.getTime())) return '—';
-  return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false });
-};
+const formatTime = (value) => formatTime24Pkt(value);
 
 const formatWeekRangeLabel = (weekStart) => {
   const end = addDays(weekStart, 6);
@@ -172,7 +167,7 @@ const TimesheetsPage = () => {
   const { user, permissions } = useAuth();
   const [searchParams, setSearchParams] = useSearchParams();
   const [weekStart, setWeekStart] = useState(() => startOfWeek(new Date()));
-  const [selectedDate, setSelectedDate] = useState(() => toDateKey(new Date()));
+  const [selectedDate, setSelectedDate] = useState(() => todayYmdPkt());
   const [entries, setEntries] = useState([]);
   const [dayTotals, setDayTotals] = useState({});
   const [rangeTotals, setRangeTotals] = useState({
@@ -184,7 +179,6 @@ const TimesheetsPage = () => {
   const [error, setError] = useState('');
   const [logOpen, setLogOpen] = useState(false);
   const [editEntry, setEditEntry] = useState(null);
-  const [initialTask, setInitialTask] = useState(null);
   const [deleteTarget, setDeleteTarget] = useState(null);
   const [viewEntry, setViewEntry] = useState(null);
 
@@ -280,44 +274,10 @@ const TimesheetsPage = () => {
   }, [load]);
 
   useEffect(() => {
-    const shouldLog = searchParams.get('log') === '1';
-    const taskId = searchParams.get('task_id');
-    if (!shouldLog && !taskId) return;
-
-    const openWithTask = async () => {
-      let task = null;
-      if (taskId) {
-        try {
-          const res = await axiosInstance.get(`/tasks/${taskId}`);
-          const t = res.data?.data;
-          if (t?.id) {
-            task = {
-              id: t.id,
-              label: t.title || `#${t.id}`,
-              name: t.title || `#${t.id}`,
-            };
-          } else {
-            task = {
-              id: Number(taskId),
-              label: `Task #${taskId}`,
-              name: `Task #${taskId}`,
-            };
-          }
-        } catch {
-          task = {
-            id: Number(taskId),
-            label: `Task #${taskId}`,
-            name: `Task #${taskId}`,
-          };
-        }
-      }
-      setInitialTask(task);
-      setEditEntry(null);
-      setLogOpen(true);
-      setSearchParams({}, { replace: true });
-    };
-
-    openWithTask();
+    if (searchParams.get('log') !== '1') return;
+    setEditEntry(null);
+    setLogOpen(true);
+    setSearchParams({}, { replace: true });
   }, [searchParams, setSearchParams]);
 
   const entriesByDay = useMemo(() => {
@@ -350,7 +310,7 @@ const TimesheetsPage = () => {
     if (!weekDays.length) return;
     const stillInWeek = weekDays.some((d) => d.dateKey === selectedDate);
     if (!stillInWeek) {
-      const todayKey = toDateKey(new Date());
+      const todayKey = todayYmdPkt();
       const todayInWeek = weekDays.some((d) => d.dateKey === todayKey);
       setSelectedDate(todayInWeek ? todayKey : weekDays[0].dateKey);
     }
@@ -425,7 +385,7 @@ const TimesheetsPage = () => {
   const shiftWeek = (delta) => {
     const next = addDays(weekStart, delta * 7);
     setWeekStart(next);
-    const todayKey = toDateKey(new Date());
+    const todayKey = todayYmdPkt();
     const nextStartKey = toDateKey(next);
     const nextEndKey = toDateKey(addDays(next, 6));
     if (todayKey >= nextStartKey && todayKey <= nextEndKey) {
@@ -438,21 +398,19 @@ const TimesheetsPage = () => {
   const goThisWeek = () => {
     const start = startOfWeek(new Date());
     setWeekStart(start);
-    setSelectedDate(toDateKey(new Date()));
+    setSelectedDate(todayYmdPkt());
   };
 
   const isOwnEntry = (entry) =>
     currentUserId != null && Number(entry?.user_id) === currentUserId;
 
-  const openCreate = (task = null) => {
-    setInitialTask(task);
+  const openCreate = () => {
     setEditEntry(null);
     setLogOpen(true);
   };
 
   const openEdit = (entry) => {
     if (!isOwnEntry(entry)) return;
-    setInitialTask(null);
     setEditEntry(entry);
     setLogOpen(true);
   };
@@ -481,7 +439,7 @@ const TimesheetsPage = () => {
           title="Timesheets"
           showAdd
           addTitle="Log Time"
-          onAddClick={() => openCreate(null)}
+          onAddClick={openCreate}
           showBackButton={false}
           onRefresh={load}
           refreshing={loading}
@@ -757,7 +715,7 @@ const TimesheetsPage = () => {
                   <button
                     type="button"
                     className="primary_btn"
-                    onClick={() => openCreate(null)}
+                    onClick={openCreate}
                   >
                     <FiPlus /> Log Time
                   </button>
@@ -849,7 +807,7 @@ const TimesheetsPage = () => {
                 <button
                   type="button"
                   className="ts-mobile-cta__btn"
-                  onClick={() => openCreate(null)}
+                  onClick={openCreate}
                 >
                   <FiPlus /> Log time
                 </button>
@@ -993,10 +951,8 @@ const TimesheetsPage = () => {
         onClose={() => {
           setLogOpen(false);
           setEditEntry(null);
-          setInitialTask(null);
         }}
         onSaved={load}
-        initialTask={initialTask}
         editEntry={editEntry}
       />
 
