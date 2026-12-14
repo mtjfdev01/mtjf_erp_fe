@@ -2,6 +2,8 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { FiGift, FiMapPin, FiRepeat } from 'react-icons/fi';
 import Navbar from '../../../Navbar';
 import axios from '../../../../utils/axios';
+import { useAuth } from '../../../../context/AuthContext';
+import { canAccessReconciliationDeskModule } from '../../../../utils/permissions';
 import './reconciliationDesk.css';
 
 const CHANNEL_META = {
@@ -41,11 +43,20 @@ const outcomeFillClass = (tone) => {
 const formatCount = (n) => Number(n || 0).toLocaleString('en-US');
 
 const ReconciliationDesk = () => {
+  const { permissions } = useAuth();
+  const canAccess = useMemo(
+    () => canAccessReconciliationDeskModule(permissions),
+    [permissions],
+  );
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [data, setData] = useState(null);
 
   const fetchDesk = useCallback(async () => {
+    if (!canAccess) {
+      setLoading(false);
+      return;
+    }
     try {
       setLoading(true);
       setError('');
@@ -65,7 +76,7 @@ const ReconciliationDesk = () => {
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [canAccess]);
 
   useEffect(() => {
     fetchDesk();
@@ -90,6 +101,26 @@ const ReconciliationDesk = () => {
     'rejected_this_month',
     'payfast_success',
   ];
+
+  if (!canAccess) {
+    return (
+      <>
+        <Navbar />
+        <div className="rdk-container">
+          <div className="rdk-wrap">
+            <div className="rdk-header">
+              <div className="rdk-title-row">
+                <h1>Reconciliation Desk</h1>
+              </div>
+            </div>
+            <div className="rdk-error">
+              You do not have permission to view the reconciliation desk.
+            </div>
+          </div>
+        </div>
+      </>
+    );
+  }
 
   return (
     <>
@@ -210,28 +241,30 @@ const ReconciliationDesk = () => {
             <section className="rdk-card">
               <h2 className="rdk-card__title">{byMethod.title}</h2>
               <p className="rdk-card__subtitle">{byMethod.subtitle}</p>
-              <table className="rdk-table">
-                <thead>
-                  <tr>
-                    <th>Method</th>
-                    <th>Records</th>
-                    <th>Amount</th>
-                    <th>Oldest</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {(byMethod.items || []).map((row) => (
-                    <tr key={row.id || row.method}>
-                      <td>{row.method}</td>
-                      <td>{row.records}</td>
-                      <td>{row.amount_formatted}</td>
-                      <td className={oldestClass(row.oldest_tone)}>
-                        {row.oldest}
-                      </td>
+              <div className="rdk-table-wrap">
+                <table className="rdk-table">
+                  <thead>
+                    <tr>
+                      <th>Method</th>
+                      <th>Records</th>
+                      <th>Amount</th>
+                      <th>Oldest</th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
+                  </thead>
+                  <tbody>
+                    {(byMethod.items || []).map((row) => (
+                      <tr key={row.id || row.method}>
+                        <td>{row.method}</td>
+                        <td>{row.records}</td>
+                        <td>{row.amount_formatted}</td>
+                        <td className={oldestClass(row.oldest_tone)}>
+                          {row.oldest}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
             </section>
 
             <section className="rdk-card">

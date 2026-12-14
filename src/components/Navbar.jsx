@@ -1,11 +1,23 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { FiBarChart2, FiChevronDown, FiLogOut, FiMoon, FiSun, FiUser } from 'react-icons/fi';
+import {
+  FiBarChart2,
+  FiChevronDown,
+  FiLogOut,
+  FiMessageSquare,
+  FiMoon,
+  FiSun,
+  FiUser,
+} from 'react-icons/fi';
 import { useAuth } from '../context/AuthContext';
 import { useNotifications } from '../context/NotificationContext';
 import { useTheme } from '../context/ThemeContext';
 import OfflineModeControls from './common/OfflineModeControls';
 import NotificationBell from './common/NotificationBell';
+import {
+  cameFromChatTask,
+  openChatTaskShell,
+} from '../utils/shellLinks';
 import './Navbar.css';
 import mtjfLogo from '../assets/mtjf_logo.png';
 
@@ -14,7 +26,12 @@ const Navbar = () => {
   const { unreadCount } = useNotifications();
   const { isDark, toggleTheme } = useTheme();
   const [menuOpen, setMenuOpen] = useState(false);
+  const [showBackToChat, setShowBackToChat] = useState(() => cameFromChatTask());
   const menuRef = useRef(null);
+
+  useEffect(() => {
+    setShowBackToChat(cameFromChatTask());
+  }, []);
 
   useEffect(() => {
     const handleClickOutside = (event) => {
@@ -49,6 +66,18 @@ const Navbar = () => {
           </h2>
         </div>
         <div className="navbar-actions" ref={menuRef}>
+          {showBackToChat ? (
+            <button
+              type="button"
+              className="navbar-back-to-chat"
+              onClick={openChatTaskShell}
+              title="Back to Chat"
+              aria-label="Back to Chat"
+            >
+              <FiMessageSquare />
+              <span className="navbar-back-to-chat__label">Back to Chat</span>
+            </button>
+          ) : null}
           <OfflineModeControls compact />
           <NotificationBell />
           <button

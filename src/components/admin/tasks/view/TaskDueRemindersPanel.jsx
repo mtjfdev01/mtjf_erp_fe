@@ -3,6 +3,7 @@ import axiosInstance from '../../../../utils/axios';
 import { toast } from 'react-toastify';
 import PrimaryButton from '../../../common/buttons/primary';
 import FormInput from '../../../common/FormInput';
+import { addDaysYmdPkt, todayYmdPkt } from '../../../../utils/pakistanTime';
 import './TaskDueRemindersPanel.css';
 
 const formatRemindDate = (value) => {
@@ -30,11 +31,7 @@ const parseTimeHour = (timeValue) => {
   return hour;
 };
 
-const defaultRemindDate = () => {
-  const d = new Date();
-  d.setDate(d.getDate() + 1);
-  return d.toISOString().slice(0, 10);
-};
+const defaultRemindDate = () => addDaysYmdPkt(todayYmdPkt(), 1);
 
 const TaskDueRemindersPanel = ({ taskId, dueDate, isAssignee, disabled }) => {
   const [reminders, setReminders] = useState([]);

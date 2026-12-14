@@ -3,44 +3,56 @@ import { FiMic, FiMicOff } from 'react-icons/fi';
 import SpeechRecognition, { useSpeechRecognition } from 'react-speech-recognition';
 import axiosInstance from '../../utils/axios';
 import FormInput from '../common/FormInput';
-import SearchableDropdown from '../common/SearchableDropdown';
 import Modal from '../common/Modal';
 import MaterialTimePicker from './MaterialTimePicker';
+import {
+  appTzWallToIso,
+  formatTime24Pkt,
+  formatYmdPkt,
+  getPktDateTimeParts,
+  parseBackendUtcDate,
+  todayYmdPkt,
+} from '../../utils/pakistanTime';
 
 const pad = (n) => String(n).padStart(2, '0');
 
 const toDateKey = (date = new Date()) => {
-  const d = date instanceof Date ? date : new Date(date);
-  if (Number.isNaN(d.getTime())) return toDateKey(new Date());
-  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  if (typeof date === 'string' && /^\d{4}-\d{2}-\d{2}/.test(date)) {
+    return date.slice(0, 10);
+  }
+  return formatYmdPkt(date) || todayYmdPkt();
 };
 
 const toTimeValue = (date = new Date()) => {
-  const d = date instanceof Date ? date : new Date(date);
-  if (Number.isNaN(d.getTime())) return '';
-  return `${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  const d = date instanceof Date ? date : parseBackendUtcDate(date);
+  if (!d) {
+    const p = getPktDateTimeParts(new Date());
+    return `${pad(p.hour)}:${pad(p.minute)}`;
+  }
+  return formatTime24Pkt(d, '');
 };
 
 const combineDateAndTime = (dateKey, timeValue) => {
-  if (!dateKey || !timeValue) return null;
-  const [h, m] = String(timeValue).split(':').map((v) => Number(v));
-  if (!Number.isFinite(h) || !Number.isFinite(m)) return null;
-  const [y, mo, d] = String(dateKey).split('-').map((v) => Number(v));
-  const dt = new Date(y, mo - 1, d, h, m, 0, 0);
+  const iso = appTzWallToIso(dateKey, timeValue);
+  if (!iso) return null;
+  const dt = new Date(iso);
   return Number.isNaN(dt.getTime()) ? null : dt;
 };
 
 const emptyForm = (prefill = {}) => {
-  const now = new Date();
-  const hourAgo = new Date(now.getTime() - 60 * 60 * 1000);
-  const today = toDateKey(now);
+  const nowParts = getPktDateTimeParts(new Date());
+  const hourAgo = new Date(Date.now() - 60 * 60 * 1000);
+  const hourAgoParts = getPktDateTimeParts(hourAgo);
+  const today = todayYmdPkt();
   return {
-    task: prefill.task || null,
     description: prefill.description || '',
     start_date: prefill.start_date || today,
     end_date: prefill.end_date || today,
-    start_time: prefill.start_time || toTimeValue(hourAgo),
-    end_time: prefill.end_time || toTimeValue(now),
+    start_time:
+      prefill.start_time ||
+      `${pad(hourAgoParts.hour)}:${pad(hourAgoParts.minute)}`,
+    end_time:
+      prefill.end_time || `${pad(nowParts.hour)}:${pad(nowParts.minute)}`,
   };
 };
 
@@ -57,16 +69,10 @@ const formatDurationPreview = (startDate, startTime, endDate, endTime) => {
 
 /**
  * Shared Log Time form (modal).
- * Date defaults to today (not shown). Task is optional; description required without task.
+ * Date defaults to today. Description is required.
  */
-const LogTimeForm = ({
-  open,
-  onClose,
-  onSaved,
-  initialTask = null,
-  editEntry = null,
-}) => {
-  const [form, setForm] = useState(() => emptyForm({ task: initialTask }));
+const LogTimeForm = ({ open, onClose, onSaved, editEntry = null }) => {
+  const [form, setForm] = useState(() => emptyForm());
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
   const dictationBaseRef = useRef('');
@@ -84,13 +90,6 @@ const LogTimeForm = ({
       const started = new Date(editEntry.started_at);
       const ended = new Date(editEntry.ended_at);
       setForm({
-        task: editEntry.task
-          ? {
-              id: editEntry.task.id,
-              label: editEntry.task.title || editEntry.task.label || `#${editEntry.task.id}`,
-              name: editEntry.task.title || editEntry.task.label,
-            }
-          : null,
         description: editEntry.description || '',
         start_date: toDateKey(started),
         end_date: toDateKey(ended),
@@ -98,7 +97,7 @@ const LogTimeForm = ({
         end_time: toTimeValue(ended),
       });
     } else {
-      setForm(emptyForm({ task: initialTask }));
+      setForm(emptyForm());
     }
     setError('');
     resetTranscript();
@@ -106,7 +105,7 @@ const LogTimeForm = ({
       SpeechRecognition.stopListening();
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open, editEntry, initialTask]);
+  }, [open, editEntry]);
 
   useEffect(() => {
     if (!open && listening) {
@@ -161,10 +160,9 @@ const LogTimeForm = ({
     setError('');
     if (listening) SpeechRecognition.stopListening();
 
-    const taskId = form.task?.id ? Number(form.task.id) : null;
     const description = String(form.description || '').trim();
-    if (!taskId && !description) {
-      setError('Enter a description or select a task.');
+    if (!description) {
+      setError('Description is required.');
       return;
     }
     if (!form.start_date || !form.end_date || !form.start_time || !form.end_time) {
@@ -184,8 +182,7 @@ const LogTimeForm = ({
     }
 
     const payload = {
-      task_id: taskId,
-      description: description || undefined,
+      description,
       started_at: startedAt.toISOString(),
       ended_at: endedAt.toISOString(),
     };
@@ -223,7 +220,7 @@ const LogTimeForm = ({
         <div className="timesheet-log-form__desc">
           <div className="timesheet-log-form__desc-head">
             <label className="form-label" htmlFor="description">
-              {form.task ? 'Note (optional)' : 'Description'}
+              Description
             </label>
             <button
               type="button"
@@ -255,13 +252,9 @@ const LogTimeForm = ({
               }
             }}
             placeholder={
-              listening
-                ? 'Listening… speak now'
-                : form.task
-                  ? 'Optional note about this work…'
-                  : 'Describe what you worked on…'
+              listening ? 'Listening… speak now' : 'Describe what you worked on…'
             }
-            required={!form.task}
+            required
             rows={3}
           />
           {listening ? (
@@ -318,32 +311,6 @@ const LogTimeForm = ({
         <p className="timesheet-log-form__duration">
           Duration: <strong>{durationPreview}</strong>
         </p>
-
-        <SearchableDropdown
-          label="Task (optional)"
-          placeholder="Search tasks…"
-          apiEndpoint="/tasks/lookup"
-          searchParamName="search"
-          minSearchLength={1}
-          displayKey="label"
-          value={form.task}
-          onSelect={(item) =>
-            setForm((prev) => ({
-              ...prev,
-              task: item
-                ? {
-                    id: item.id,
-                    label: item.label || item.name || item.title || `#${item.id}`,
-                    name: item.label || item.name || item.title,
-                  }
-                : null,
-            }))
-          }
-          onClear={() => setForm((prev) => ({ ...prev, task: null }))}
-          renderOption={(item) => (
-            <span>{item.label || item.name || item.title || `#${item.id}`}</span>
-          )}
-        />
 
         <div className="timesheet-log-form__actions">
           <button type="button" className="secondary_btn" onClick={handleClose} disabled={saving}>

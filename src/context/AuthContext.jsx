@@ -247,10 +247,14 @@ export const AuthProvider = ({ children }) => {
           localStorage.setItem('user_permissions', JSON.stringify(response.data.permissions));
         }
         
-        // Redirect to user's department main page
-        const userDepartment = response.data.user.department;
-        const redirectPath = getDepartmentMainPath(userDepartment);
-        navigate(redirectPath);
+        // Central portal first (My Apps); department home remains available via sidebar
+        const params = new URLSearchParams(window.location.search);
+        const returnTo = params.get('returnTo') || params.get('redirect');
+        if (returnTo && returnTo.startsWith('/')) {
+          navigate(returnTo);
+        } else {
+          navigate('/my-apps');
+        }
         
         return response.data;
       } else {
@@ -261,23 +265,6 @@ export const AuthProvider = ({ children }) => {
       console.error('Login error:', error.response || error);
       throw error;
     }
-  };
-
-  const getDepartmentMainPath = (department) => {
-    const departmentPaths = {
-      'program': '/program',
-      'store': '/store',
-      'procurements': '/procurements',
-      'accounts_and_finance': '/accounts_and_finance',
-      'admin': '/admin',
-      'fund_raising': '/fund_raising',
-      'it': '/it',
-      'hr': '/hr',
-      'marketing': '/marketing',
-      'audio_video': '/audio_video',
-    };
-    
-    return departmentPaths[department] || '/program'; // Default fallback
   };
 
   const logout = async () => {

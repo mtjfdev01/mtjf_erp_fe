@@ -28,6 +28,7 @@ import {
   FiList,
 } from 'react-icons/fi';
 import AddEditSubtaskModal from './AddEditSubtaskModal';
+import { startOfDayPkt } from '../../../../utils/pakistanTime';
 import './TaskSubtasksList.css';
 
 const PRIORITY_COLORS = {
@@ -501,20 +502,38 @@ const TaskSubtasksList = ({
   const formatSubtaskDate = (dateStr) => {
     if (!dateStr) return '';
     try {
+      const raw = String(dateStr).trim();
+      if (/^\d{4}-\d{2}-\d{2}/.test(raw)) {
+        const [y, m, d] = raw.slice(0, 10).split('-').map(Number);
+        return new Date(y, m - 1, d).toLocaleDateString('en-GB', {
+          day: 'numeric',
+          month: 'short',
+        });
+      }
       const d = new Date(dateStr);
-      if (isNaN(d.getTime())) return dateStr.split('T')[0];
-      return d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+      if (isNaN(d.getTime())) return raw.split('T')[0];
+      return d.toLocaleDateString('en-GB', {
+        day: 'numeric',
+        month: 'short',
+        timeZone: 'Asia/Karachi',
+      });
     } catch {
-      return dateStr.split('T')[0];
+      return String(dateStr).split('T')[0];
     }
   };
 
   // Helper for due badge - Displays due date and urgency, never duplicates the status label
   const renderDueBadge = (dueDateStr, isDone) => {
     if (!dueDateStr) return null;
-    const due = new Date(dueDateStr);
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
+    const raw = String(dueDateStr).trim();
+    let due;
+    if (/^\d{4}-\d{2}-\d{2}/.test(raw)) {
+      const [y, m, d] = raw.slice(0, 10).split('-').map(Number);
+      due = new Date(y, m - 1, d);
+    } else {
+      due = new Date(dueDateStr);
+    }
+    const today = startOfDayPkt(new Date());
     due.setHours(0, 0, 0, 0);
     const diffDays = Math.ceil((due - today) / (1000 * 60 * 60 * 24));
     const formattedDate = formatSubtaskDate(dueDateStr);

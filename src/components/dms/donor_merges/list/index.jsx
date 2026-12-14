@@ -63,19 +63,14 @@ const DonorMergesList = () => {
     return (
       isFrAdmin ||
       hasPermission(permissions, 'fund_raising', 'donor_merges', 'list_view') ||
-      hasPermission(permissions, 'fund_raising', 'donor_merges', 'view') ||
-      hasPermission(permissions, 'fund_raising', 'online_donors', 'update') ||
-      hasPermission(permissions, 'fund_raising', 'offline_donors', 'update') ||
-      hasPermission(permissions, 'fund_raising', 'donors', 'update')
+      hasPermission(permissions, 'fund_raising', 'donor_merges', 'view')
     );
   }, [permissions, user, isFrAdmin]);
 
   const canMerge = useMemo(
     () =>
       isFrAdmin ||
-      hasPermission(permissions, 'fund_raising', 'donor_merges', 'create') ||
-      hasPermission(permissions, 'fund_raising', 'online_donors', 'update') ||
-      hasPermission(permissions, 'fund_raising', 'offline_donors', 'update'),
+      hasPermission(permissions, 'fund_raising', 'donor_merges', 'create'),
     [permissions, isFrAdmin],
   );
 

@@ -10,6 +10,7 @@ import {
   isSoundEnabled,
 } from '../utils/notifications/audio';
 import { dispatchAppNotification } from '../utils/notifications/events';
+import { ensureDmsPushSubscription } from '../utils/notifications/push';
 
 const NotificationContext = createContext(null);
 
@@ -215,6 +216,19 @@ export const NotificationProvider = ({ children }) => {
   useEffect(() => {
     setSoundEnabled(isSoundEnabled());
   }, []);
+
+  // Enable VAPID push for DMS after login (reuses /chat/push subscriptions)
+  useEffect(() => {
+    if (!user?.id) return undefined;
+    let cancelled = false;
+    (async () => {
+      if (cancelled) return;
+      await ensureDmsPushSubscription();
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [user?.id]);
 
   const enableSound = useCallback(async () => {
     try {

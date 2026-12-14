@@ -17,6 +17,7 @@ import {
 import useFiltersPanel from '../../../../hooks/useFiltersPanel';
 
 const STATUS_OPTIONS = [
+  { value: '', label: 'All statuses' },
   { value: 'pending', label: 'Pending' },
   { value: 'awaiting_response', label: 'Awaiting response' },
   { value: 'approved', label: 'Approved' },
@@ -39,9 +40,10 @@ const KIND_OPTIONS = [
 
 const emptyFilters = {
   search: '',
-  status: 'pending',
+  status: '',
   scope: 'all',
-  query_kind: 'actional',
+  // Show both actional + informative demo/real notices by default
+  query_kind: 'all',
 };
 
 const kindLabel = (kind) => {
@@ -141,6 +143,9 @@ const OperationalQueriesList = () => {
           title="Operational Queries"
           backPath="/dms/donation_box/list"
           showBackButton
+          showAdd
+          addPath="/dms/operational-queries/add"
+          addTitle="Create operational query"
           showFilterToggle
           filtersOpen={filtersOpen}
           onFilterToggle={toggleFilters}

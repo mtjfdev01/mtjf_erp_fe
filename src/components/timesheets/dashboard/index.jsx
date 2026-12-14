@@ -18,19 +18,13 @@ import {
 } from '../../common/filters';
 import useFiltersPanel from '../../../hooks/useFiltersPanel';
 import {
-  USE_DUMMY_TIMESHEETS,
-  buildDummyDashboardPayload,
-} from '../dummyTimesheets';
+  formatDateTimePkt,
+  startOfWeekPkt,
+  toCalendarYmd,
+} from '../../../utils/pakistanTime';
 import './index.css';
 
-const startOfWeek = (date) => {
-  const d = new Date(date);
-  const day = d.getDay();
-  const diff = day === 0 ? -6 : 1 - day;
-  d.setDate(d.getDate() + diff);
-  d.setHours(0, 0, 0, 0);
-  return d;
-};
+const startOfWeek = (date) => startOfWeekPkt(date);
 
 const addDays = (date, n) => {
   const d = new Date(date);
@@ -39,10 +33,11 @@ const addDays = (date, n) => {
 };
 
 const toDateKey = (date) => {
-  const d = date instanceof Date ? date : new Date(date);
-  if (Number.isNaN(d.getTime())) return '';
-  const pad = (n) => String(n).padStart(2, '0');
-  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  if (date instanceof Date) return toCalendarYmd(date);
+  if (typeof date === 'string' && /^\d{4}-\d{2}-\d{2}/.test(date)) {
+    return date.slice(0, 10);
+  }
+  return toCalendarYmd(new Date(date));
 };
 
 const formatDuration = (totalSeconds) => {
@@ -53,18 +48,7 @@ const formatDuration = (totalSeconds) => {
   return `${m}m`;
 };
 
-const formatDateTime = (value) => {
-  if (!value) return '—';
-  const d = new Date(value);
-  if (Number.isNaN(d.getTime())) return '—';
-  return d.toLocaleString('en-GB', {
-    day: '2-digit',
-    month: 'short',
-    year: 'numeric',
-    hour: '2-digit',
-    minute: '2-digit',
-  });
-};
+const formatDateTime = (value) => formatDateTimePkt(value, '—');
 
 const formatUser = (user) => {
   if (!user) return '—';
@@ -123,18 +107,6 @@ const TimesheetsDashboard = () => {
     setLoading(true);
     setError('');
     try {
-      // TEMP: frontend-only dummy data (toggle in dummyTimesheets.js)
-      if (USE_DUMMY_TIMESHEETS) {
-        const payload = buildDummyDashboardPayload();
-        setByReportee(payload.by_reportee);
-        setEntries(payload.data);
-        setTotals(payload.totals);
-        setFilterMeta({ reportee_count: payload.filters.reportee_count });
-        setTotalItems(payload.pagination.total);
-        setTotalPages(payload.pagination.totalPages);
-        return;
-      }
-
       const params = {
         ...rangeParams,
         page,

@@ -24,6 +24,7 @@ import {
   canReconcileDonations,
   donationStatusOptionsForUser,
 } from '../../../../../utils/permissions';
+import { formatYmdPkt } from '../../../../../utils/pakistanTime';
 import './index.css';
 
 const donationTypeOptions = [
@@ -45,6 +46,7 @@ const donationMethodOptions = [
   { value: 'meezan', label: 'Meezan Bank' },
   { value: 'blinq', label: 'Blinq' },
   { value: 'payfast', label: 'Payfast' },
+  { value: 'alfalah', label: 'Alfalah' },
   { value: 'stripe', label: 'Stripe' },
   { value: 'stripe_embed', label: 'Stripe (embed)' },
   { value: 'in_kind', label: 'In Kind' },
@@ -100,9 +102,12 @@ const bankOptions = [
 
 function formatDateYmd(value) {
   if (!value) return '';
-  const d = new Date(value);
-  if (Number.isNaN(d.getTime())) return '';
-  return d.toISOString().slice(0, 10);
+  const raw = String(value).trim();
+  // Business DATE (YYYY-MM-DD) — keep as-is, no UTC shift
+  if (/^\d{4}-\d{2}-\d{2}$/.test(raw.slice(0, 10)) && !raw.includes('T') && !raw.includes(' ')) {
+    return raw.slice(0, 10);
+  }
+  return formatYmdPkt(value) || '';
 }
 
 const UpdateOnlineDonation = () => {

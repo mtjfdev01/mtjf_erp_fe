@@ -20,6 +20,7 @@ import {
 } from 'react-icons/fa';
 import axiosInstance from '../../../../utils/axios';
 import Pagination, { VIEW_ALL_PAGE_SIZE } from '../../../common/Pagination';
+import { todayYmdPkt } from '../../../../utils/pakistanTime';
 
 /** Sort options for task list inside KPI modal */
 const KPI_SORT_OPTIONS = [
@@ -95,12 +96,12 @@ const KpiDetailsModal = ({
   const [statusFilter, setStatusFilter] = useState('all');
   const [priorityFilter, setPriorityFilter] = useState('all');
   const [currentPage, setCurrentPage] = useState(1);
-  const [pageSize, setPageSize] = useState(10);
+  const [pageSize, setPageSize] = useState(20);
   const [sortField, setSortField] = useState('id');
   const [sortOrder, setSortOrder] = useState('DESC');
   const [activeTab, setActiveTab] = useState(kpiKey === 'completion_rate' ? 'progress' : 'list');
 
-  const todayIso = useMemo(() => new Date().toISOString().slice(0, 10), []);
+  const todayIso = useMemo(() => todayYmdPkt(), []);
 
   // Sync initialStats and reset filter/pagination state when modal opens
   useEffect(() => {

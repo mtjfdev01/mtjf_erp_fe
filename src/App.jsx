@@ -13,6 +13,8 @@ import AdminDashboard from './components/admin/dashboard/doughnut_charts/AdminDa
 import CreateUser from './components/admin/user/CreateUser';
 import UpdateUser from './components/admin/user/UpdateUser';
 import UserList from './components/admin/user/UserList';
+import SoftwareAssignments from './components/admin/software_assignments';
+import MyApps from './components/my_apps';
 import PermissionRolesList from './components/admin/permission_roles/list';
 import PermissionRoleForm from './components/admin/permission_roles/form';
 import ApiKeysList from './components/admin/api_keys/list';
@@ -158,6 +160,9 @@ import RecurringReminderLogView from './components/dms/recurring_reminder_logs/v
 import DonorMergesList from './components/dms/donor_merges/list';
 import DonorMergeWizard from './components/dms/donor_merges/merge';
 import DonorMergeView from './components/dms/donor_merges/view';
+import DonorCsrMigrationsList from './components/dms/donor_csr_migrations/list';
+import DonorCsrConvertWizard from './components/dms/donor_csr_migrations/convert';
+import DonorCsrMigrationView from './components/dms/donor_csr_migrations/view';
 import { SocialPostsList, SocialPostAdd, SocialPostView, SocialPostEdit } from './components/dms/social_posts';
 import { UploadPostsList, UploadPostAdd, UploadPostView, UploadPostEdit } from './components/dms/upload_posts';
 import AddDonation from './components/donations/online_donations/add';
@@ -174,6 +179,7 @@ import {
 } from './components/dms/donation_box/history';
 import OperationalQueriesList from './components/dms/operational_queries/list';
 import OperationalQueryView from './components/dms/operational_queries/view';
+import CreateOperationalQuery from './components/dms/operational_queries/add';
 import WorkflowsAndOperations from './components/dms/operational_queries/workflows';
 import AgentScreen from './components/dms/agent';
 import AddDonationBoxDonation from './components/dms/donations/donation_box/add';
@@ -306,6 +312,8 @@ const App = () => {
                         <Routes>
                     <Route path="/" element={<Login />} />
                     <Route path="/privacy-policy" element={<PrivacyPolicy />} />
+                    {/* Central apps portal — no sidebar / ERP chrome */}
+                    <Route path="/my-apps" element={<MyApps />} />
                     <Route
                       path="/*"
                       element={
@@ -336,6 +344,10 @@ const App = () => {
                                 <Route path="/admin/users" element={<UserList />} />
                                 <Route path="/admin/users/create" element={<CreateUser />} />
                                 <Route path="/admin/users/edit/:id" element={<UpdateUser />} />
+                                <Route
+                                  path="/admin/software-assignments"
+                                  element={<SoftwareAssignments />}
+                                />
                                 {/* Role Creation / Permission Roles */}
                                 <Route
                                   path="/admin/permission-roles"
@@ -605,6 +617,9 @@ const App = () => {
                                 <Route path="/dms/donor-merges/list" element={<DonorMergesList />} />
                                 <Route path="/dms/donor-merges/merge" element={<DonorMergeWizard />} />
                                 <Route path="/dms/donor-merges/view/:id" element={<DonorMergeView />} />
+                                <Route path="/dms/donor-csr-migrations/list" element={<DonorCsrMigrationsList />} />
+                                <Route path="/dms/donor-csr-migrations/convert" element={<DonorCsrConvertWizard />} />
+                                <Route path="/dms/donor-csr-migrations/view/:id" element={<DonorCsrMigrationView />} />
 
                                 {/* Social Posts (Buffer) */}
                                 <Route path="/dms/social-posts/list" element={<SocialPostsList />} />
@@ -653,6 +668,7 @@ const App = () => {
                                 <Route path="/dms/collection-unit-pocs/list" element={<CsrPocsList />} />
                                 <Route path="/dms/donation_box/pocs/list" element={<CsrPocsList />} />
                                 <Route path="/dms/operational-queries/list" element={<OperationalQueriesList />} />
+                                <Route path="/dms/operational-queries/add" element={<CreateOperationalQuery />} />
                                 <Route path="/dms/operational-queries/workflows" element={<WorkflowsAndOperations />} />
                                 <Route path="/dms/operational-queries/view/:id" element={<OperationalQueryView />} />
                                 <Route path="/dms/organizations/list" element={<OrganizationsList />} />

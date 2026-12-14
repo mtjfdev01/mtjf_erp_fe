@@ -31,6 +31,7 @@ import {
   getDonationListRoutes,
   resolveDonationListBackPath,
 } from '../../shared/donationListRoutes';
+import { formatBusinessDate } from '../../../../../utils/pakistanTime';
 import './index.css';
 
 const formatReferrerUser = (user) => {
@@ -423,9 +424,7 @@ const ViewOnlineDonation = () => {
     }
   };
   
-  const formatDate = (dateString) => {
-    return new Date(dateString).toLocaleDateString();
-  };
+  const formatDate = (dateString) => formatBusinessDate(dateString);
 
   const saveNote = async () => {
     if (!id) return;

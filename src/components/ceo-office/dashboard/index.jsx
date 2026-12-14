@@ -182,7 +182,7 @@ const CeoDashboard = () => {
       const response = await axios.get('/ceo-notes', {
         params: {
           page: 1,
-          pageSize: 10,
+          pageSize: 20,
           category: 'emails_and_approvals',
           status: 'pending',
           sortOrder: 'DESC',

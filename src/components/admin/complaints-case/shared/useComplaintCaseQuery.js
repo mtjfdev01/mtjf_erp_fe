@@ -11,7 +11,7 @@ const EMPTY_FILTERS = {
 
 export default function useComplaintCaseQuery({
   storagePrefix = 'complaints-case-list',
-  defaultPageSize = 10,
+  defaultPageSize = 20,
 } = {}) {
   const [filters, setFilters, clearFilters] = usePersistedFilters(
     `${storagePrefix}:filters`,

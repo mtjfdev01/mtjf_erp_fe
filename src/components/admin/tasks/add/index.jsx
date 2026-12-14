@@ -20,8 +20,16 @@ import TaskPendingAttachments, {
   uploadPendingTaskAttachments,
 } from '../shared/TaskPendingAttachments';
 import MovAssignmentPicker from '../shared/MovAssignmentPicker';
+import { todayYmdPkt } from '../../../../utils/pakistanTime';
 import '../../../../styles/variables.css';
 import './index.css';
+
+const formatCalendarYmd = (date) => {
+  const y = date.getFullYear();
+  const m = String(date.getMonth() + 1).padStart(2, '0');
+  const d = String(date.getDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+};
 /* ------------------------------------------------------------------ */
 /* Small presentational helpers                                        */
 /* ------------------------------------------------------------------ */
@@ -543,10 +551,11 @@ const AddTask = ({
   const calculateDueDate = (startDate, frequency) => {
     if (!startDate || !frequency) return '';
 
-    const start = new Date(startDate);
-    if (isNaN(start.getTime())) return '';
-
-    const dueDate = new Date(start);
+    const raw = String(startDate).slice(0, 10);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(raw)) return '';
+    const [y, m, d] = raw.split('-').map(Number);
+    const dueDate = new Date(y, m - 1, d);
+    if (isNaN(dueDate.getTime())) return '';
 
     switch (frequency) {
       case 'daily':
@@ -564,17 +573,17 @@ const AddTask = ({
       case 'annually':
         dueDate.setFullYear(dueDate.getFullYear() + 1);
         break;
-      case 'other':
+      case 'other': {
         // For custom days, add the custom_recurrence_days
         const customDays = parseInt(form.custom_recurrence_days) || 1;
         dueDate.setDate(dueDate.getDate() + customDays);
         break;
+      }
       default:
         return '';
     }
 
-    // Format as YYYY-MM-DD
-    return dueDate.toISOString().split('T')[0];
+    return formatCalendarYmd(dueDate);
   };
 
   const handleBack = useCallback(() => {
@@ -647,10 +656,9 @@ const AddTask = ({
       }
     }
 
-    // Automatically set start_date to today if priority is 'critical'
+    // Automatically set start_date to today (PKT) if priority is 'critical'
     if (name === 'priority' && value === 'critical') {
-      const today = new Date().toISOString().split('T')[0];
-      next.start_date = today;
+      next.start_date = todayYmdPkt();
     }
 
     setForm(next);

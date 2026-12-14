@@ -203,13 +203,23 @@ const Modal = ({
         >
           &times;
         </button>
-        <h2
-          id={titleId}
-          className={draggable ? 'custom-modal-title custom-modal-title--drag' : undefined}
-          onPointerDown={draggable ? startDrag : undefined}
-        >
-          {title || 'Details'} : 
-        </h2>
+        {title ? (
+          <h2
+            id={titleId}
+            className={
+              draggable
+                ? 'custom-modal-title custom-modal-title--drag'
+                : 'custom-modal-title'
+            }
+            onPointerDown={draggable ? startDrag : undefined}
+          >
+            {title}
+          </h2>
+        ) : (
+          <h2 id={titleId} className="custom-modal-title custom-modal-title--sr-only">
+            Details
+          </h2>
+        )}
         {bodyContent}
       </div>
     </div>

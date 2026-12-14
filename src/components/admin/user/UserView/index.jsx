@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import axiosInstance from '../../../../utils/axios';
 import { useAuth } from '../../../../context/AuthContext';
@@ -9,6 +9,14 @@ import '../../../../styles/variables.css';
 import '../../../../styles/components.css';
 import Navbar from '../../../Navbar';
 import PageHeader from '../../../common/PageHeader';
+import AuditHistoryTimeline from '../../../common/audit/AuditHistoryTimeline';
+import {
+  formatAuditActor,
+  formatAuditValue,
+  USER_AUDIT_ACTION_LABELS,
+  USER_AUDIT_FIELD_LABELS,
+  USER_AUDIT_SOURCE_LABELS,
+} from '../../../common/audit/auditHistoryLabels';
 import { GEO_TYPE_LABELS } from '../../../../utils/geographicAssignment';
 import '../GeographicAssignmentPicker/GeographicAssignmentPicker.css';
 import './UserView.css';
@@ -64,6 +72,9 @@ const UserView = () => {
   const [revealError, setRevealError] = useState('');
   const [revealLoading, setRevealLoading] = useState(false);
   const [referralCopied, setReferralCopied] = useState(false);
+  const [auditEntries, setAuditEntries] = useState([]);
+  const [auditLoading, setAuditLoading] = useState(false);
+  const [auditError, setAuditError] = useState('');
 
   const isOwnProfile = authUser?.id && Number(authUser.id) === Number(id);
   const backPath = isOwnProfile ? '/welcome' : '/admin/users';
@@ -78,9 +89,40 @@ const UserView = () => {
     (permissions?.super_admin === true ||
       hasPermission(permissions, 'admin', 'users', 'update'));
 
+  const canViewAudit =
+    permissions?.super_admin === true ||
+    permissions?.read_only_super_admin === true ||
+    hasPermission(permissions, 'admin', 'users', 'view') ||
+    hasPermission(permissions, 'admin', 'users', 'update') ||
+    permissions?.users?.view === true ||
+    permissions?.users?.update === true;
+
+  const loadAuditHistory = useCallback(async () => {
+    if (!id || !canViewAudit) return;
+    setAuditLoading(true);
+    setAuditError('');
+    try {
+      const res = await axiosInstance.get(`/users/${id}/audit-history`, {
+        params: { page: 1, pageSize: 50 },
+      });
+      setAuditEntries(Array.isArray(res.data?.data) ? res.data.data : []);
+    } catch (err) {
+      setAuditError(
+        err.response?.data?.message || 'Could not load update history',
+      );
+      setAuditEntries([]);
+    } finally {
+      setAuditLoading(false);
+    }
+  }, [id, canViewAudit]);
+
   useEffect(() => {
     fetchUser();
   }, [id]);
+
+  useEffect(() => {
+    loadAuditHistory();
+  }, [loadAuditHistory]);
 
   const fetchUser = async () => {
     try {
@@ -303,6 +345,23 @@ const UserView = () => {
               </button>
             )}
           </div>
+
+          {canViewAudit ? (
+            <section className="view-section" style={{ marginTop: 28 }}>
+              <h3 className="view-section-title">Update History</h3>
+              <AuditHistoryTimeline
+                entries={auditEntries}
+                loading={auditLoading}
+                error={auditError}
+                emptyMessage="No update history yet. Changes from now on will appear here."
+                getActionLabel={(a) => USER_AUDIT_ACTION_LABELS[a] || a}
+                getSourceLabel={(s) => USER_AUDIT_SOURCE_LABELS[s] || s}
+                getFieldLabel={(f) => USER_AUDIT_FIELD_LABELS[f] || f}
+                formatActor={formatAuditActor}
+                formatValue={formatAuditValue}
+              />
+            </section>
+          ) : null}
         </div>
       </div>
 

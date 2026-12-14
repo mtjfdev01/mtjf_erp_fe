@@ -1,6 +1,16 @@
 import React, { useState, useMemo, useCallback } from 'react';
 import axiosInstance from '@/utils/axios';
+import { formatBusinessDate, formatDatePkt } from '@/utils/pakistanTime';
 import './index.css';
+
+const formatTaskDate = (value) => {
+  if (!value) return 'N/A';
+  const raw = String(value).trim();
+  if (/^\d{4}-\d{2}-\d{2}/.test(raw) && !raw.includes('T') && !raw.includes(':')) {
+    return formatBusinessDate(raw.slice(0, 10));
+  }
+  return formatDatePkt(value);
+};
 
 const DURATION_OPTIONS = [
   { value: 'today', label: 'Today' },
@@ -252,12 +262,12 @@ const TeamPerformance = ({
           </div>
           <div className="tkteamperf-modal-task-detail-item">Department: {task.department || 'N/A'}</div>
           <div className="tkteamperf-modal-task-detail-item">
-            Due Date: {task.due_date ? new Date(task.due_date).toLocaleDateString() : 'N/A'}
+            Due Date: {formatTaskDate(task.due_date)}
           </div>
 
           {statusConfig.class === 'completed' && (task.completed_date || task.completed_at) && (
             <div className="tkteamperf-modal-task-detail-item">
-              Completed: {new Date(task.completed_date || task.completed_at).toLocaleDateString()}
+              Completed: {formatTaskDate(task.completed_date || task.completed_at)}
             </div>
           )}
 

@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState, useCallback } from 'react';
 import axiosInstance from '../../../../utils/axios';
 import { toast } from 'react-toastify';
+import { formatDateTimePkt } from '../../../../utils/pakistanTime';
 
 const formatSeconds = (totalSeconds) => {
   const seconds = Math.max(0, Math.floor(totalSeconds || 0));
@@ -270,9 +271,7 @@ const TimeTracker = ({ taskId, taskStatus }) => {
                   {formatSeconds(entry.seconds || entry.duration_seconds || 0)}
                 </span>
                 <span className="task-time-history-meta">
-                  {entry.created_at
-                    ? new Date(entry.created_at).toLocaleString()
-                    : ''}
+                  {entry.created_at ? formatDateTimePkt(entry.created_at) : ''}
                   {entry.notes ? ` • ${entry.notes}` : ''}
                 </span>
               </li>
@@ -313,9 +312,7 @@ const TimeTracker = ({ taskId, taskStatus }) => {
                       {formatSeconds(entry.seconds || entry.duration_seconds || 0)}
                     </span>
                     <span className="task-time-history-meta">
-                      {entry.created_at
-                        ? new Date(entry.created_at).toLocaleString()
-                        : ''}
+                      {entry.created_at ? formatDateTimePkt(entry.created_at) : ''}
                       {entry.notes ? ` • ${entry.notes}` : ''}
                     </span>
                   </li>

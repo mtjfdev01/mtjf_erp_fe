@@ -37,6 +37,8 @@ export default defineConfig({
         // Aid Pakistan locations list balloons the main chunk (~5.3 MiB).
         // Raise Workbox precache limit so Vercel/PWA build does not fail.
         maximumFileSizeToCacheInBytes: 8 * 1024 * 1024,
+        // VAPID push handler (shared ChatTask/DMS subscription table)
+        importScripts: ['/push-sw.js'],
       },
     }),
   ],  

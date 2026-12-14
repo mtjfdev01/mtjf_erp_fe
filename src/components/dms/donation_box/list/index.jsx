@@ -64,7 +64,7 @@ const DonationBoxList = () => {
 
   const [paginationState, setPaginationState] = usePersistedFilters(
     'donation-box-list:pagination',
-    { currentPage: 1, pageSize: 10, sortField: 'created_at', sortOrder: 'DESC' },
+    { currentPage: 1, pageSize: 20, sortField: 'created_at', sortOrder: 'DESC' },
   );
   const { currentPage, pageSize, sortField, sortOrder } = paginationState;
   const setCurrentPage = (v) =>
@@ -313,7 +313,10 @@ const DonationBoxList = () => {
   };
 
   const formatDate = (dateString) => {
-    return new Date(dateString).toLocaleDateString();
+    if (!dateString) return '-';
+    return new Date(dateString).toLocaleDateString('en-PK', {
+      timeZone: 'Asia/Karachi',
+    });
   };
 
   const getStatusBadge = (status) => {
@@ -461,13 +464,6 @@ const DonationBoxList = () => {
     { value: 'quarterly', label: 'Quarterly' },
     { value: 'as-needed', label: 'As needed' },
   ];
-
-  const getFirstFrdOfficerName = (box) => {
-    const officer = Array.isArray(box?.assignedUsers) ? box.assignedUsers[0] : null;
-    if (!officer) return '';
-    const fullName = `${officer.first_name || ''} ${officer.last_name || ''}`.trim();
-    return fullName || officer.name || officer.email || '';
-  };
 
   const getLocationLabel = (box) => {
     const cityName =
@@ -676,7 +672,6 @@ const DonationBoxList = () => {
             <table className="data-table collection-units-list-table">
               <thead>
                 <tr>
-                  <th className="hide-on-mobile">Unit ID</th>
                   <th className="table-donor-col">Name</th>
                   <th className="hide-on-mobile">Location</th>
                   <th className="hide-on-mobile">Size</th>
@@ -689,28 +684,8 @@ const DonationBoxList = () => {
               </thead>
               <tbody>
                 {donationBoxes.map(box => {
-                  const firstFrdOfficerName = getFirstFrdOfficerName(box);
                   return (
                   <tr key={box.id}>
-                    <td className="hide-on-mobile">
-                      <div className="box-info">
-                        <Link
-                          to={`/dms/donation_box/view/${box.id}`}
-                          className="box-id"
-                          style={{ color: 'inherit', textDecoration: 'inherit' }}
-                        >
-                          {box.box_id_no || (box.key_no ? `Key: ${box.key_no}` : `#${box.id}`)}
-                        </Link>
-                        {firstFrdOfficerName ? (
-                          <div className="box-key hide-on-mobile" title="First FRD Officer">
-                            {firstFrdOfficerName}
-                          </div>
-                        ) : null}
-                        {box.route?.name && (
-                          <div className="box-key hide-on-mobile">Route: {box.route.name}</div>
-                        )}
-                      </div>
-                    </td>
                     <td className="table-donor-col">
                       <div className="shop-info">
                         <div className="shop-name" style={{ fontWeight: 600 }}>{box.name || box.shop_name}</div>

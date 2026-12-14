@@ -1,12 +1,14 @@
 import React, { createContext, useContext, useMemo, useState } from 'react';
+import { getPktDateParts } from '../utils/pakistanTime';
 
 function monthStartEndYmd(d = new Date()) {
-  const y = d.getFullYear();
-  const m = d.getMonth();
-  const start = new Date(y, m, 1);
-  const end = new Date(y, m + 1, 0);
-  const toYmd = (x) => x.toISOString().slice(0, 10);
-  return { from: toYmd(start), to: toYmd(end) };
+  const { year, month } = getPktDateParts(d);
+  const pad = (n) => String(n).padStart(2, '0');
+  const lastDay = new Date(Date.UTC(year, month, 0)).getUTCDate();
+  return {
+    from: `${year}-${pad(month)}-01`,
+    to: `${year}-${pad(month)}-${pad(lastDay)}`,
+  };
 }
 
 const DashboardDateRangeContext = createContext(null);

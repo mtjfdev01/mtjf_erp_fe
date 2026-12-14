@@ -1,5 +1,6 @@
 import React, { useMemo } from 'react';
 import { FiCheckCircle, FiInfo, FiMessageSquare, FiCircle } from 'react-icons/fi';
+import { parseBackendUtcDate } from '../../../../utils/pakistanTime';
 
 const capitalize = (s) =>
   s ? String(s).split('_').map((w) => (w[0] ? w[0].toUpperCase() + w.slice(1) : '')).join(' ') : '';
@@ -12,9 +13,23 @@ const getPerformerName = (performer) => {
 
 const formatTimelineDate = (date) => {
   if (!date) return '';
-  const d = new Date(date);
+  const raw = String(date).trim();
+  if (/^\d{4}-\d{2}-\d{2}$/.test(raw)) {
+    const [y, m, d] = raw.split('-').map(Number);
+    return new Date(y, m - 1, d).toLocaleDateString('en-GB', {
+      day: '2-digit',
+      month: 'short',
+      year: 'numeric',
+    });
+  }
+  const d = parseBackendUtcDate(date) || new Date(date);
   if (Number.isNaN(d.getTime())) return '';
-  return d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+  return d.toLocaleDateString('en-GB', {
+    day: '2-digit',
+    month: 'short',
+    year: 'numeric',
+    timeZone: 'Asia/Karachi',
+  });
 };
 
 const resolveActivity = (activity) => {
