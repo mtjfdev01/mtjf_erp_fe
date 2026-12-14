@@ -1054,7 +1054,6 @@ const ViewTask = ({
     canUpdate && !(isCurrentUserAssignee && Number(task?.created_by_id) !== Number(user?.id));
   const canView = taskPerms.canView === true;
   const canInteractWithNotes = canUpdate || canCreate || canView;
-  const hasAttachmentDeletePermission = canUpdate || canCreate;
 
   const primaryAssigneeName =
     assignedUsers && assignedUsers.length > 0
@@ -1100,16 +1099,12 @@ const ViewTask = ({
   );
 
   const canDeleteAttachment = (attachment) => {
-    if (!hasAttachmentDeletePermission) return false;
-    const taskCreatorId = Number(task?.created_by_id);
+    // Match the backend rule: only the attachment's uploader sees Remove.
+    const currentUserId = Number(user?.id ?? user?.user_id);
     const uploadedById = Number(
       attachment?.uploaded_by?.id ?? attachment?.uploaded_by_id ?? attachment?.uploaded_by,
     );
-    return !(
-      isCurrentUserAssignee &&
-      !isCurrentUserCreator &&
-      uploadedById === taskCreatorId
-    );
+    return currentUserId > 0 && uploadedById === currentUserId;
   };
 
   const assignmentUsersForDisplay = assignedUsers || [];
@@ -3231,7 +3226,7 @@ const ViewTask = ({
                     </dl>
                   </div>
 
-                  {!isApproverView && !task.is_subtask && (
+                  {/* {!isApproverView && !task.is_subtask && (
                     <div className="tv2-time">
                       <div className="tv2-time-head">
                         <span className="tv2-label">Time logged</span>
@@ -3249,7 +3244,7 @@ const ViewTask = ({
                       </button>
                       <TimeTracker taskId={task.id} taskStatus={task.status} />
                     </div>
-                  )}
+                  )} */}
 
                   {!task.is_subtask && (
                     <div className="tv2-card tv2-reminder">

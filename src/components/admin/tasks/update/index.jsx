@@ -825,6 +825,16 @@ const UpdateTask = ({
   };
 
   const handleRemoveExistingAttachment = async (attachmentId) => {
+    // Keep the action handler guarded as well as hiding the button below.
+    const attachment = existingAttachments.find(
+      (item) => Number(item.id) === Number(attachmentId),
+    );
+    const uploadedById = Number(
+      attachment?.uploaded_by?.id ??
+        attachment?.uploaded_by_id ??
+        attachment?.uploaded_by,
+    );
+    if (!user?.id || uploadedById !== Number(user.id)) return;
     if (!window.confirm('Remove this attachment?')) return;
     setRemovingAttachmentId(attachmentId);
     try {
@@ -1242,7 +1252,7 @@ const UpdateTask = ({
                   options={[
                     { value: 'one_time', label: 'One-time' },
                     { value: 'recurring', label: 'Recurring' },
-                    { value: 'project_linked', label: 'Project-linked' }
+                    // { value: 'project_linked', label: 'Project-linked' }
                   ]}
                 />
 
@@ -1442,20 +1452,27 @@ const UpdateTask = ({
                             >
                               View
                             </a>
-                            <button
-                              type="button"
-                              className="task-pending-attachments__remove"
-                              onClick={() => handleRemoveExistingAttachment(a.id)}
-                              disabled={
-                                removingAttachmentId === a.id ||
-                                saving ||
-                                (String(form.status).toLowerCase() === 'completed' &&
-                                  !canEditCompleted)
-                              }
-                              title="Remove"
-                            >
-                              <FiTrash2 />
-                            </button>
+                            {/* Removal is offered only to this attachment's uploader. */}
+                            {Number(
+                              a?.uploaded_by?.id ??
+                                a?.uploaded_by_id ??
+                                a?.uploaded_by,
+                            ) === Number(user?.id) && (
+                              <button
+                                type="button"
+                                className="task-pending-attachments__remove"
+                                onClick={() => handleRemoveExistingAttachment(a.id)}
+                                disabled={
+                                  removingAttachmentId === a.id ||
+                                  saving ||
+                                  (String(form.status).toLowerCase() === 'completed' &&
+                                    !canEditCompleted)
+                                }
+                                title="Remove"
+                              >
+                                <FiTrash2 />
+                              </button>
+                            )}
                           </div>
                         </li>
                       );
