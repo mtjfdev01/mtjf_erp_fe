@@ -235,6 +235,67 @@ const AddDonation = ({
     });
   };
 
+  /** In Kind: search both donors table and CSR donors (organizations). */
+  const searchDonorsIncludingCsr = async (term) => {
+    const q = String(term || '').trim();
+    if (q.length < 2) return [];
+    const [donorsSettled, csrSettled] = await Promise.allSettled([
+      axiosInstance.get('/donors/lookup', {
+        params: { search: q, pageSize: 20 },
+      }),
+      axiosInstance.get('/csr-donors', {
+        params: { search: q, pageSize: 20 },
+      }),
+    ]);
+    const donors =
+      donorsSettled.status === 'fulfilled'
+        ? (donorsSettled.value.data?.data || []).map((d) => ({
+            ...d,
+            _kind: 'donor',
+            _pickerId: `donor-${d.id}`,
+            name:
+              d.name ||
+              [d.first_name, d.last_name].filter(Boolean).join(' ') ||
+              `Donor #${d.id}`,
+          }))
+        : [];
+    const csrDonors =
+      csrSettled.status === 'fulfilled'
+        ? (csrSettled.value.data?.data || []).map((o) => ({
+            ...o,
+            _kind: 'csr',
+            _pickerId: `csr-${o.id}`,
+            name: o.name || `CSR Donor #${o.id}`,
+          }))
+        : [];
+    return [...csrDonors, ...donors];
+  };
+
+  const handleInKindDonorSelect = async (item) => {
+    if (error) setError('');
+    if (item?._kind === 'csr' || item?._pickerId?.startsWith?.('csr-')) {
+      setSelectedDonor(null);
+      setForm((prev) => ({ ...prev, donor_id: '', csr_poc_id: '' }));
+      await loadCsrContext(item.id, '');
+      return;
+    }
+    setSelectedCsrDonor(null);
+    setCsrPocs([]);
+    setSelectedDonor(item);
+    setForm((prev) => ({
+      ...prev,
+      donor_id: item.id,
+      csr_poc_id: '',
+    }));
+  };
+
+  const handleInKindDonorClear = () => {
+    setSelectedDonor(null);
+    setSelectedCsrDonor(null);
+    setCsrPocs([]);
+    setForm((prev) => ({ ...prev, donor_id: '', csr_poc_id: '' }));
+  };
+
   // Handle adding new in-kind item
   const addInKindItem = () => {
     const newItem = {
@@ -352,8 +413,9 @@ const AddDonation = ({
     try {
       let resolvedDonorId = form.donor_id || null;
       let csrBillingContact = null;
+      const useCsrPayload = isCsrMode || Boolean(selectedCsrDonor);
 
-      if (isCsrMode) {
+      if (useCsrPayload) {
         const activeCsrDonorId = csrDonorIdFromUrl || selectedCsrDonor?.id;
         if (!activeCsrDonorId) {
           setError('Please select a CSR donor company');
@@ -439,7 +501,7 @@ const AddDonation = ({
 
       const donationData = {
         ...(resolvedDonorId ? { donor_id: resolvedDonorId } : {}),
-        ...(isCsrMode
+        ...(useCsrPayload
           ? {
               organization_id: Number(csrDonorIdFromUrl || selectedCsrDonor?.id),
               ...(activeCsrPocId ? { csr_poc_id: Number(activeCsrPocId) } : {}),
@@ -459,7 +521,7 @@ const AddDonation = ({
         date: form.date,
         donation_type: form.donation_type,
         donation_method: isInKindHubAddRoute ? 'in_kind' : form.donation_method,
-        donation_source: isCsrMode
+        donation_source: useCsrPayload
           ? 'fund_raising'
           : isInKindHubAddRoute || form.donation_method === 'in_kind'
             ? String(form.source || '').trim() || 'fund_raising'
@@ -949,42 +1011,80 @@ const AddDonation = ({
             <>
             <SearchableDropdown
               label="Select Donor :"
-              placeholder="Search donors by name, email, or phone..."
-              apiEndpoint="/donors/lookup"
-              apiParams={{ pageSize: 20 }}
-              onSelect={handleDonorSelect}
-              onClear={handleDonorClear}
-              value={selectedDonor}
+              placeholder={
+                isInKindHubAddRoute || isInKindSelected
+                  ? 'Search donors or CSR donors by name, email, or phone...'
+                  : 'Search donors by name, email, or phone...'
+              }
+              {...(isInKindHubAddRoute || isInKindSelected
+                ? {
+                    onSearch: searchDonorsIncludingCsr,
+                    onSelect: handleInKindDonorSelect,
+                    onClear: handleInKindDonorClear,
+                    value: selectedCsrDonor || selectedDonor,
+                  }
+                : {
+                    apiEndpoint: '/donors/lookup',
+                    apiParams: { pageSize: 20 },
+                    onSelect: handleDonorSelect,
+                    onClear: handleDonorClear,
+                    value: selectedDonor,
+                  })}
               displayKey="name"
               debounceDelay={500}
               minSearchLength={2}
               allowResearch={true}
-              renderOption={(donor, index) => (
-                <div 
-                  key={donor.id}
-                  className="searchable-dropdown__option"
-                  onClick={() => handleDonorSelect(donor)}
-                  style={{ 
-                    padding: '12px',
-                    borderBottom: index < donor.length - 1 ? '1px solid #eee' : 'none',
-                    cursor: 'pointer'
-                  }}
-                >
-                  <div style={{ fontWeight: '500', marginBottom: '4px' }}>
-                    {donor.name || `${donor.first_name} ${donor.last_name}`}
+              renderOption={(donor) => (
+                <div style={{ padding: '4px 0' }}>
+                  <div style={{ fontWeight: 500, marginBottom: 4 }}>
+                    {donor.name ||
+                      [donor.first_name, donor.last_name].filter(Boolean).join(' ') ||
+                      `Donor #${donor.id}`}
                   </div>
-                  <div style={{ fontSize: '12px', color: '#666' }}>
-                    {donor.email} • {donor.phone}
+                  <div style={{ fontSize: 12, color: '#666' }}>
+                    {donor._kind === 'csr'
+                      ? [donor.city, donor.registration_number, donor.email, donor.phone]
+                          .filter(Boolean)
+                          .join(' • ') || 'CSR Donor'
+                      : [donor.email, donor.phone].filter(Boolean).join(' • ') ||
+                        `ID ${donor.id}`}
                   </div>
-                  {donor.donor_type && (
-                    <div style={{ fontSize: '11px', color: '#999', marginTop: '2px' }}>
-                      {donor.donor_type === 'individual' ? 'Individual' : 'Corporate'} Donor
-                    </div>
-                  )}
+                  <div style={{ fontSize: 11, color: '#999', marginTop: 2 }}>
+                    {donor._kind === 'csr'
+                      ? 'CSR Donor'
+                      : donor.donor_type === 'individual'
+                        ? 'Individual Donor'
+                        : donor.donor_type === 'corporate'
+                          ? 'Corporate Donor'
+                          : 'Donor'}
+                  </div>
                 </div>
               )}
             />
-            {!selectedDonor && (
+            {(isInKindHubAddRoute || isInKindSelected) && selectedCsrDonor ? (
+              <div className="form-group" style={{ marginTop: 12 }}>
+                <label htmlFor="csr_poc_id_inkind">POC (optional)</label>
+                <select
+                  id="csr_poc_id_inkind"
+                  name="csr_poc_id"
+                  className="form-control"
+                  value={form.csr_poc_id || ''}
+                  onChange={handleCsrPocChange}
+                  disabled={loadingCsrContext}
+                >
+                  <option value="">Company-wide (no specific POC)</option>
+                  {csrPocs.map((row) => {
+                    const pocEntity = row.poc || row;
+                    return (
+                      <option key={pocEntity.id} value={String(pocEntity.id)}>
+                        {pocEntity.name || pocEntity.email || `POC #${pocEntity.id}`}
+                      </option>
+                    );
+                  })}
+                </select>
+              </div>
+            ) : null}
+            {!selectedDonor && !selectedCsrDonor && (
               <div style={{ marginTop: '10px', fontSize: '14px', color: '#666', fontStyle: 'italic' }}>
                 💡 Please register the donor first if not in the system
               </div>
