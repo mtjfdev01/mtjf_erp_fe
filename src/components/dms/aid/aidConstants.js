@@ -14,6 +14,24 @@ export const AID_STATUS_OPTIONS = [
   { value: 'delivered', label: 'Delivered' },
 ];
 
+/** Short meaning shown on status hover in listings. */
+export const AID_STATUS_DESCRIPTIONS = {
+  draft: 'Intake saved; not yet in the pipeline.',
+  incomplete: 'Missing details; needs completion.',
+  incomplete_docs: 'Required documents flagged as missing.',
+  submitted: 'Submitted; waiting for verification.',
+  under_review: 'Under field investigation / verification.',
+  verification_completed:
+    'Investigation done; waiting for Program Manager.',
+  manager_review: 'Awaiting Program Manager recommendation.',
+  meal_approval_required: 'Awaiting MEAL approval.',
+  ceo_approval_required: 'Awaiting CEO approval.',
+  successful: 'Approved by CEO.',
+  delivered: 'Aid delivered / closed successfully.',
+  rejected: 'Rejected (terminal).',
+  out_of_area: 'Outside service area (terminal).',
+};
+
 /** Data-entry list pipeline cards (maps to API `stage` filter). Drafts use the Drafts board. */
 export const AID_ENTRY_STAGES = [
   { id: 'incomplete', label: 'Incomplete', hint: 'Missing details / docs' },
@@ -2169,6 +2187,11 @@ export const AID_VERIFICATION_CHECKLIST = [
 
 export function formatAidStatus(status) {
   return AID_STATUS_OPTIONS.find((o) => o.value === status)?.label || status || '—';
+}
+
+export function formatAidStatusDescription(status) {
+  const key = String(status || '').toLowerCase();
+  return AID_STATUS_DESCRIPTIONS[key] || formatAidStatus(status);
 }
 
 export function formatAidRequestType(type) {

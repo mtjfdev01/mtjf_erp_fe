@@ -22,8 +22,9 @@ import {
   formatAidProgramLabel,
   AID_ENTRY_STAGES,
   formatAidRequestType,
-  formatAidEntryStage,
-  aidEntryStageTone,
+  formatAidStatus,
+  formatAidStatusDescription,
+  aidStatusTone,
 } from '../../../aidConstants';
 import AidRationRecommendationModal from '../../../shared/AidRationRecommendationModal';
 import AidApplicationPreviewModal from '../../../shared/AidApplicationPreviewModal';
@@ -42,6 +43,20 @@ const MANAGER_REVIEW_STATUS = 'manager_review';
 
 const isRationApp = (row) =>
   String(row?.requested_aid_type || '').toLowerCase() === 'ration';
+
+const ADDRESS_PREVIEW_LEN = 40;
+
+const truncateAddress = (value) => {
+  const text = String(value || '').trim();
+  if (!text) return { full: '', display: '—' };
+  if (text.length <= ADDRESS_PREVIEW_LEN) {
+    return { full: text, display: text };
+  }
+  return {
+    full: text,
+    display: `${text.slice(0, ADDRESS_PREVIEW_LEN)}....`,
+  };
+};
 
 /**
  * Data-entry listing — pipeline cards, filters, and case table.
@@ -366,8 +381,8 @@ const AidEntryApplicationsList = () => {
                   <th>Application</th>
                   <th>Family head</th>
                   <th>Program</th>
-                  <th>Location</th>
-                  <th>Stage</th>
+                  <th>Current address</th>
+                  <th>Status</th>
                   <th>Action</th>
                 </tr>
               </thead>
@@ -395,6 +410,11 @@ const AidEntryApplicationsList = () => {
                       ration &&
                       (status === CEO_PENDING_STATUS ||
                         stage === 'pending_approval');
+                    const address = truncateAddress(
+                      row.current_address ||
+                        row.beneficiary?.current_address ||
+                        row.beneficiary?.address,
+                    );
                     return (
                       <tr key={row.id}>
                         <td>
@@ -426,14 +446,19 @@ const AidEntryApplicationsList = () => {
                             </div>
                           ) : null}
                         </td>
-                        <td>{row.location || '—'}</td>
+                        <td title={address.full || undefined}>
+                          {address.display}
+                        </td>
                         <td>
                           <span
-                            className={`aid-stage-pill aid-stage-pill--${aidEntryStageTone(
-                              stage,
+                            className={`aid-status-pill aid-status-pill--${aidStatusTone(
+                              status || 'submitted',
                             )}`}
+                            title={formatAidStatusDescription(
+                              status || 'submitted',
+                            )}
                           >
-                            {formatAidEntryStage(stage)}
+                            {formatAidStatus(status || 'submitted')}
                           </span>
                         </td>
                         <td>

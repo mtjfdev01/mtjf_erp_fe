@@ -81,6 +81,8 @@ const normalizeMealReview = (raw) => {
       : null,
     remarks: String(raw.remarks || ''),
     locked: raw.locked === true,
+    locked_at: raw.locked_at || null,
+    updated_at: raw.updated_at || null,
   };
 };
 
@@ -130,6 +132,8 @@ const normalizePreviewApproval = (raw, fallback = {}) => {
     approved_amount:
       amountRaw != null && amountRaw !== '' ? String(amountRaw) : '',
     locked: src.locked === true,
+    locked_at: src.locked_at || null,
+    updated_at: src.updated_at || null,
   };
 };
 
@@ -351,55 +355,52 @@ const AidApplicationPreview = ({
   }, [app?.id, app?.meal_review]);
 
   useEffect(() => {
-    // Prefer saved preview_approval; else seed from recommendation / CEO status.
+    // CEO section stays empty until CEO saves preview_approval or decides.
+    // Never seed from manager / MEAL investigation_recommendation.
+    const saved = app?.preview_approval;
+    const hasCeoPreview =
+      saved &&
+      typeof saved === 'object' &&
+      (saved.decision ||
+        saved.locked === true ||
+        String(saved.remarks || '').trim() ||
+        (Array.isArray(saved.ration_options) &&
+          saved.ration_options.length > 0) ||
+        (saved.amount != null && saved.amount !== '') ||
+        (saved.approved_amount != null && saved.approved_amount !== ''));
+
+    if (hasCeoPreview) {
+      setApproval(normalizePreviewApproval(saved));
+      return;
+    }
+
     const status = String(app?.status || '').toLowerCase();
-    const rec = app?.investigation_recommendation || {};
-    let fallbackDecision = toRecommendationUiDecision(rec.decision);
-    if (!fallbackDecision) {
-      if (status === 'successful' || status === 'delivered') {
-        fallbackDecision = 'recommend';
-      } else if (status === 'rejected') {
-        fallbackDecision = 'not_recommend';
-      } else if (
-        String(app?.ceo_approval_status || '')
-          .toLowerCase()
-          .includes('reject')
-      ) {
-        fallbackDecision = 'not_recommend';
-      } else if (
-        String(app?.ceo_approval_status || '')
-          .toLowerCase()
-          .includes('approv')
-      ) {
-        fallbackDecision = 'recommend';
-      }
+    const ceoStatus = String(app?.ceo_approval_status || '').toLowerCase();
+    let ceoDecision = '';
+    if (ceoStatus.includes('reject') || status === 'rejected') {
+      ceoDecision = 'not_recommend';
+    } else if (
+      ceoStatus.includes('approv') ||
+      status === 'successful' ||
+      status === 'delivered'
+    ) {
+      ceoDecision = 'recommend';
     }
     const liveLocked =
       ['successful', 'delivered', 'rejected'].includes(status) ||
-      String(app?.ceo_approval_status || '')
-        .toLowerCase()
-        .includes('approv') ||
-      String(app?.ceo_approval_status || '')
-        .toLowerCase()
-        .includes('reject');
-    const rationOpts = normalizeRationOptions(rec.ration_options);
+      ceoStatus.includes('approv') ||
+      ceoStatus.includes('reject');
+
     setApproval(
-      normalizePreviewApproval(app?.preview_approval, {
-        decision: fallbackDecision || '',
-        remarks:
-          app?.ceo_remarks ||
-          app?.ceo_rejection_reason ||
-          rec.remarks ||
-          '',
-        ration_options: rationOpts,
-        amount: rec.amount ?? app?.approved_amount ?? '',
-        period_months: rec.period_months ?? 6,
-        approved_support: rationOpts.length
-          ? rationOpts.join(', ')
-          : formatAidProgramLabel(app?.aid_program) ||
-            formatAidRequestType(app?.requested_aid_type) ||
-            '',
-        approved_amount: rec.amount ?? app?.approved_amount ?? '',
+      normalizePreviewApproval(null, {
+        decision: ceoDecision,
+        remarks: app?.ceo_remarks || app?.ceo_rejection_reason || '',
+        ration_options: [],
+        amount: ceoDecision === 'recommend' ? app?.approved_amount ?? '' : '',
+        period_months: 6,
+        approved_support: '',
+        approved_amount:
+          ceoDecision === 'recommend' ? app?.approved_amount ?? '' : '',
         locked: liveLocked,
       }),
     );
@@ -411,9 +412,6 @@ const AidApplicationPreview = ({
     app?.ceo_remarks,
     app?.ceo_rejection_reason,
     app?.approved_amount,
-    app?.aid_program,
-    app?.requested_aid_type,
-    app?.investigation_recommendation,
   ]);
 
   const mealLocked = meal.locked === true;
@@ -424,8 +422,7 @@ const AidApplicationPreview = ({
     canEditApproval && (!approvalLocked || canUnlockSections);
 
   const buildApprovalSavePayload = (locked) => {
-    const decision =
-      toRecommendationUiDecision(approval.decision) || 'recommend';
+    const decision = toRecommendationUiDecision(approval.decision);
     const notRecommend = decision === 'not_recommend';
     const ration_options = notRecommend
       ? []
@@ -439,7 +436,7 @@ const AidApplicationPreview = ({
           : null;
     const amount = Number.isFinite(amountRaw) ? amountRaw : null;
     return {
-      decision,
+      decision: decision || null,
       remarks: approval.remarks || null,
       ration_options,
       amount,
@@ -605,14 +602,14 @@ const AidApplicationPreview = ({
 
     const rec = recommendation || app.investigation_recommendation || {};
     const status = String(app.status || '').toLowerCase();
+    const ceoStatus = String(app.ceo_approval_status || '').toLowerCase();
+    // CEO UI decision only from CEO outcome — never from manager/MEAL rec.
     let approvalDecision = '';
-    if (status === 'successful' || status === 'delivered') approvalDecision = 'approved';
-    else if (status === 'rejected') approvalDecision = 'rejected';
-    else if (status === 'under_review' || status === 'submitted') {
-      /* leave blank */
-    } else if (isNegativeRecommendation(rec.decision)) {
+    if (status === 'successful' || status === 'delivered') {
+      approvalDecision = 'approved';
+    } else if (status === 'rejected' || ceoStatus.includes('reject')) {
       approvalDecision = 'rejected';
-    } else if (normalizeRecommendationDecision(rec.decision) === 'recommend') {
+    } else if (ceoStatus.includes('approv')) {
       approvalDecision = 'approved';
     }
 
@@ -711,9 +708,8 @@ const AidApplicationPreview = ({
   const ceoUiDecision =
     toRecommendationUiDecision(approval.decision) ||
     toRecommendationUiDecision(approvalDecision);
-  const ceoShowDetails =
-    ceoUiDecision === 'recommend' ||
-    (approvalEditable && !ceoUiDecision);
+  // Package / amount only after CEO picks Recommend — never prefilled from prior stages.
+  const ceoShowDetails = ceoUiDecision === 'recommend';
   const vulnAfter = vuln?.after_visit?.total;
   const vulnDeclared = vuln?.declared?.total;
 
@@ -1449,6 +1445,30 @@ const AidApplicationPreview = ({
                 </button>
               </div>
             ) : null}
+            <div className="aid-preview__inv-sign">
+              <div>
+                <span className="aid-preview__label">MEAL signature</span>
+                <span className="aid-preview__dotted">&nbsp;</span>
+              </div>
+              <div>
+                <span className="aid-preview__label">Name</span>
+                <span className="aid-preview__dotted">—</span>
+              </div>
+              <div>
+                <span className="aid-preview__label">Designation</span>
+                <span className="aid-preview__dotted">MEAL</span>
+              </div>
+              <div>
+                <span className="aid-preview__label">Date</span>
+                <span className="aid-preview__dotted">
+                  {formatDate(
+                    meal.locked_at ||
+                      meal.updated_at ||
+                      app?.investigation_recommendation?.meal_forwarded_at,
+                  )}
+                </span>
+              </div>
+            </div>
           </div>
 
           <SectionBar
@@ -1511,6 +1531,30 @@ const AidApplicationPreview = ({
                 No manager recommendation recorded yet.
               </p>
             )}
+            <div className="aid-preview__inv-sign">
+              <div>
+                <span className="aid-preview__label">Manager signature</span>
+                <span className="aid-preview__dotted">&nbsp;</span>
+              </div>
+              <div>
+                <span className="aid-preview__label">Name</span>
+                <span className="aid-preview__dotted">—</span>
+              </div>
+              <div>
+                <span className="aid-preview__label">Designation</span>
+                <span className="aid-preview__dotted">Program Manager</span>
+              </div>
+              <div>
+                <span className="aid-preview__label">Date</span>
+                <span className="aid-preview__dotted">
+                  {formatDate(
+                    app?.investigation_recommendation?.manager_forwarded_at ||
+                      app?.investigation_recommendation?.manager_recommendation
+                        ?.forwarded_at,
+                  )}
+                </span>
+              </div>
+            </div>
           </div>
 
           <SectionBar
@@ -1693,12 +1737,7 @@ const AidApplicationPreview = ({
               ) : (
                 <Lines
                   lines={3}
-                  text={
-                    approval.remarks ||
-                    app.ceo_remarks ||
-                    app.manager_remarks ||
-                    ''
-                  }
+                  text={approval.remarks || app.ceo_remarks || ''}
                 />
               )}
             </div>
@@ -1717,7 +1756,16 @@ const AidApplicationPreview = ({
                 <button
                   type="button"
                   className="aid-btn aid-btn--primary"
-                  disabled={approvalSaving || !onSaveApproval}
+                  disabled={
+                    approvalSaving ||
+                    !onSaveApproval ||
+                    !toRecommendationUiDecision(approval.decision)
+                  }
+                  title={
+                    !toRecommendationUiDecision(approval.decision)
+                      ? 'Select Recommend or Not Recommend first'
+                      : undefined
+                  }
                   onClick={() =>
                     onSaveApproval?.(buildApprovalSavePayload(true))
                   }
@@ -1729,21 +1777,41 @@ const AidApplicationPreview = ({
             ) : null}
           </div>
 
-          <div className="aid-preview__approval-foot">
-            <div className="aid-preview__sign-fields">
-              <div>
-                <span className="aid-preview__label">
-                  CEO / approver signature
-                </span>
-                <span className="aid-preview__dotted">&nbsp;</span>
-              </div>
-              <div>
-                <span className="aid-preview__label">Date</span>
-                <span className="aid-preview__dotted">
-                  {formatDate(app.approved_at || app.ceo_approved_at)}
-                </span>
-              </div>
+          <div className="aid-preview__inv-sign">
+            <div>
+              <span className="aid-preview__label">
+                CEO / approver signature
+              </span>
+              <span className="aid-preview__dotted">&nbsp;</span>
             </div>
+            <div>
+              <span className="aid-preview__label">Name</span>
+              <span className="aid-preview__dotted">
+                {dash(
+                  app.ceo_decided_by?.full_name ||
+                    app.ceo_decided_by?.name ||
+                    '',
+                )}
+              </span>
+            </div>
+            <div>
+              <span className="aid-preview__label">Designation</span>
+              <span className="aid-preview__dotted">CEO</span>
+            </div>
+            <div>
+              <span className="aid-preview__label">Date</span>
+              <span className="aid-preview__dotted">
+                {formatDate(
+                  approval.locked_at ||
+                    app.ceo_decided_at ||
+                    app.approved_at ||
+                    app.ceo_approved_at ||
+                    approval.updated_at,
+                )}
+              </span>
+            </div>
+          </div>
+          <div className="aid-preview__approval-foot">
             <div className="aid-preview__stamp">Office stamp</div>
           </div>
 

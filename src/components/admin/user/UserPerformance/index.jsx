@@ -463,20 +463,18 @@ const UserPerformance = () => {
             >
               My Performance
             </button>
-            {(hasDirectReports || primaryTab === 'team') && (
-              <button
-                type="button"
-                role="tab"
-                aria-selected={primaryTab === 'team'}
-                className={`perf-primary-tab${primaryTab === 'team' ? ' is-active' : ''}`}
-                onClick={goToTeamList}
-              >
-                Team
-                {teamTotalReports > 0 ? (
-                  <span className="perf-tab-count">{teamTotalReports}</span>
-                ) : null}
-              </button>
-            )}
+            <button
+              type="button"
+              role="tab"
+              aria-selected={primaryTab === 'team'}
+              className={`perf-primary-tab${primaryTab === 'team' ? ' is-active' : ''}`}
+              onClick={goToTeamList}
+            >
+              Team
+              {teamTotalReports > 0 ? (
+                <span className="perf-tab-count">{teamTotalReports}</span>
+              ) : null}
+            </button>
           </div>
 
           {showTeamList && (

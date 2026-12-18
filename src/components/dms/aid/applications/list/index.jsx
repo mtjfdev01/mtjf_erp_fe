@@ -32,6 +32,7 @@ import {
   AID_STATUS_OPTIONS,
   aidStatusTone,
   formatAidStatus,
+  formatAidStatusDescription,
   formatAidRequestType,
   formatAidProgramLabel,
 } from '../../aidConstants';
@@ -384,6 +385,7 @@ const AidApplicationsList = () => {
                         <td>
                           <span
                             className={`aid-status-pill aid-status-pill--${aidStatusTone(row.status)}`}
+                            title={formatAidStatusDescription(row.status)}
                           >
                             {formatAidStatus(row.status)}
                           </span>
