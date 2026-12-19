@@ -6,7 +6,7 @@ export const AID_STATUS_OPTIONS = [
   { value: 'under_review', label: 'Under review' },
   { value: 'verification_completed', label: 'Verification completed' },
   { value: 'manager_review', label: 'Manager Review' },
-  { value: 'rejected', label: 'Rejected' },
+  { value: 'rejected', label: 'Not Approved' },
   { value: 'out_of_area', label: 'Out of Area' },
   { value: 'meal_approval_required', label: 'MEAL Approval' },
   { value: 'ceo_approval_required', label: 'CEO approval required' },
@@ -28,7 +28,7 @@ export const AID_STATUS_DESCRIPTIONS = {
   ceo_approval_required: 'Awaiting CEO approval.',
   successful: 'Approved by CEO.',
   delivered: 'Aid delivered / closed successfully.',
-  rejected: 'Rejected (terminal).',
+  rejected: 'Not Approved (terminal).',
   out_of_area: 'Outside service area (terminal).',
 };
 
@@ -41,7 +41,7 @@ export const AID_ENTRY_STAGES = [
   { id: 'meal_approval', label: 'MEAL Approval', hint: 'With MEAL' },
   { id: 'pending_approval', label: 'Pending approval', hint: 'With CEO' },
   { id: 'approved', label: 'Approved', hint: 'This month' },
-  { id: 'returned', label: 'Returned', hint: 'Need correction' },
+  { id: 'returned', label: 'Not Approved', hint: 'Closed' },
 ];
 
 export function formatAidEntryStage(stage) {

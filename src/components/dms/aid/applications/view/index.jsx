@@ -1595,7 +1595,7 @@ const AidApplicationView = () => {
                             fontWeight: 600,
                           }}
                         >
-                          Application rejected by CEO — recommendation is locked and cannot be edited.
+                          Application not approved by CEO — recommendation is locked and cannot be edited.
                           {app.ceo_rejection_reason
                             ? ` (Reason: ${app.ceo_rejection_reason})`
                             : ''}
@@ -1737,7 +1737,7 @@ const AidApplicationView = () => {
                             }}
                           >
                             {status === 'rejected'
-                              ? 'Investigator rejected this case — you can change the recommendation and reopen / submit for MEAL approval.'
+                              ? 'Investigator marked this case Not Approved — you can change the recommendation and reopen / submit for MEAL approval.'
                               : 'You can overwrite the investigator recommendation before submitting for MEAL approval.'}
                           </p>
                         )}

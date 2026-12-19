@@ -1,4 +1,5 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
+import { createPortal } from 'react-dom';
 import axiosInstance from '../../../../utils/axios';
 import AidApplicationPreview from './AidApplicationPreview';
 import {
@@ -8,6 +9,106 @@ import {
   normalizeRationOptions,
   normalizeRecommendationDecision,
 } from './AidInvestigationPanel';
+
+const formatJourneyWhen = (value) => {
+  if (!value) return '';
+  try {
+    return new Date(value).toLocaleString('en-GB', {
+      day: '2-digit',
+      month: 'short',
+      year: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit',
+    });
+  } catch {
+    return String(value);
+  }
+};
+
+const actorName = (actor) => {
+  if (!actor || typeof actor !== 'object') return '';
+  const name = [actor.first_name, actor.last_name].filter(Boolean).join(' ').trim();
+  return name || actor.full_name || actor.name || actor.email || '';
+};
+
+const buildApplicationJourney = (app) => {
+  if (!app) return [];
+  const rec = app.investigation_recommendation || {};
+  const meal = app.meal_review || {};
+  const skipped =
+    rec.skipped_at_consideration === true ||
+    rec.verification_not_required === true ||
+    app.verification_checklist?._skipped_at_consideration === true;
+  const forwardTo = String(
+    rec.forward_to || app.verification_checklist?._forward_to || '',
+  ).toLowerCase();
+  const managerAt =
+    rec.manager_forwarded_at || rec.manager_recommendation?.forwarded_at;
+
+  const mealAt =
+    rec.meal_forwarded_at ||
+    meal.locked_at ||
+    (meal.verification_status || meal.recommendation_status
+      ? meal.updated_at
+      : null);
+
+  const ceoStatus = String(app.ceo_approval_status || '').toLowerCase();
+  const status = String(app.status || '').toLowerCase();
+  let ceoDetail = '';
+  if (ceoStatus === 'approved' || status === 'successful' || status === 'delivered') {
+    ceoDetail = 'Approved';
+  } else if (ceoStatus === 'rejected' || status === 'rejected') {
+    ceoDetail = 'Not Approved';
+  }
+
+  const steps = [
+    {
+      key: 'entered',
+      label: 'Data entered',
+      at: app.created_at,
+      by: actorName(app.created_by),
+    },
+    {
+      key: 'considered',
+      label: 'Considered',
+      at: app.considered_at,
+    },
+    {
+      key: 'investigated',
+      label: skipped ? 'Investigation skipped' : 'Investigated',
+      at: app.verified_at,
+      by: actorName(app.verified_by),
+    },
+    {
+      key: 'manager',
+      label:
+        skipped && !managerAt ? 'Manager review skipped' : 'Manager review',
+      at: managerAt || (skipped ? app.considered_at : null),
+      by: actorName(app.manager_forwarded_by),
+    },
+    {
+      key: 'meal',
+      label:
+        skipped && forwardTo === 'ceo' && !mealAt
+          ? 'MEAL review skipped'
+          : 'MEAL review',
+      at: mealAt || (skipped && forwardTo === 'ceo' ? app.considered_at : null),
+      by: actorName(app.meal_forwarded_by),
+    },
+    {
+      key: 'ceo',
+      label: 'CEO decision',
+      at: app.ceo_decided_at,
+      by: actorName(app.ceo_decided_by),
+      detail: ceoDetail,
+    },
+  ];
+
+  return steps.map((step) => ({
+    ...step,
+    done: Boolean(step.at || step.detail),
+  }));
+};
 
 /**
  * Full formal preview (AidApplicationPreview) in a popup.
@@ -31,6 +132,7 @@ const AidApplicationPreviewModal = ({
   const [error, setError] = useState('');
   const [mealSaving, setMealSaving] = useState(false);
   const [approvalSaving, setApprovalSaving] = useState(false);
+  const [historyOpen, setHistoryOpen] = useState(false);
 
   useEffect(() => {
     if (!open || !applicationId) {
@@ -40,6 +142,7 @@ const AidApplicationPreviewModal = ({
       setInvestigation({});
       setRecommendation(emptyRecommendation());
       setError('');
+      setHistoryOpen(false);
       return;
     }
 
@@ -134,6 +237,20 @@ const AidApplicationPreviewModal = ({
     };
   }, [open, applicationId]);
 
+  const journey = useMemo(() => buildApplicationJourney(app), [app]);
+
+  useEffect(() => {
+    if (!historyOpen) return undefined;
+    const onKey = (e) => {
+      if (e.key !== 'Escape') return;
+      e.preventDefault();
+      e.stopPropagation();
+      setHistoryOpen(false);
+    };
+    window.addEventListener('keydown', onKey, true);
+    return () => window.removeEventListener('keydown', onKey, true);
+  }, [historyOpen]);
+
   if (!open) return null;
 
   const investigationItems =
@@ -212,19 +329,29 @@ const AidApplicationPreviewModal = ({
     <div className="aid-rec-modal aid-preview-modal" role="dialog" aria-modal="true">
       <div className="aid-rec-modal__backdrop" onClick={onClose} />
       <div className="aid-rec-modal__panel aid-preview-modal__panel">
-        <header className="aid-rec-modal__head">
+        <header className="aid-rec-modal__head aid-preview-modal__head">
           <div>
             <h4>Application preview</h4>
             <p className="aid-rec-modal__meta">{appNo || '—'}</p>
           </div>
-          <button
-            type="button"
-            className="aid-rec-modal__x"
-            onClick={onClose}
-            aria-label="Close"
-          >
-            ×
-          </button>
+          <div className="aid-preview-modal__head-actions">
+            <button
+              type="button"
+              className="secondary-btn aid-preview-modal__history-btn"
+              disabled={!app}
+              onClick={() => setHistoryOpen(true)}
+            >
+              History
+            </button>
+            <button
+              type="button"
+              className="aid-rec-modal__x"
+              onClick={onClose}
+              aria-label="Close"
+            >
+              ×
+            </button>
+          </div>
         </header>
 
         <div className="aid-rec-modal__body aid-preview-modal__body">
@@ -279,6 +406,70 @@ const AidApplicationPreviewModal = ({
           ) : null}
         </footer>
       </div>
+
+      {historyOpen
+        ? createPortal(
+            <div
+              className="aid-history-modal no-print"
+              role="dialog"
+              aria-modal="true"
+              aria-label="Application history"
+            >
+              <div
+                className="aid-history-modal__backdrop"
+                onClick={() => setHistoryOpen(false)}
+              />
+              <div className="aid-history-modal__panel">
+                <header className="aid-history-modal__head">
+                  <div>
+                    <h4>History</h4>
+                    <p>{appNo || '—'}</p>
+                  </div>
+                  <button
+                    type="button"
+                    className="aid-history-modal__x"
+                    onClick={() => setHistoryOpen(false)}
+                    aria-label="Close history"
+                  >
+                    ×
+                  </button>
+                </header>
+                <ol className="aid-history-modal__list">
+                  {journey.map((step) => (
+                    <li
+                      key={step.key}
+                      className={`aid-history-modal__item${
+                        step.done ? ' is-done' : ' is-pending'
+                      }`}
+                    >
+                      <span className="aid-history-modal__dot" aria-hidden />
+                      <div>
+                        <strong>{step.label}</strong>
+                        {step.detail ? (
+                          <span
+                            className={`aid-history-modal__detail${
+                              step.detail === 'Not Approved' ? ' is-bad' : ''
+                            }`}
+                          >
+                            {step.detail}
+                          </span>
+                        ) : null}
+                        <span className="aid-history-modal__meta">
+                          {step.done
+                            ? [formatJourneyWhen(step.at), step.by]
+                                .filter(Boolean)
+                                .join(' · ') || 'Done'
+                            : 'Pending'}
+                        </span>
+                      </div>
+                    </li>
+                  ))}
+                </ol>
+              </div>
+            </div>,
+            document.body,
+          )
+        : null}
     </div>
   );
 };

@@ -10,6 +10,7 @@ import {
   hasAidPermission,
   isSuperAdmin,
   withAidProgramApiFilter,
+  filterAidProgramOptionsForUser,
 } from '../../../../../utils/permissions';
 import Navbar from '../../../../Navbar';
 import PageHeader from '../../../../common/PageHeader';
@@ -40,7 +41,7 @@ const CEO_PENDING = 'ceo_approval_required';
 const MEAL_PENDING = 'meal_approval_required';
 
 const STATUS_FILTERS = [
-  { value: '', label: 'All (not rejected)' },
+  { value: '', label: 'All (except Not Approved)' },
   { value: MEAL_PENDING, label: 'Awaiting MEAL approval' },
   { value: CEO_PENDING, label: 'Awaiting CEO approval' },
   { value: 'successful', label: 'CEO approved' },
@@ -116,11 +117,15 @@ const AidApprovalsList = () => {
   const programOptions = useMemo(
     () => [
       { value: 'all', label: 'All programs' },
-      ...AID_REQUEST_TYPES.filter(
-        (t) => !['cash', 'medical', 'other'].includes(t.value),
+      ...filterAidProgramOptionsForUser(
+        AID_REQUEST_TYPES.filter(
+          (t) => !['cash', 'medical', 'other'].includes(t.value),
+        ),
+        user,
+        permissions,
       ),
     ],
-    [],
+    [user, permissions],
   );
 
   const handleDateFilterChange = (key, value) => {
@@ -435,7 +440,7 @@ const AidApprovalsList = () => {
           <div className="aid-list-banner">
             Applications ready for approval (field verification completed{' '}
             <em>or</em> skipped at consideration) and{' '}
-            <strong>not rejected</strong>. Flow: Manager / MEAL → CEO. Cases
+            <strong>not marked Not Approved</strong>. Flow: Manager / MEAL → CEO. Cases
             marked <strong>Verification skipped</strong> were forwarded
             directly from Data Entry. Use the hourglass to open the case.
           </div>
@@ -459,7 +464,7 @@ const AidApprovalsList = () => {
                 onFilterChange={(k, v) =>
                   setTempFilters((p) => ({ ...p, [k]: v }))
                 }
-                placeholder="All (not rejected)"
+                placeholder="All (except Not Approved)"
               />
               <div className="filters-actions">
                 <SearchButton

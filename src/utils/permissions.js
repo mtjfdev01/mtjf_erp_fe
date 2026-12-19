@@ -50,6 +50,25 @@ export const getAidScopedProgram = (user, permissions) => {
   return null;
 };
 
+/** Program department (non–super-admin) does not see Health program applications. */
+export const programDepartmentHidesHealthAid = (user, permissions) => {
+  if (isSuperAdmin(permissions)) return false;
+  return String(user?.department || '').toLowerCase() === 'program';
+};
+
+export const filterAidProgramOptionsForUser = (
+  options = [],
+  user,
+  permissions,
+) => {
+  const scoped = getAidScopedProgram(user, permissions);
+  if (scoped) return options.filter((o) => o.value === scoped);
+  if (programDepartmentHidesHealthAid(user, permissions)) {
+    return options.filter((o) => o.value !== 'health');
+  }
+  return options;
+};
+
 /**
  * Merge department program scope into list/overview API params.
  * Does not override when already scoped; forces health for health users.
@@ -1283,6 +1302,8 @@ export default {
   isProgramDepartmentManager,
   getAidScopedProgram,
   withAidProgramApiFilter,
+  programDepartmentHidesHealthAid,
+  filterAidProgramOptionsForUser,
   getAccessibleModules,
   getModulePermissions,
   hasPermissionByPath,

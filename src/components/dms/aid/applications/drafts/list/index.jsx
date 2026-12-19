@@ -8,6 +8,7 @@ import {
   getAidScopedProgram,
   hasAidPermission,
   withAidProgramApiFilter,
+  filterAidProgramOptionsForUser,
 } from '../../../../../../utils/permissions';
 import Navbar from '../../../../../Navbar';
 import PageHeader from '../../../../../common/PageHeader';
@@ -228,7 +229,11 @@ const AidDraftsList = () => {
       }))
     : [
         { value: '', label: 'All programs' },
-        ...AID_REQUEST_TYPES_FOR_FILTER.map((t) => ({
+        ...filterAidProgramOptionsForUser(
+          AID_REQUEST_TYPES_FOR_FILTER,
+          user,
+          permissions,
+        ).map((t) => ({
           value: t.value,
           label: t.label,
         })),

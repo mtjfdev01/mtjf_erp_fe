@@ -11,6 +11,7 @@ import {
   isProgramDepartmentManager,
   isSuperAdmin,
   withAidProgramApiFilter,
+  filterAidProgramOptionsForUser,
 } from '../../../../../../utils/permissions';
 import Navbar from '../../../../../Navbar';
 import PageHeader from '../../../../../common/PageHeader';
@@ -261,11 +262,20 @@ const AidEntryApplicationsList = () => {
       { value: '', label: 'All programs' },
       ...AID_REQUEST_TYPES_FOR_FILTER,
     ];
-    if (!scopedProgram) return all;
+    if (!scopedProgram) {
+      return [
+        { value: '', label: 'All programs' },
+        ...filterAidProgramOptionsForUser(
+          AID_REQUEST_TYPES_FOR_FILTER,
+          user,
+          permissions,
+        ),
+      ];
+    }
     return AID_REQUEST_TYPES_FOR_FILTER.filter(
       (o) => o.value === scopedProgram,
     );
-  }, [scopedProgram]);
+  }, [scopedProgram, user, permissions]);
 
   useEffect(() => {
     if (!scopedProgram) return;

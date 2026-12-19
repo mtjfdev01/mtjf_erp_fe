@@ -1089,7 +1089,7 @@ const AidEntryApplicationView = () => {
                           fontWeight: 600,
                         }}
                       >
-                        Application rejected by CEO — recommendation is locked and cannot be edited.
+                        Application not approved by CEO — recommendation is locked and cannot be edited.
                         {app.ceo_rejection_reason
                           ? ` (Reason: ${app.ceo_rejection_reason})`
                           : ''}

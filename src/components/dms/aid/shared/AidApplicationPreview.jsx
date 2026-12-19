@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { FiLock, FiUnlock } from 'react-icons/fi';
 import mtjfLogo from '../../../../assets/mtjf_logo.png';
 import {
@@ -171,6 +172,15 @@ const dash = (v) => {
   return s || '—';
 };
 
+const actorDisplay = (actor) => {
+  if (!actor || typeof actor !== 'object') return '';
+  const name = [actor.first_name, actor.last_name]
+    .filter(Boolean)
+    .join(' ')
+    .trim();
+  return name || actor.full_name || actor.name || actor.email || '';
+};
+
 const formatDate = (d) => {
   if (!d) return '—';
   try {
@@ -224,6 +234,84 @@ const Cell = ({ label, children, span, valueClassName }) => (
     </span>
   </div>
 );
+
+/** Keep the existing grid when there is no photo; only then add the photo column. */
+const PreviewDetailsWithPhoto = ({ photoUrl, caption, children }) => {
+  const src = String(photoUrl || '').trim();
+  const [failed, setFailed] = useState(false);
+  const [viewerOpen, setViewerOpen] = useState(false);
+
+  useEffect(() => {
+    setFailed(false);
+    setViewerOpen(false);
+  }, [src]);
+
+  useEffect(() => {
+    if (!viewerOpen) return undefined;
+    const onKey = (e) => {
+      if (e.key !== 'Escape') return;
+      e.preventDefault();
+      e.stopPropagation();
+      setViewerOpen(false);
+    };
+    window.addEventListener('keydown', onKey, true);
+    return () => window.removeEventListener('keydown', onKey, true);
+  }, [viewerOpen]);
+
+  if (!src || failed) return children;
+
+  return (
+    <div className="aid-preview__with-photo">
+      {children}
+      <div className="aid-preview__person-photo">
+        <button
+          type="button"
+          className="aid-preview__person-photo-btn"
+          title="View photo"
+          aria-label={`View ${caption || 'photo'}`}
+          onClick={() => setViewerOpen(true)}
+        >
+          <img
+            src={src}
+            alt={caption || 'Photo'}
+            onError={() => setFailed(true)}
+          />
+        </button>
+        <span>{caption}</span>
+      </div>
+      {viewerOpen
+        ? createPortal(
+            <div
+              className="aid-photo-lightbox no-print"
+              role="dialog"
+              aria-modal="true"
+              aria-label={caption || 'Photo'}
+            >
+              <div
+                className="aid-photo-lightbox__backdrop"
+                onClick={() => setViewerOpen(false)}
+              />
+              <div className="aid-photo-lightbox__panel">
+                <header className="aid-photo-lightbox__head">
+                  <span>{caption || 'Photo'}</span>
+                  <button
+                    type="button"
+                    className="aid-photo-lightbox__x"
+                    onClick={() => setViewerOpen(false)}
+                    aria-label="Close photo"
+                  >
+                    ×
+                  </button>
+                </header>
+                <img src={src} alt={caption || 'Photo'} />
+              </div>
+            </div>,
+            document.body,
+          )
+        : null}
+    </div>
+  );
+};
 
 const SectionBar = ({ title, right, lockControl = null }) => (
   <div className="aid-preview__section-bar">
@@ -815,96 +903,108 @@ const AidApplicationPreview = ({
           </header>
 
           <SectionBar title="1. Applicant details" />
-          <div className="aid-preview__grid aid-preview__grid--3">
-            <Cell label="Applicant name">{dash(applicant.full_name)}</Cell>
-            <Cell label="CNIC no.">{dash(applicant.cnic)}</Cell>
-            <Cell label="Contact no.">{dash(applicant.phone)}</Cell>
-            <Cell label="Permanent address">
-              {dash(applicant.address)}
-            </Cell>
-            <Cell label="Current address">
-              {dash(applicant.current_address)}
-            </Cell>
-            <Cell label="Land Mark">
-              {dash(applicant.landmark || applicant.land_mark)}
-            </Cell>
-            <Cell label="City">{dash(applicant.city)}</Cell>
-            <Cell label="District / Province">
-              {[applicant.district || app.district, applicant.province || app.province]
-                .filter(Boolean)
-                .join(' / ') || '—'}
-            </Cell>
-            <Cell label="Relation to beneficiary">
-              {isSelf ? 'Self' : dash(app.writer_relation)}
-            </Cell>
-            <Cell label="Marital status">
-              {formatMaritalStatus(applicant.marital_status)}
-            </Cell>
-            <Cell label="Occupation">
-              {dash(applicant.occupation || applicant.literacy_category)}
-            </Cell>
-            <Cell label="Avg. monthly income (PKR)">
-              {money(applicant.monthly_income)}
-            </Cell>
-          </div>
+          <PreviewDetailsWithPhoto
+            photoUrl={applicant.photo_url}
+            caption={
+              isSelf ? 'Applicant / Beneficiary Photo' : 'Applicant Photo'
+            }
+          >
+            <div className="aid-preview__grid aid-preview__grid--3">
+              <Cell label="Applicant name">{dash(applicant.full_name)}</Cell>
+              <Cell label="CNIC no.">{dash(applicant.cnic)}</Cell>
+              <Cell label="Contact no.">{dash(applicant.phone)}</Cell>
+              <Cell label="Permanent address">
+                {dash(applicant.address)}
+              </Cell>
+              <Cell label="Current address">
+                {dash(applicant.current_address)}
+              </Cell>
+              <Cell label="Land Mark">
+                {dash(applicant.landmark || applicant.land_mark)}
+              </Cell>
+              <Cell label="City">{dash(applicant.city)}</Cell>
+              <Cell label="District / Province">
+                {[applicant.district || app.district, applicant.province || app.province]
+                  .filter(Boolean)
+                  .join(' / ') || '—'}
+              </Cell>
+              <Cell label="Relation to beneficiary">
+                {isSelf ? 'Self' : dash(app.writer_relation)}
+              </Cell>
+              <Cell label="Marital status">
+                {formatMaritalStatus(applicant.marital_status)}
+              </Cell>
+              <Cell label="Occupation">
+                {dash(applicant.occupation || applicant.literacy_category)}
+              </Cell>
+              <Cell label="Avg. monthly income (PKR)">
+                {money(applicant.monthly_income)}
+              </Cell>
+            </div>
+          </PreviewDetailsWithPhoto>
 
           <SectionBar
             title="2. Beneficiary details"
             right={isSelf ? 'Beneficiary is the applicant' : undefined}
           />
-          <div className="aid-preview__grid aid-preview__grid--3">
-            <Cell label="Beneficiary name">
-              {dash(beneficiary.full_name)}
-              {isSelf ? (
-                <span className="aid-preview__badge">Same as applicant</span>
-              ) : null}
-            </Cell>
-            <Cell label="CNIC / B-form no.">
-              {dash(beneficiary.cnic || beneficiary.b_form)}
-            </Cell>
-            <Cell label="Disability">
-              {beneficiary.has_disability
-                ? beneficiary.disability_type || 'Yes'
-                : beneficiary.has_disability === false
-                  ? 'No'
-                  : dash(formatVulnerability(beneficiary.vulnerability))}
-            </Cell>
-            <Cell label="Current address">
-              {dash(beneficiary.current_address)}
-            </Cell>
-            <Cell label="Land Mark">
-              {dash(beneficiary.landmark || beneficiary.land_mark)}
-            </Cell>
-            <Cell label="Residence type">
-              {housing || 'Not recorded'}
-            </Cell>
-            <Cell label="Monthly rent (PKR)">{money(rent)}</Cell>
-            <Cell label="Other property / area">
-              {dash(
-                beneficiary.property_details ||
-                  beneficiary.property_type ||
-                  beneficiary.property_area ||
-                  'None',
-              )}
-            </Cell>
-            <Cell label="Earning from property (PKR)">
-              {money(
-                beneficiary.property_income ||
-                  beneficiary.total_property_earning,
-              )}
-            </Cell>
-            <Cell label="Vehicle">
-              {yn(beneficiary.has_vehicle)}
-            </Cell>
-            <Cell label="Livestock">
-              {livestock
-                ? livestock.replace(/^Livestock:\s*/i, '')
-                : '—'}
-            </Cell>
-            <Cell label="Dependents / children">
-              {`${dependentsCount} / ${childrenCount}`}
-            </Cell>
-          </div>
+          <PreviewDetailsWithPhoto
+            photoUrl={isSelf ? '' : beneficiary.photo_url}
+            caption="Beneficiary Photo"
+          >
+            <div className="aid-preview__grid aid-preview__grid--3">
+              <Cell label="Beneficiary name">
+                {dash(beneficiary.full_name)}
+                {isSelf ? (
+                  <span className="aid-preview__badge">Same as applicant</span>
+                ) : null}
+              </Cell>
+              <Cell label="CNIC / B-form no.">
+                {dash(beneficiary.cnic || beneficiary.b_form)}
+              </Cell>
+              <Cell label="Disability">
+                {beneficiary.has_disability
+                  ? beneficiary.disability_type || 'Yes'
+                  : beneficiary.has_disability === false
+                    ? 'No'
+                    : dash(formatVulnerability(beneficiary.vulnerability))}
+              </Cell>
+              <Cell label="Current address">
+                {dash(beneficiary.current_address)}
+              </Cell>
+              <Cell label="Land Mark">
+                {dash(beneficiary.landmark || beneficiary.land_mark)}
+              </Cell>
+              <Cell label="Residence type">
+                {housing || 'Not recorded'}
+              </Cell>
+              <Cell label="Monthly rent (PKR)">{money(rent)}</Cell>
+              <Cell label="Other property / area">
+                {dash(
+                  beneficiary.property_details ||
+                    beneficiary.property_type ||
+                    beneficiary.property_area ||
+                    'None',
+                )}
+              </Cell>
+              <Cell label="Earning from property (PKR)">
+                {money(
+                  beneficiary.property_income ||
+                    beneficiary.total_property_earning,
+                )}
+              </Cell>
+              <Cell label="Vehicle">
+                {yn(beneficiary.has_vehicle)}
+              </Cell>
+              <Cell label="Livestock">
+                {livestock
+                  ? livestock.replace(/^Livestock:\s*/i, '')
+                  : '—'}
+              </Cell>
+              <Cell label="Dependents / children">
+                {`${dependentsCount} / ${childrenCount}`}
+              </Cell>
+            </div>
+          </PreviewDetailsWithPhoto>
 
           <SectionBar
             title="3. Family details"
@@ -1309,6 +1409,94 @@ const AidApplicationPreview = ({
           </div>
 
           <SectionBar
+            title="Manager Recommendation"
+            right="Program manager decision"
+          />
+          <div className="aid-preview__meal aid-preview__manager-rec">
+            {managerRec ? (
+              <>
+                <div className="aid-preview__cell aid-preview__decision">
+                  <span className="aid-preview__label">Recommendation</span>
+                  <span className="aid-preview__checks">
+                    <Check
+                      label="Recommend"
+                      checked={
+                        !!managerDecision &&
+                        managerDecision !== 'not_recommend'
+                      }
+                    />
+                    <Check
+                      label="Not Recommend"
+                      checked={managerDecision === 'not_recommend'}
+                    />
+                  </span>
+                </div>
+                {isRationApp ? (
+                  <div className="aid-preview__cell aid-preview__decision">
+                    <span className="aid-preview__label">Package</span>
+                    <span className="aid-preview__checks">
+                      {AID_RATION_REC_OPTIONS.map((opt) => (
+                        <Check
+                          key={opt.value}
+                          label={opt.label}
+                          checked={managerRationOpts.includes(opt.value)}
+                        />
+                      ))}
+                    </span>
+                  </div>
+                ) : (
+                  <div className="aid-preview__grid aid-preview__grid--2">
+                    <Cell label="Amount (PKR)">
+                      {managerDecision === 'not_recommend'
+                        ? '—'
+                        : money(managerRec.amount)}
+                    </Cell>
+                    <Cell label="Period">
+                      {managerDecision === 'not_recommend'
+                        ? '—'
+                        : periodLabel(managerRec.period_months)}
+                    </Cell>
+                  </div>
+                )}
+                <div className="aid-preview__block">
+                  <span className="aid-preview__label">Remarks</span>
+                  <Lines lines={3} text={managerRec.remarks || ''} />
+                </div>
+              </>
+            ) : (
+              <p className="aid-preview__empty-note">
+                No manager recommendation recorded yet.
+              </p>
+            )}
+            <div className="aid-preview__inv-sign">
+              <div>
+                <span className="aid-preview__label">Manager signature</span>
+                <span className="aid-preview__dotted">&nbsp;</span>
+              </div>
+              <div>
+                <span className="aid-preview__label">Name</span>
+                <span className="aid-preview__dotted">
+                  {dash(actorDisplay(app.manager_forwarded_by))}
+                </span>
+              </div>
+              <div>
+                <span className="aid-preview__label">Designation</span>
+                <span className="aid-preview__dotted">Program Manager</span>
+              </div>
+              <div>
+                <span className="aid-preview__label">Date</span>
+                <span className="aid-preview__dotted">
+                  {formatDate(
+                    app?.investigation_recommendation?.manager_forwarded_at ||
+                      app?.investigation_recommendation?.manager_recommendation
+                        ?.forwarded_at,
+                  )}
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <SectionBar
             title="MEAL"
             right="Monitoring, evaluation & learning"
             lockControl={
@@ -1452,7 +1640,9 @@ const AidApplicationPreview = ({
               </div>
               <div>
                 <span className="aid-preview__label">Name</span>
-                <span className="aid-preview__dotted">—</span>
+                <span className="aid-preview__dotted">
+                  {dash(actorDisplay(app.meal_forwarded_by))}
+                </span>
               </div>
               <div>
                 <span className="aid-preview__label">Designation</span>
@@ -1465,92 +1655,6 @@ const AidApplicationPreview = ({
                     meal.locked_at ||
                       meal.updated_at ||
                       app?.investigation_recommendation?.meal_forwarded_at,
-                  )}
-                </span>
-              </div>
-            </div>
-          </div>
-
-          <SectionBar
-            title="Manager Recommendation"
-            right="Program manager decision"
-          />
-          <div className="aid-preview__meal aid-preview__manager-rec">
-            {managerRec ? (
-              <>
-                <div className="aid-preview__cell aid-preview__decision">
-                  <span className="aid-preview__label">Recommendation</span>
-                  <span className="aid-preview__checks">
-                    <Check
-                      label="Recommend"
-                      checked={
-                        !!managerDecision &&
-                        managerDecision !== 'not_recommend'
-                      }
-                    />
-                    <Check
-                      label="Not Recommend"
-                      checked={managerDecision === 'not_recommend'}
-                    />
-                  </span>
-                </div>
-                {isRationApp ? (
-                  <div className="aid-preview__cell aid-preview__decision">
-                    <span className="aid-preview__label">Package</span>
-                    <span className="aid-preview__checks">
-                      {AID_RATION_REC_OPTIONS.map((opt) => (
-                        <Check
-                          key={opt.value}
-                          label={opt.label}
-                          checked={managerRationOpts.includes(opt.value)}
-                        />
-                      ))}
-                    </span>
-                  </div>
-                ) : (
-                  <div className="aid-preview__grid aid-preview__grid--2">
-                    <Cell label="Amount (PKR)">
-                      {managerDecision === 'not_recommend'
-                        ? '—'
-                        : money(managerRec.amount)}
-                    </Cell>
-                    <Cell label="Period">
-                      {managerDecision === 'not_recommend'
-                        ? '—'
-                        : periodLabel(managerRec.period_months)}
-                    </Cell>
-                  </div>
-                )}
-                <div className="aid-preview__block">
-                  <span className="aid-preview__label">Remarks</span>
-                  <Lines lines={3} text={managerRec.remarks || ''} />
-                </div>
-              </>
-            ) : (
-              <p className="aid-preview__empty-note">
-                No manager recommendation recorded yet.
-              </p>
-            )}
-            <div className="aid-preview__inv-sign">
-              <div>
-                <span className="aid-preview__label">Manager signature</span>
-                <span className="aid-preview__dotted">&nbsp;</span>
-              </div>
-              <div>
-                <span className="aid-preview__label">Name</span>
-                <span className="aid-preview__dotted">—</span>
-              </div>
-              <div>
-                <span className="aid-preview__label">Designation</span>
-                <span className="aid-preview__dotted">Program Manager</span>
-              </div>
-              <div>
-                <span className="aid-preview__label">Date</span>
-                <span className="aid-preview__dotted">
-                  {formatDate(
-                    app?.investigation_recommendation?.manager_forwarded_at ||
-                      app?.investigation_recommendation?.manager_recommendation
-                        ?.forwarded_at,
                   )}
                 </span>
               </div>
@@ -1787,11 +1891,7 @@ const AidApplicationPreview = ({
             <div>
               <span className="aid-preview__label">Name</span>
               <span className="aid-preview__dotted">
-                {dash(
-                  app.ceo_decided_by?.full_name ||
-                    app.ceo_decided_by?.name ||
-                    '',
-                )}
+                {dash(actorDisplay(app.ceo_decided_by))}
               </span>
             </div>
             <div>

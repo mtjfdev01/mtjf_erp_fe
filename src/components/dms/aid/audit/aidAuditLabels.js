@@ -7,7 +7,7 @@ export const AID_AUDIT_ACTION_LABELS = {
   marked_incomplete: 'Marked incomplete',
   marked_out_of_area: 'Marked Out of Area',
   resumed: 'Resumed to verification',
-  rejected: 'Rejected',
+  rejected: 'Not Approved',
   verified: 'Investigation verified',
   verification_completed: 'Verification completed',
   verification_not_required: 'Verification not required',

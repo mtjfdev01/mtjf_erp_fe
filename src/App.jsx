@@ -138,7 +138,7 @@ import ResumeCollectionView from './components/admin/hr/resume_collection/view';
 import { OnlineDonationsList, ViewOnlineDonation, UpdateOnlineDonation } from './components/dms/donations/online_donations/index';
 import PendingAllotmentsList from './components/dms/donations/allotments/pending';
 import { DonorsList, RegisterDonor, ViewDonor, EditDonor, OrganizationsList, AddOrganization, ViewOrganization, EditOrganization, CsrPocsList, VolunteersList, RegisterVolunteer, ViewVolunteer, EditVolunteer, SurveysList, AddSurvey, ViewSurvey, EditSurvey, SurveyReport, FillSurvey, EventsList, AddEvent, EditEvent, ViewEvent, CampaignsList, AddCampaign, EditCampaign, ViewCampaign, AppealsList, AddAppeal, EditAppeal, ViewAppeal } from './components/dms';
-import AidApplicationsList from './components/dms/aid/applications/list';
+import AidApplicationsList from './components/dms/aid/applications/list/index.jsx';
 import AidApprovalsList from './components/dms/aid/applications/approvals';
 import AidWelfareOverview from './components/dms/aid/overview';
 import AidApplicationAdd from './components/dms/aid/applications/add';

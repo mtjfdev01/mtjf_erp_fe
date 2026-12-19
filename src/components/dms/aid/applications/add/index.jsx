@@ -10,7 +10,10 @@ import {
 import { toast } from 'react-toastify';
 import axiosInstance from '../../../../../utils/axios';
 import { useAuth } from '../../../../../context/AuthContext';
-import { getAidScopedProgram } from '../../../../../utils/permissions';
+import {
+  getAidScopedProgram,
+  filterAidProgramOptionsForUser,
+} from '../../../../../utils/permissions';
 import Navbar from '../../../../Navbar';
 import PageHeader from '../../../../common/PageHeader';
 import FormInput from '../../../../common/FormInput';
@@ -685,9 +688,15 @@ const AidApplicationAddInner = () => {
   const { user, permissions } = useAuth();
   const scopedProgram = getAidScopedProgram(user, permissions);
   const programOptions = useMemo(() => {
-    if (!scopedProgram) return AID_REQUEST_TYPES;
+    if (!scopedProgram) {
+      return filterAidProgramOptionsForUser(
+        AID_REQUEST_TYPES,
+        user,
+        permissions,
+      );
+    }
     return AID_REQUEST_TYPES.filter((o) => o.value === scopedProgram);
-  }, [scopedProgram]);
+  }, [scopedProgram, user, permissions]);
   const { id: editIdParam } = useParams();
   const editId = editIdParam ? Number(editIdParam) : null;
   const isEdit = Number.isFinite(editId) && editId > 0;
