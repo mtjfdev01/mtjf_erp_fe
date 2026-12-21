@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { FiEye } from 'react-icons/fi';
 import axiosInstance from '../../../../utils/axios';
 import { useAuth } from '../../../../context/AuthContext';
@@ -72,6 +72,9 @@ const formatDate = (value) => {
 
 const OperationalQueriesList = () => {
   const { user } = useAuth();
+  const [searchParams] = useSearchParams();
+  const initiativeId =
+    searchParams.get('initiative_id') || searchParams.get('system') || '';
   const { filtersOpen, toggleFilters } = useFiltersPanel();
   const [rows, setRows] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -95,8 +98,9 @@ const OperationalQueriesList = () => {
       ...(appliedFilters.search?.trim()
         ? { search: appliedFilters.search.trim() }
         : {}),
+      ...(initiativeId ? { initiative_id: initiativeId } : {}),
     }),
-    [appliedFilters, currentPage, pageSize],
+    [appliedFilters, currentPage, pageSize, initiativeId],
   );
 
   const fetchRows = async () => {
@@ -155,6 +159,12 @@ const OperationalQueriesList = () => {
 
         <div className="list-content">
           {error && <div className="status-message status-message--error">{error}</div>}
+          {initiativeId ? (
+            <div className="status-message">
+              Showing queries linked to initiative / system #{initiativeId}.{' '}
+              <Link to="/dms/operational-queries/list">Show all queries</Link>
+            </div>
+          ) : null}
 
           <CollapsibleFilters open={filtersOpen}>
             <div className="filters-section">

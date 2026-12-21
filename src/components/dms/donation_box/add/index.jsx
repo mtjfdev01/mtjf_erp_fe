@@ -481,8 +481,10 @@ const AddDonationBox = () => {
             </div>
           </div>
 
-          <div className="form-section">
-            <h3 className="form-section-heading">Box GPS coordinates (optional)</h3>
+          <details className="form-section form-section--collapse">
+            <summary className="form-section-heading form-section-heading--collapse">
+              Box GPS coordinates (optional)
+            </summary>
             <p style={{ margin: '0 0 12px', fontSize: '13px', color: '#64748b' }}>
               Optional. If you save a pin, collections must be within the margin (default {DEFAULT_COLLECTION_RADIUS_METERS}m). Skip to allow collection from anywhere.
             </p>
@@ -515,7 +517,7 @@ const AddDonationBox = () => {
               axiosInstance={axiosInstance}
               disabled={isSubmitting}
             />
-          </div>
+          </details>
 
           <div className="form-actions">
             <button 

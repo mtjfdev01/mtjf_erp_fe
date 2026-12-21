@@ -71,6 +71,7 @@ const COMPLAINT_MODULE_KEYS = new Set(['tickets', 'complaints']);
 
 const TASKS_LIST_PATH = '/tasks/list';
 const TASKS_DASHBOARD_PATH = '/tasks/dashboard';
+const INITIATIVES_PATH = '/initiatives';
 const TIMESHEETS_PATH = '/timesheets';
 const TIMESHEETS_DASHBOARD_PATH = '/timesheets/dashboard';
 const COMPLAINTS_LIST_PATH = '/tickets/list';
@@ -204,6 +205,13 @@ const buildUnifiedTaskingGroup = (user, permissions) => {
         icon: FiBarChart2,
       },
       {
+        label: 'Initiatives',
+        path: INITIATIVES_PATH,
+        type: 'list',
+        module: 'tasks',
+        icon: FiFlag,
+      },
+      {
         label: 'My Timesheets',
         path: TIMESHEETS_PATH,
         type: 'list',
@@ -267,6 +275,13 @@ const buildSuperAdminTaskingGroup = () => ({
       type: 'list',
       module: 'tasks',
       icon: FiBarChart2,
+    },
+    {
+      label: 'Initiatives',
+      path: INITIATIVES_PATH,
+      type: 'list',
+      module: 'tasks',
+      icon: FiFlag,
     },
     {
       label: 'My Timesheets',

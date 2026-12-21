@@ -186,7 +186,12 @@ import AddDonationBoxDonation from './components/dms/donations/donation_box/add'
 import DonationBoxDonationsList from './components/dms/donations/donation_box/list';
 import ViewDonationBoxDonation from './components/dms/donations/donation_box/view';
 import DmsTodosPage from './components/dms/todos/list';
-import { TimesheetsPage, TimesheetsDashboard } from './components/timesheets';
+import {
+  TimesheetsPage,
+  TimesheetsDashboard,
+  InitiativesPage,
+  InitiativesDashboard,
+} from './components/timesheets';
 import FundRaising from './components/dms/fund_raising';
 import ReconciliationList from './components/dms/reconciliation/list';
 import ReconciliationAdd from './components/dms/reconciliation/add';
@@ -863,6 +868,8 @@ const App = () => {
                                 <Route path="/tasks/receipt/:id" element={<TaskReceipt />} />
 
                                 {/* Timesheets — employee work logs + manager dashboard */}
+                                <Route path="/initiatives/dashboard" element={<InitiativesDashboard />} />
+                                <Route path="/initiatives" element={<InitiativesPage />} />
                                 <Route path="/timesheets/dashboard" element={<TimesheetsDashboard />} />
                                 <Route path="/timesheets" element={<TimesheetsPage />} />
 

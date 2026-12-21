@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { FiMic, FiMicOff } from 'react-icons/fi';
 import SpeechRecognition, { useSpeechRecognition } from 'react-speech-recognition';
 import axiosInstance from '../../utils/axios';
@@ -46,6 +47,9 @@ const emptyForm = (prefill = {}) => {
   const today = todayYmdPkt();
   return {
     description: prefill.description || '',
+    item: prefill.item || '',
+    task_id: prefill.task_id || '',
+    query_id: prefill.query_id || '',
     start_date: prefill.start_date || today,
     end_date: prefill.end_date || today,
     start_time:
@@ -56,15 +60,37 @@ const emptyForm = (prefill = {}) => {
   };
 };
 
-const formatDurationPreview = (startDate, startTime, endDate, endTime) => {
+const durationMinutes = (startDate, startTime, endDate, endTime) => {
   const start = combineDateAndTime(startDate, startTime);
   const end = combineDateAndTime(endDate, endTime);
-  if (!start || !end || end <= start) return '—';
-  const seconds = Math.round((end - start) / 1000);
-  const h = Math.floor(seconds / 3600);
-  const m = Math.floor((seconds % 3600) / 60);
+  if (!start || !end) return null;
+  return Math.round((end - start) / 60000);
+};
+
+const formatDurationPreview = (startDate, startTime, endDate, endTime) => {
+  const minutes = durationMinutes(startDate, startTime, endDate, endTime);
+  if (minutes == null || minutes <= 0) return '—';
+  const h = Math.floor(minutes / 60);
+  const m = minutes % 60;
   if (h > 0) return `${h}h ${m}m`;
   return `${m}m`;
+};
+
+const readRecent = () => {
+  try {
+    return JSON.parse(localStorage.getItem('ts_recent_initiatives') || '[]');
+  } catch {
+    return [];
+  }
+};
+
+const rememberRecent = (id) => {
+  try {
+    const next = [String(id), ...readRecent().filter((item) => String(item) !== String(id))].slice(0, 3);
+    localStorage.setItem('ts_recent_initiatives', JSON.stringify(next));
+  } catch {
+    /* ignore */
+  }
 };
 
 /**
@@ -75,7 +101,15 @@ const LogTimeForm = ({ open, onClose, onSaved, editEntry = null }) => {
   const [form, setForm] = useState(() => emptyForm());
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
+  const [initiatives, setInitiatives] = useState([]);
+  const [tasks, setTasks] = useState([]);
+  const [queries, setQueries] = useState([]);
   const dictationBaseRef = useRef('');
+
+  const selectedItem = useMemo(() => {
+    if (form.item === 'general') return { id: 'general', type: 'general' };
+    return initiatives.find((item) => String(item.id) === String(form.item)) || null;
+  }, [form.item, initiatives]);
 
   const {
     transcript,
@@ -89,8 +123,19 @@ const LogTimeForm = ({ open, onClose, onSaved, editEntry = null }) => {
     if (editEntry) {
       const started = new Date(editEntry.started_at);
       const ended = new Date(editEntry.ended_at);
+      const item =
+        editEntry.work_scope === 'general'
+          ? 'general'
+          : editEntry.initiative_id
+            ? String(editEntry.initiative_id)
+            : '';
       setForm({
         description: editEntry.description || '',
+        item,
+        task_id: editEntry.task_id ? String(editEntry.task_id) : '',
+        query_id: editEntry.operational_query_id
+          ? String(editEntry.operational_query_id)
+          : '',
         start_date: toDateKey(started),
         end_date: toDateKey(ended),
         start_time: toTimeValue(started),
@@ -113,6 +158,55 @@ const LogTimeForm = ({ open, onClose, onSaved, editEntry = null }) => {
     }
   }, [open, listening]);
 
+  useEffect(() => {
+    if (!open) return undefined;
+    let cancelled = false;
+    axiosInstance
+      .get('/initiatives/options')
+      .then((res) => {
+        if (!cancelled) setInitiatives(res.data?.data || []);
+      })
+      .catch(() => {
+        if (!cancelled) setInitiatives([]);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [open]);
+
+  useEffect(() => {
+    if (!open || !selectedItem || selectedItem.type === 'general') {
+      setTasks([]);
+      setQueries([]);
+      return undefined;
+    }
+    let cancelled = false;
+    if (selectedItem.type === 'new_initiative') {
+      axiosInstance
+        .get(`/initiatives/${selectedItem.id}/tasks`)
+        .then((res) => {
+          if (!cancelled) setTasks(res.data?.data || []);
+        })
+        .catch(() => {
+          if (!cancelled) setTasks([]);
+        });
+      setQueries([]);
+    } else if (selectedItem.type === 'ongoing_system') {
+      axiosInstance
+        .get(`/initiatives/${selectedItem.id}/open-queries`)
+        .then((res) => {
+          if (!cancelled) setQueries(res.data?.data || []);
+        })
+        .catch(() => {
+          if (!cancelled) setQueries([]);
+        });
+      setTasks([]);
+    }
+    return () => {
+      cancelled = true;
+    };
+  }, [open, selectedItem]);
+
   // Stream voice transcript into description while listening
   useEffect(() => {
     if (!listening) return;
@@ -133,6 +227,24 @@ const LogTimeForm = ({ open, onClose, onSaved, editEntry = null }) => {
         form.end_time,
       ),
     [form.start_date, form.start_time, form.end_date, form.end_time],
+  );
+
+  const minutes = durationMinutes(
+    form.start_date,
+    form.start_time,
+    form.end_date,
+    form.end_time,
+  );
+
+  const loggableItems = useMemo(
+    () =>
+      initiatives.filter((item) => {
+        if (String(item.id) === String(form.item)) return true;
+        if (item.type === 'new_initiative') return item.status !== 'Done';
+        if (item.type === 'ongoing_system') return item.status !== 'Retired';
+        return true;
+      }),
+    [initiatives, form.item],
   );
 
   const toggleMic = () => {
@@ -161,7 +273,16 @@ const LogTimeForm = ({ open, onClose, onSaved, editEntry = null }) => {
     if (listening) SpeechRecognition.stopListening();
 
     const description = String(form.description || '').trim();
-    if (!description) {
+    const legacyEdit = Boolean(editEntry?.id) && !editEntry?.work_scope && !editEntry?.initiative_id;
+    if (!form.item && !legacyEdit) {
+      setError('Select the initiative or system this time was spent on.');
+      return;
+    }
+    if (!legacyEdit && description.length < 15) {
+      setError('Write a description of at least 15 characters.');
+      return;
+    }
+    if (legacyEdit && !description) {
       setError('Description is required.');
       return;
     }
@@ -180,12 +301,37 @@ const LogTimeForm = ({ open, onClose, onSaved, editEntry = null }) => {
       setError('End time must be after start time.');
       return;
     }
+    const minutes = Math.round((endedAt - startedAt) / 60000);
+    if (!legacyEdit && minutes > 12 * 60) {
+      setError('One entry cannot be longer than 12 hours.');
+      return;
+    }
 
     const payload = {
       description,
       started_at: startedAt.toISOString(),
       ended_at: endedAt.toISOString(),
     };
+    if (form.item === 'general') {
+      payload.work_scope = 'general';
+      payload.initiative_id = null;
+      payload.task_id = null;
+      payload.operational_query_id = null;
+      rememberRecent('general');
+    } else if (form.item) {
+      payload.work_scope =
+        selectedItem?.type === 'ongoing_system' ? 'ongoing' : 'new';
+      payload.initiative_id = Number(form.item);
+      payload.task_id =
+        selectedItem?.type === 'new_initiative' && form.task_id
+          ? Number(form.task_id)
+          : null;
+      payload.operational_query_id =
+        selectedItem?.type === 'ongoing_system' && form.query_id
+          ? Number(form.query_id)
+          : null;
+      rememberRecent(form.item);
+    }
 
     setSaving(true);
     try {
@@ -216,6 +362,149 @@ const LogTimeForm = ({ open, onClose, onSaved, editEntry = null }) => {
             {error}
           </div>
         ) : null}
+
+        <div className="timesheet-log-form__work">
+          <div className="timesheet-log-form__work-main">
+            <div className="timesheet-log-form__label-row">
+              <label className="form-label" htmlFor="initiative_item">
+                Initiative / System <span className="timesheet-log-form__req">*</span>
+              </label>
+              {selectedItem?.type === 'new_initiative' ? (
+                <span className="timesheet-log-form__badge timesheet-log-form__badge--new">
+                  New initiative
+                </span>
+              ) : null}
+              {selectedItem?.type === 'ongoing_system' ? (
+                <span className="timesheet-log-form__badge timesheet-log-form__badge--ongoing">
+                  Ongoing system
+                </span>
+              ) : null}
+              {selectedItem?.type === 'general' ? (
+                <span className="timesheet-log-form__badge">General</span>
+              ) : null}
+            </div>
+            <select
+              id="initiative_item"
+              className="form-control"
+              value={form.item}
+              onChange={(e) =>
+                setForm((prev) => ({
+                  ...prev,
+                  item: e.target.value,
+                  task_id: '',
+                  query_id: '',
+                }))
+              }
+            >
+              <option value="">Select initiative or system…</option>
+              {(() => {
+                const recent = readRecent()
+                  .map((id) =>
+                    id === 'general'
+                      ? { id: 'general', title: 'General / Admin (meetings, admin, other)' }
+                      : loggableItems.find((item) => String(item.id) === String(id)),
+                  )
+                  .filter(Boolean);
+                if (!recent.length) return null;
+                return (
+                  <optgroup label="Recent">
+                    {recent.map((item) => (
+                      <option key={`recent-${item.id}`} value={item.id}>
+                        {item.title}
+                      </option>
+                    ))}
+                  </optgroup>
+                );
+              })()}
+              {loggableItems.some((item) => item.type === 'new_initiative') ? (
+                <optgroup label="New initiatives">
+                  {loggableItems
+                    .filter((item) => item.type === 'new_initiative')
+                    .map((item) => (
+                      <option key={item.id} value={item.id}>
+                        {item.title}
+                      </option>
+                    ))}
+                </optgroup>
+              ) : null}
+              {loggableItems.some((item) => item.type === 'ongoing_system') ? (
+                <optgroup label="Ongoing systems">
+                  {loggableItems
+                    .filter((item) => item.type === 'ongoing_system')
+                    .map((item) => (
+                      <option key={item.id} value={item.id}>
+                        {item.title}
+                      </option>
+                    ))}
+                </optgroup>
+              ) : null}
+              <optgroup label="Other">
+                <option value="general">General / Admin (meetings, admin, other)</option>
+              </optgroup>
+            </select>
+            <p className="timesheet-log-form__hint">
+              {!selectedItem
+                ? 'Pick what this time was spent on.'
+                : selectedItem.type === 'new_initiative'
+                  ? "Hours count towards this initiative's progress."
+                  : selectedItem.type === 'ongoing_system'
+                    ? 'Hours count as support time for this system.'
+                    : "Use only when the work isn't for any initiative or system."}
+            </p>
+          </div>
+          {selectedItem?.type === 'new_initiative' ? (
+            <label className="form-label" htmlFor="initiative_task">
+              Task
+              <select
+                id="initiative_task"
+                className="form-control"
+                value={form.task_id}
+                onChange={(e) =>
+                  setForm((prev) => ({ ...prev, task_id: e.target.value }))
+                }
+              >
+                <option value="">No specific task</option>
+                {tasks.map((task) => (
+                  <option key={task.id} value={task.id}>
+                    #{task.id} · {task.title}
+                  </option>
+                ))}
+              </select>
+              <span className="timesheet-log-form__hint">
+                Optional. Only this initiative&apos;s tasks are listed.
+              </span>
+            </label>
+          ) : null}
+          {selectedItem?.type === 'ongoing_system' ? (
+            <label className="form-label" htmlFor="initiative_query">
+              Query #
+              <select
+                id="initiative_query"
+                className="form-control"
+                value={form.query_id}
+                onChange={(e) =>
+                  setForm((prev) => ({ ...prev, query_id: e.target.value }))
+                }
+              >
+                <option value="">Routine work / no query</option>
+                {queries.map((query) => (
+                  <option key={query.id} value={query.id}>
+                    #{query.id} · {query.title}
+                    {query.waiting_on_vendor ? ' (with vendor)' : ''}
+                  </option>
+                ))}
+              </select>
+              <span className="timesheet-log-form__hint">
+                Optional. Not listed?{' '}
+                <Link
+                  to={`/dms/operational-queries/add?initiative_id=${selectedItem.id}`}
+                >
+                  Log a new query
+                </Link>
+              </span>
+            </label>
+          ) : null}
+        </div>
 
         <div className="timesheet-log-form__desc">
           <div className="timesheet-log-form__desc-head">
@@ -310,6 +599,11 @@ const LogTimeForm = ({ open, onClose, onSaved, editEntry = null }) => {
 
         <p className="timesheet-log-form__duration">
           Duration: <strong>{durationPreview}</strong>
+          {minutes != null && minutes > 240 ? (
+            <span className="timesheet-log-form__warn">
+              Over 4 hours in one entry. Consider splitting it by task so the work is visible.
+            </span>
+          ) : null}
         </p>
 
         <div className="timesheet-log-form__actions">

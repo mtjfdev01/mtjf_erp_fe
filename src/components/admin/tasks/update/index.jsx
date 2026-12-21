@@ -24,6 +24,7 @@ import TaskPendingAttachments, {
   uploadPendingTaskAttachments,
 } from '../shared/TaskPendingAttachments';
 import MovAssignmentPicker from '../shared/MovAssignmentPicker';
+import InitiativeSelect from '../shared/InitiativeSelect';
 import '../../../../styles/variables.css';
 import './index.css';
 
@@ -451,6 +452,7 @@ const UpdateTask = ({
     approval_due_date: '',
     project_id: '',
     project_name: '',
+    initiative_id: '',
     recurrence_rule: '',
     recurrence_next_date: '',
     recurrence_end_type: 'never',
@@ -650,6 +652,7 @@ const UpdateTask = ({
           approval_due_date: t.approval_due_date ? t.approval_due_date.slice(0, 10) : '',
           project_id: t.project_id || '',
           project_name: t.project_name || '',
+          initiative_id: t.initiative_id ? String(t.initiative_id) : '',
           recurrence_rule: t.recurrence_rule || '',
           recurrence_next_date: t.recurrence_next_date ? t.recurrence_next_date.slice(0, 10) : '',
           recurrence_frequency: [
@@ -975,6 +978,7 @@ const UpdateTask = ({
             ? form.approval_due_date || null
             : null,
         project_name: form.project_name || undefined,
+        initiative_id: form.initiative_id ? Number(form.initiative_id) : null,
         assigned_users: assignedUsers && assignedUsers.length > 0
           ? assignedUsers.map((u) => u.id)
           : undefined,
@@ -1200,6 +1204,12 @@ const UpdateTask = ({
                   onChange={(e) => {
                     setForm((prev) => ({ ...prev, project_name: e.target.value }));
                   }}
+                />
+                <InitiativeSelect
+                  value={form.initiative_id}
+                  onChange={(initiative_id) =>
+                    setForm((prev) => ({ ...prev, initiative_id }))
+                  }
                 />
 
                 <div className="task-pill-status">
