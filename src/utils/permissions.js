@@ -38,6 +38,22 @@ export const isProgramDepartmentManager = (permissions, user) => {
   );
 };
 
+/** Health department manager — recommendation / close for skipped Health cases. */
+export const isHealthDepartmentManager = (permissions, user) => {
+  if (isSuperAdmin(permissions)) return true;
+  const dept = String(user?.department || '').toLowerCase();
+  if (dept !== 'health') return false;
+  const role = String(user?.role || '').toLowerCase();
+  return (
+    role === 'manager' ||
+    role === 'assistant_manager' ||
+    role === 'dept_head'
+  );
+};
+
+export const isHealthAssignmentSkipped = (app) =>
+  !!app?.verification_checklist?._assignment_skipped_at_consideration;
+
 /**
  * Aid program scope from user department (frontend API filter).
  * - health department → only `health` applications
@@ -50,7 +66,7 @@ export const getAidScopedProgram = (user, permissions) => {
   return null;
 };
 
-/** Program department (non–super-admin) does not see Health program applications. */
+/** Program department still hides unassigned Health cases on the API; assigned Health cases remain visible. */
 export const programDepartmentHidesHealthAid = (user, permissions) => {
   if (isSuperAdmin(permissions)) return false;
   return String(user?.department || '').toLowerCase() === 'program';
@@ -63,9 +79,6 @@ export const filterAidProgramOptionsForUser = (
 ) => {
   const scoped = getAidScopedProgram(user, permissions);
   if (scoped) return options.filter((o) => o.value === scoped);
-  if (programDepartmentHidesHealthAid(user, permissions)) {
-    return options.filter((o) => o.value !== 'health');
-  }
   return options;
 };
 
@@ -1300,6 +1313,8 @@ export default {
   fundRaisingOrganizationsOrPocsHas,
   isSuperAdmin,
   isProgramDepartmentManager,
+  isHealthDepartmentManager,
+  isHealthAssignmentSkipped,
   getAidScopedProgram,
   withAidProgramApiFilter,
   programDepartmentHidesHealthAid,

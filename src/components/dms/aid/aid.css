@@ -824,6 +824,45 @@
   color: #d97706;
 }
 
+.aid-outcome-call-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #94a3b8;
+  font-size: 1.05rem;
+}
+
+.aid-outcome-call-icon.is-made {
+  color: #16a34a;
+}
+
+.aid-outcome-call-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+  font-size: 13px;
+  color: #334155;
+  cursor: pointer;
+}
+
+.aid-outcome-call-check input {
+  width: 16px;
+  height: 16px;
+}
+
+.aid-preview-heading {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  min-width: 0;
+}
+
+.aid-preview-heading .aid-outcome-call-check {
+  margin-top: 0;
+}
+
 .aid-ceo-panel {
   scroll-margin-top: 1rem;
 }
@@ -5449,7 +5488,7 @@ a.aid-contact-chip:hover {
 }
 
 .aid-preview-modal__head {
-  align-items: center;
+  align-items: flex-start;
 }
 
 .aid-preview-modal__head-actions {

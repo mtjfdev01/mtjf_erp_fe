@@ -136,6 +136,7 @@ const AidZakatPermissionForm = ({
   uiLang,
 }) => {
   const details = { ...emptyZakatPermission(), ...(value || {}) };
+  const shownApplicationNo = applicationNo || details.application_no || '';
   const lang = details.lang === 'en' ? 'en' : 'ur';
   const t = COPY[lang];
   const rtl = lang === 'ur';
@@ -243,13 +244,13 @@ const AidZakatPermissionForm = ({
           onChange={(e) => patch({ form_date: e.target.value })}
           readOnly={readOnly}
         />
-        <FormInput
-          label={t.appNo}
-          value={applicationNo || details.application_no || ''}
-          onChange={(e) => patch({ application_no: e.target.value })}
-          readOnly={readOnly || !!applicationNo}
-          placeholder={applicationNo ? undefined : '—'}
-        />
+        {shownApplicationNo ? (
+          <FormInput
+            label={t.appNo}
+            value={shownApplicationNo}
+            readOnly
+          />
+        ) : null}
         <FormInput
           label={t.applicantName}
           value={details.applicant_name || ''}

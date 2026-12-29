@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
 import axiosInstance from '../../../../utils/axios';
 import AidApplicationPreview from './AidApplicationPreview';
+import { AidOutcomeCallCheckbox } from './AidOutcomeCallMark';
 import {
   emptyRecommendation,
   enrichInvestigationFromAttachments,
@@ -122,6 +123,8 @@ const AidApplicationPreviewModal = ({
   canEditMeal = false,
   canEditApproval = false,
   canUnlockSections = false,
+  canEditOutcomeCall = false,
+  onAppUpdated,
 }) => {
   const [app, setApp] = useState(null);
   const [familyTree, setFamilyTree] = useState(null);
@@ -132,6 +135,7 @@ const AidApplicationPreviewModal = ({
   const [error, setError] = useState('');
   const [mealSaving, setMealSaving] = useState(false);
   const [approvalSaving, setApprovalSaving] = useState(false);
+  const [outcomeCallSaving, setOutcomeCallSaving] = useState(false);
   const [historyOpen, setHistoryOpen] = useState(false);
 
   useEffect(() => {
@@ -282,6 +286,31 @@ const AidApplicationPreviewModal = ({
     }
   };
 
+  const saveOutcomeCall = async (checked) => {
+    if (!applicationId || outcomeCallSaving || !canEditOutcomeCall) return;
+    setOutcomeCallSaving(true);
+    setError('');
+    try {
+      const res = await axiosInstance.patch(
+        `/aid/applications/${applicationId}/outcome-call`,
+        { outcome_call_made: checked },
+      );
+      const updated = res.data?.data;
+      if (updated) {
+        setApp(updated);
+        onAppUpdated?.(updated);
+      }
+    } catch (err) {
+      setError(
+        err.response?.data?.message ||
+          err.message ||
+          'Failed to update call record',
+      );
+    } finally {
+      setOutcomeCallSaving(false);
+    }
+  };
+
   const savePreviewApproval = async (approval) => {
     if (!applicationId || approvalSaving || !canEditApproval) return;
     setApprovalSaving(true);
@@ -330,9 +359,15 @@ const AidApplicationPreviewModal = ({
       <div className="aid-rec-modal__backdrop" onClick={onClose} />
       <div className="aid-rec-modal__panel aid-preview-modal__panel">
         <header className="aid-rec-modal__head aid-preview-modal__head">
-          <div>
+          <div className="aid-preview-heading">
             <h4>Application preview</h4>
             <p className="aid-rec-modal__meta">{appNo || '—'}</p>
+            <AidOutcomeCallCheckbox
+              app={app}
+              disabled={!canEditOutcomeCall}
+              saving={outcomeCallSaving}
+              onChange={canEditOutcomeCall ? saveOutcomeCall : undefined}
+            />
           </div>
           <div className="aid-preview-modal__head-actions">
             <button

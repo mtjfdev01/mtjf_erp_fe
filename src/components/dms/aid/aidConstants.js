@@ -6,6 +6,7 @@ export const AID_STATUS_OPTIONS = [
   { value: 'under_review', label: 'Under review' },
   { value: 'verification_completed', label: 'Verification completed' },
   { value: 'manager_review', label: 'Manager Review' },
+  { value: 'doctor_review_required', label: 'Doctor Review Required' },
   { value: 'rejected', label: 'Not Approved' },
   { value: 'out_of_area', label: 'Out of Area' },
   { value: 'meal_approval_required', label: 'MEAL Approval' },
@@ -24,6 +25,7 @@ export const AID_STATUS_DESCRIPTIONS = {
   verification_completed:
     'Investigation done; waiting for Program Manager.',
   manager_review: 'Awaiting Program Manager recommendation.',
+  doctor_review_required: 'Awaiting doctor (Health manager) recommendation.',
   meal_approval_required: 'Awaiting MEAL approval.',
   ceo_approval_required: 'Awaiting CEO approval.',
   successful: 'Approved by CEO.',
@@ -548,6 +550,7 @@ export const emptyHealthDetails = () => ({
   current_medicines: [emptyHealthMedicineRow()],
   previous_treatment_history: '',
   support_needed: [],
+  support_needed_other: '',
   prescribed_tests: [emptyHealthTestRow()],
   preferred_facility: '',
   cost_consultation: '',
@@ -600,12 +603,14 @@ export const AID_HEALTH_SUPPORT_NEEDED = [
     labelUr: 'تشخیصی ٹیسٹ',
   },
   { value: 'medicines', label: 'Medicines', labelUr: 'ادویات' },
+  { value: 'surgery', label: 'Surgery', labelUr: 'سرجری' },
   {
     value: 'follow_up',
     label: 'Follow-up visits',
     labelUr: 'فالو اپ وزٹ',
   },
   { value: 'ambulance', label: 'Ambulance', labelUr: 'ایمبولینس' },
+  { value: 'others', label: 'Others', labelUr: 'دیگر' },
 ];
 
 export const AID_HEALTH_PREFERRED_FACILITY = [
@@ -925,20 +930,223 @@ export function cloneAidBiometric(capture) {
   return { ...capture };
 }
 
+/** True when a person row has identity data worth printing on Zakat / Consent. */
+export function aidFormPersonHasIdentity(person) {
+  if (!person || typeof person !== 'object') return false;
+  if (person.existing_person_id || person.id) return true;
+  return ['full_name', 'cnic', 'phone', 'father_or_husband_name'].some(
+    (k) => String(person[k] || '').trim().length > 0,
+  );
+}
+
 /**
  * Person whose demographics + thumb/signature fill Zakat / Consent.
- * Marriage Gift → applicant; all other programs → beneficiary.
+ * Priority: beneficiary, then family head, then applicant.
+ * Empty person shells are skipped so forms still fill when roles are split.
  */
 export function resolveAidFormSubjectPerson({
-  aidType,
-  aidProgram,
   beneficiary,
+  familyHead,
   applicant,
-}) {
-  if (isMarriageGiftConsentProgram(aidType, aidProgram)) {
-    return applicant || beneficiary || null;
+} = {}) {
+  const ordered = [beneficiary, familyHead, applicant];
+  return (
+    ordered.find((p) => aidFormPersonHasIdentity(p)) ||
+    beneficiary ||
+    familyHead ||
+    applicant ||
+    null
+  );
+}
+
+const firstFamilyTreePerson = (rows) => {
+  if (!Array.isArray(rows)) return null;
+  for (const row of rows) {
+    const person = row?.person || row;
+    if (aidFormPersonHasIdentity(person)) return person;
   }
-  return beneficiary || applicant || null;
+  return null;
+};
+
+/** Family head from a saved application / family tree. */
+export function resolveAidFamilyHeadPerson(app, familyTree = null) {
+  const householdHead = app?.household?.head_person;
+  if (aidFormPersonHasIdentity(householdHead)) return householdHead;
+  const tree = familyTree || app?.family_tree || {};
+  const fromTree =
+    firstFamilyTreePerson(tree.family_heads) ||
+    firstFamilyTreePerson(tree.parents) ||
+    firstFamilyTreePerson(tree.father) ||
+    firstFamilyTreePerson(tree.mother);
+  if (fromTree) return fromTree;
+  const writer = app?.writer;
+  const relation = String(app?.writer_relation || '').toLowerCase();
+  if (
+    aidFormPersonHasIdentity(writer) &&
+    relation &&
+    relation !== 'self'
+  ) {
+    return writer;
+  }
+  return householdHead || null;
+}
+
+export function resolveAidFormPeopleFromApplication(app, familyTree = null) {
+  return {
+    beneficiary: app?.beneficiary || null,
+    familyHead: resolveAidFamilyHeadPerson(app, familyTree),
+    applicant: app?.writer || null,
+  };
+}
+
+const zakatEducationLabel = (person) => {
+  const eduLabel = formatEducation(person?.education_level);
+  if (eduLabel && eduLabel !== '—') return eduLabel;
+  return (
+    person?.education_level ||
+    person?.student_class ||
+    person?.literacy_category ||
+    ''
+  );
+};
+
+const cnicDigits = (value) =>
+  String(value || '')
+    .replace(/\D/g, '')
+    .slice(0, 13);
+
+/** Keep a complete 13-digit CNIC; replace partial auto-filled values as typing finishes. */
+export function hydrateFormCnic(prevCnic, personCnic) {
+  const prev = cnicDigits(prevCnic);
+  const person = cnicDigits(personCnic);
+  if (prev.length === 13) return formatCnicInput(prev);
+  if (person.length === 13) return formatCnicInput(person);
+  if (person.length > prev.length && person.startsWith(prev)) {
+    return formatCnicInput(person);
+  }
+  if (prev) return formatCnicInput(prev);
+  return person ? formatCnicInput(person) : '';
+}
+
+/** Consent Sector = main Program selected on the application. */
+export function aidConsentSectorLabel(aidType, aidProgram) {
+  const typeLabel = formatAidRequestType(aidType);
+  if (typeLabel && typeLabel !== '—') return typeLabel;
+  const program = getAidProgram(aidProgram);
+  const fromProgram = formatAidRequestType(program?.aid_type);
+  return fromProgram && fromProgram !== '—' ? fromProgram : '';
+}
+
+/** Fill empty Zakat letter identity fields from the priority person. */
+export function hydrateZakatPermissionFromPerson(form, person) {
+  const prev = { ...emptyZakatPermission(), ...(form || {}) };
+  if (!aidFormPersonHasIdentity(person)) return prev;
+  const age = calcAgeFromDob(person.date_of_birth);
+  const today = new Date().toISOString().slice(0, 10);
+  return {
+    ...prev,
+    form_date: prev.form_date || today,
+    applicant_name: prev.applicant_name || person.full_name || '',
+    age: prev.age || (age != null ? String(age) : ''),
+    education: prev.education || zakatEducationLabel(person) || '',
+    cnic: hydrateFormCnic(prev.cnic, person.cnic),
+    phone: prev.phone || formatPkPhoneInput(person.phone || ''),
+    applicant_thumb: hasAidBiometric(prev.applicant_thumb)
+      ? prev.applicant_thumb
+      : cloneAidBiometric(person.thumb_impression),
+    applicant_signature: hasAidBiometric(prev.applicant_signature)
+      ? prev.applicant_signature
+      : cloneAidBiometric(person.signature),
+  };
+}
+
+/** Fill empty media Consent identity fields from the priority person. */
+export function hydrateConsentFormFromPerson(form, person, { sector } = {}) {
+  const prev = { ...emptyConsentForm(), ...(form || {}) };
+  if ((prev.variant || 'media') !== 'media') return prev;
+  const nextSector = String(sector || '').trim() || prev.sector || '';
+  const withSector = { ...prev, variant: 'media', sector: nextSector };
+  if (!aidFormPersonHasIdentity(person)) return withSector;
+  const today = new Date().toISOString().slice(0, 10);
+  return {
+    ...withSector,
+    form_date: prev.form_date || today,
+    full_name: prev.full_name || person.full_name || '',
+    parentage_or_spouse:
+      prev.parentage_or_spouse || person.father_or_husband_name || '',
+    cnic: hydrateFormCnic(prev.cnic, person.cnic),
+    applicant_thumb: hasAidBiometric(prev.applicant_thumb)
+      ? prev.applicant_thumb
+      : cloneAidBiometric(person.thumb_impression),
+    applicant_signature: hasAidBiometric(prev.applicant_signature)
+      ? prev.applicant_signature
+      : cloneAidBiometric(person.signature),
+  };
+}
+
+/** Fill empty Wheelchair affidavit fields from applicant + beneficiary, with fallbacks. */
+export function hydrateWheelchairConsentFromPeople(
+  form,
+  { beneficiary, familyHead, applicant } = {},
+) {
+  const prev = { ...emptyWheelchairConsentForm(), ...(form || {}) };
+  const bene =
+    [beneficiary, familyHead, applicant].find((p) =>
+      aidFormPersonHasIdentity(p),
+    ) ||
+    beneficiary ||
+    familyHead ||
+    applicant;
+  const appl =
+    [applicant, familyHead, beneficiary].find((p) =>
+      aidFormPersonHasIdentity(p),
+    ) ||
+    applicant ||
+    familyHead ||
+    beneficiary;
+  const today = new Date().toISOString().slice(0, 10);
+  const ageSrc = bene || appl;
+  const age = calcAgeFromDob(ageSrc?.date_of_birth);
+  const subject = bene || appl;
+  return {
+    ...prev,
+    variant: 'wheelchair',
+    form_date: prev.form_date || today,
+    applicant_name: prev.applicant_name || appl?.full_name || '',
+    applicant_cnic: hydrateFormCnic(prev.applicant_cnic, appl?.cnic),
+    beneficiary_name: prev.beneficiary_name || bene?.full_name || '',
+    beneficiary_cnic: hydrateFormCnic(prev.beneficiary_cnic, bene?.cnic),
+    mobile:
+      prev.mobile ||
+      formatPkPhoneInput(bene?.phone || appl?.phone || ''),
+    age: prev.age || (age != null ? String(age) : ''),
+    applicant_thumb: hasAidBiometric(prev.applicant_thumb)
+      ? prev.applicant_thumb
+      : cloneAidBiometric(subject?.thumb_impression),
+    applicant_signature: hasAidBiometric(prev.applicant_signature)
+      ? prev.applicant_signature
+      : cloneAidBiometric(subject?.signature),
+  };
+}
+
+export function hydrateAidFormsFromApplication(app, familyTree = null) {
+  const people = resolveAidFormPeopleFromApplication(app, familyTree);
+  const subject = resolveAidFormSubjectPerson(people);
+  const zakat = hydrateZakatPermissionFromPerson(
+    app?.zakat_permission || {},
+    subject,
+  );
+  const consentRaw = app?.consent_form || {};
+  const consent = isWheelchairConsentProgram(app?.aid_program) ||
+    isWheelchairConsentForm(consentRaw)
+    ? hydrateWheelchairConsentFromPeople(consentRaw, people)
+    : hydrateConsentFormFromPerson(consentRaw, subject, {
+        sector: aidConsentSectorLabel(
+          app?.requested_aid_type,
+          app?.aid_program,
+        ),
+      });
+  return { people, subject, zakat, consent };
 }
 
 export const AID_WRITER_RELATIONS = [
@@ -2036,6 +2244,27 @@ export const AID_APPLICATION_DOC_TYPES = [
   },
 ];
 
+export const AID_HEALTH_PRESCRIPTION_CONTEXT = 'health_prescription';
+
+export function healthPrescriptionFilesFromAttachments(attachments = []) {
+  const files = [];
+  for (const a of Array.isArray(attachments) ? attachments : []) {
+    const url = String(a?.file_url || a?.url || '').trim();
+    if (!url) continue;
+    if (
+      String(a?.context || '').toLowerCase() !== AID_HEALTH_PRESCRIPTION_CONTEXT
+    ) {
+      continue;
+    }
+    files.push({
+      id: a.id ?? null,
+      url,
+      name: a.file_name || a.name || 'File',
+    });
+  }
+  return files;
+}
+
 /** Normalize a docs slot to a list of { file?, name?, url?, side?, pair? }. */
 export function normalizeApplicationDocSlot(slot) {
   if (!slot) return [];
@@ -2147,6 +2376,23 @@ export function applicationDocsFromAttachments(attachments = []) {
       result[doc.value] = files[0];
     }
   }
+
+  const prescriptionFiles = [];
+  for (const a of Array.isArray(attachments) ? attachments : []) {
+    const url = String(a?.file_url || a?.url || '').trim();
+    if (!url) continue;
+    if (String(a?.context || '').toLowerCase() !== AID_HEALTH_PRESCRIPTION_CONTEXT) {
+      continue;
+    }
+    prescriptionFiles.push({
+      id: a.id ?? null,
+      url,
+      name: a.file_name || a.name || 'File',
+    });
+  }
+  if (prescriptionFiles.length) {
+    result[AID_HEALTH_PRESCRIPTION_CONTEXT] = { files: prescriptionFiles };
+  }
   return result;
 }
 
@@ -2243,6 +2489,7 @@ export function aidStatusTone(status) {
     case 'ceo_approval_required':
     case 'meal_approval_required':
     case 'manager_review':
+    case 'doctor_review_required':
       return 'warn';
     case 'verification_completed':
       return 'success';

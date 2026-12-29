@@ -110,6 +110,7 @@ const AidWheelchairConsentForm = ({
   uiLang,
 }) => {
   const details = { ...emptyWheelchairConsentForm(), ...(value || {}) };
+  const shownApplicationNo = applicationNo || details.application_no || '';
   const lang = details.lang === 'en' ? 'en' : 'ur';
   const t = COPY[lang];
   const rtl = lang === 'ur';
@@ -205,13 +206,13 @@ const AidWheelchairConsentForm = ({
       </header>
 
       <div className="aid-zakat-form__meta form-grid-2">
-        <FormInput
-          label={t.appNo}
-          value={applicationNo || details.application_no || ''}
-          onChange={(e) => patch({ application_no: e.target.value })}
-          readOnly={readOnly || !!applicationNo}
-          placeholder={applicationNo ? undefined : '—'}
-        />
+        {shownApplicationNo ? (
+          <FormInput
+            label={t.appNo}
+            value={shownApplicationNo}
+            readOnly
+          />
+        ) : null}
         <FormInput
           label={t.date}
           type="date"

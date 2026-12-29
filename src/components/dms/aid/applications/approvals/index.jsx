@@ -33,6 +33,7 @@ import {
   formatExpectedAmount,
 } from '../../aidConstants';
 import AidApplicationPreviewModal from '../../shared/AidApplicationPreviewModal';
+import { AidOutcomeCallIcon } from '../../shared/AidOutcomeCallMark';
 import '../../aid.css';
 import '../../overview/overview.css';
 import useListAutoRefresh from '../../../../../hooks/useListAutoRefresh';
@@ -79,6 +80,11 @@ const AidApprovalsList = () => {
     canCeo ||
     canMeal ||
     isStaffElevated;
+
+  const canEditOutcomeCall =
+    isStaffElevated ||
+    hasAidPermission(permissions, 'aid_applications', 'update') ||
+    hasAidPermission(permissions, 'aid_verification', 'update');
 
   const scopedProgram = getAidScopedProgram(user, permissions);
   const [rows, setRows] = useState([]);
@@ -597,6 +603,7 @@ const AidApprovalsList = () => {
                         </td>
                         <td>
                           <div className="aid-icon-actions">
+                            <AidOutcomeCallIcon row={row} />
                             <button
                               type="button"
                               className="aid-icon-btn aid-icon-btn--view"
@@ -630,6 +637,18 @@ const AidApprovalsList = () => {
             }
             canEditApproval={canCeo || isSuperAdmin(permissions)}
             canUnlockSections={isSuperAdmin(permissions)}
+            canEditOutcomeCall={canEditOutcomeCall}
+            onAppUpdated={(updated) => {
+              if (!updated?.id) return;
+              setPreviewRow((prev) =>
+                prev?.id === updated.id ? { ...prev, ...updated } : prev,
+              );
+              setRows((prev) =>
+                prev.map((row) =>
+                  row.id === updated.id ? { ...row, ...updated } : row,
+                ),
+              );
+            }}
           />
 
           {totalItems > 0 && (

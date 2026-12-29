@@ -67,6 +67,7 @@ const AidDisbursementRecord = () => {
 
   const canDeliver =
     hasAidPermission(permissions, 'aid_disbursements', 'deliver') ||
+    hasAidPermission(permissions, 'aid_disbursements', 'update') ||
     hasAidPermission(permissions, 'aid_applications', 'deliver') ||
     isStaffElevated;
 
@@ -91,9 +92,9 @@ const AidDisbursementRecord = () => {
   const [recipientRelation, setRecipientRelation] = useState('Self');
   const [notes, setNotes] = useState('');
 
-  const [otpSent, setOtpSent] = useState(false);
-  const [otpCode, setOtpCode] = useState('');
-  const [otpExpected, setOtpExpected] = useState('');
+  // const [otpSent, setOtpSent] = useState(false);
+  // const [otpCode, setOtpCode] = useState('');
+  // const [otpExpected, setOtpExpected] = useState('');
   const [otpVerified, setOtpVerified] = useState(false);
 
   const [proofs, setProofs] = useState({
@@ -115,15 +116,13 @@ const AidDisbursementRecord = () => {
       !user?.id ||
       !summary.ceo_decided_by_id ||
       Number(user.id) !== Number(summary.ceo_decided_by_id);
-    const refOk = !!String(referenceNo || '').trim();
     const proofOk = !!(proofs.handover || proofs.receipt || proofs.cnic);
     return [
       { ok: qtyOk, label: 'Quantity within remaining balance' },
       { ok: notApprover, label: 'You are not the approver of this case' },
-      { ok: refOk, label: 'Store issue number entered' },
       { ok: proofOk, label: 'At least one proof uploaded' },
     ];
-  }, [quantity, remainingQty, user?.id, summary.ceo_decided_by_id, referenceNo, proofs]);
+  }, [quantity, remainingQty, user?.id, summary.ceo_decided_by_id, proofs]);
 
   const allChecksOk = checks.every((c) => c.ok);
 
@@ -160,29 +159,9 @@ const AidDisbursementRecord = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id]);
 
-  const sendOtp = () => {
-    const phone = data?.beneficiary_phone || data?.otp_phone || '';
-    if (!phone) {
-      toast.info('No registered phone on file — mark verified after call confirm.');
-      setOtpVerified(true);
-      return;
-    }
-    const code = String(Math.floor(100000 + Math.random() * 900000));
-    setOtpExpected(code);
-    setOtpSent(true);
-    setOtpVerified(false);
-    setOtpCode('');
-    toast.success(`OTP sent to ${phone} (demo: ${code})`);
-  };
-
-  const verifyOtp = () => {
-    if (otpCode.trim() && otpCode.trim() === otpExpected) {
-      setOtpVerified(true);
-      toast.success('OTP verified');
-    } else {
-      toast.error('Invalid code');
-    }
-  };
+  // OTP send/verify is hidden until SMS is configured.
+  // const sendOtp = () => { ... };
+  // const verifyOtp = () => { ... };
 
   const onProofChange = (key, file) => {
     setProofs((p) => ({ ...p, [key]: file || null }));
@@ -335,7 +314,7 @@ const AidDisbursementRecord = () => {
                       </div>
                       <div className="aid-disb-field">
                         <FormInput
-                          label="Store issue no. *"
+                          label="Store issue no."
                           value={referenceNo}
                           disabled={readOnly}
                           onChange={(e) => setReferenceNo(e.target.value)}
@@ -432,6 +411,7 @@ const AidDisbursementRecord = () => {
                       </div>
                     </div>
 
+                    {/* OTP is demo-only for now — SMS is not configured.
                     <div className="aid-disb-otp">
                       <div className="aid-disb-otp__text">
                         Send OTP to registered number{' '}
@@ -467,6 +447,7 @@ const AidDisbursementRecord = () => {
                         </button>
                       </div>
                     </div>
+                    */}
                   </section>
 
                   <section className="aid-disb-panel">

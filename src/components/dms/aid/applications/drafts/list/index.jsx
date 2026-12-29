@@ -159,7 +159,7 @@ const AidDraftsList = () => {
 
   const confirmApprove = async () => {
     if (!canApprove || !approveRowId) return;
-    if (!assignUser?.id) {
+    if (!assignUser?.id && !healthDeptCanSkipAssign) {
       setError('Select a program or health user to assign before approving.');
       return;
     }
@@ -168,7 +168,9 @@ const AidDraftsList = () => {
       setError('');
       await axiosInstance.post(
         `/aid/applications/${approveRowId}/approve-draft`,
-        { assigned_to_user_id: Number(assignUser.id) },
+        assignUser?.id
+          ? { assigned_to_user_id: Number(assignUser.id) }
+          : {},
       );
       cancelApprove();
       dispatchListDataChanged('aid');
@@ -258,6 +260,9 @@ const AidDraftsList = () => {
   }, [scopedProgram]);
 
   const approveRow = rows.find((r) => r.id === approveRowId);
+  const healthDeptCanSkipAssign =
+    String(user?.department || '').toLowerCase() === 'health' &&
+    String(approveRow?.requested_aid_type || '').toLowerCase() === 'health';
 
   return (
     <>
@@ -277,6 +282,9 @@ const AidDraftsList = () => {
           <p className="aid-section-hint" style={{ marginBottom: 12 }}>
             New applications are saved as drafts. Use Consider to assign for
             verification, or skip verification and forward to Approvals.
+            {String(user?.department || '').toLowerCase() === 'health'
+              ? ' Health applications can also be considered without assigning anyone; verification is not started in that case.'
+              : ''}
           </p>
 
           {approveRowId && canApprove ? (
@@ -313,23 +321,35 @@ const AidDraftsList = () => {
               {considerMode === 'assign' ? (
                 <div className="aid-assign-row aid-consider-row">
                   <AidUserAssignField
-                    label="Investigator"
+                    label={
+                      healthDeptCanSkipAssign
+                        ? 'Investigator (optional)'
+                        : 'Investigator'
+                    }
                     value={assignUser}
                     onChange={setAssignUser}
                     placeholder="Search program / health…"
+                    hint={
+                      healthDeptCanSkipAssign
+                        ? 'Leave empty to consider this Health application without starting verification.'
+                        : undefined
+                    }
                   />
                   <div className="aid-assign-actions">
                     <button
                       type="button"
                       className="primary-btn"
                       disabled={
-                        approvingId === approveRowId || !assignUser?.id
+                        approvingId === approveRowId ||
+                        (!assignUser?.id && !healthDeptCanSkipAssign)
                       }
                       onClick={confirmApprove}
                     >
                       {approvingId === approveRowId
                         ? 'Considering…'
-                        : 'Consider & assign'}
+                        : assignUser?.id
+                          ? 'Consider & assign'
+                          : 'Consider'}
                     </button>
                     <button
                       type="button"

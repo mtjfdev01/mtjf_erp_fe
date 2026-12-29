@@ -13,8 +13,10 @@ import {
   formatEducation,
   isWheelchairConsentProgram,
   isWheelchairConsentForm,
+  hydrateAidFormsFromApplication,
 } from '../aidConstants';
 import AidCollapsibleSection from './AidCollapsibleSection';
+import { AidOutcomeCallCheckbox } from './AidOutcomeCallMark';
 import AidZakatPermissionForm from './AidZakatPermissionForm';
 import AidConsentForm from './AidConsentForm';
 import AidWheelchairConsentForm from './AidWheelchairConsentForm';
@@ -423,6 +425,9 @@ const AidApplicationPreview = ({
   canUnlockSections = false,
   /** Hide print toolbar when embedded in a popup. */
   hideToolbar = false,
+  canEditOutcomeCall = false,
+  onSaveOutcomeCall,
+  outcomeCallSaving = false,
 }) => {
   const page1Ref = useRef(null);
   const page2Ref = useRef(null);
@@ -457,11 +462,6 @@ const AidApplicationPreview = ({
         (saved.amount != null && saved.amount !== '') ||
         (saved.approved_amount != null && saved.approved_amount !== ''));
 
-    if (hasCeoPreview) {
-      setApproval(normalizePreviewApproval(saved));
-      return;
-    }
-
     const status = String(app?.status || '').toLowerCase();
     const ceoStatus = String(app?.ceo_approval_status || '').toLowerCase();
     let ceoDecision = '';
@@ -474,6 +474,44 @@ const AidApplicationPreview = ({
     ) {
       ceoDecision = 'recommend';
     }
+    const rec = app?.investigation_recommendation || {};
+    const closedRemarks =
+      String(saved?.remarks || '').trim() ||
+      String(rec.remarks || '').trim() ||
+      String(app?.ceo_remarks || app?.ceo_rejection_reason || '').trim();
+
+    if (hasCeoPreview) {
+      const normalized = normalizePreviewApproval(saved);
+      const savedDecision = toRecommendationUiDecision(normalized.decision);
+      // Closed CEO outcome wins over a stale locked Preview approval.
+      if (ceoDecision && savedDecision && savedDecision !== ceoDecision) {
+        setApproval(
+          normalizePreviewApproval({
+            ...normalized,
+            decision: ceoDecision,
+            remarks: closedRemarks,
+            ration_options:
+              ceoDecision === 'recommend'
+                ? normalized.ration_options
+                : [],
+            amount: ceoDecision === 'recommend' ? normalized.amount : '',
+            approved_amount:
+              ceoDecision === 'recommend' ? normalized.approved_amount : '',
+            approved_support:
+              ceoDecision === 'recommend' ? normalized.approved_support : '',
+            locked: true,
+            locked_at:
+              app?.ceo_decided_at ||
+              normalized.locked_at ||
+              normalized.updated_at,
+          }),
+        );
+        return;
+      }
+      setApproval(normalized);
+      return;
+    }
+
     const liveLocked =
       ['successful', 'delivered', 'rejected'].includes(status) ||
       ceoStatus.includes('approv') ||
@@ -482,14 +520,18 @@ const AidApplicationPreview = ({
     setApproval(
       normalizePreviewApproval(null, {
         decision: ceoDecision,
-        remarks: app?.ceo_remarks || app?.ceo_rejection_reason || '',
-        ration_options: [],
-        amount: ceoDecision === 'recommend' ? app?.approved_amount ?? '' : '',
-        period_months: 6,
+        remarks: closedRemarks,
+        ration_options:
+          ceoDecision === 'recommend'
+            ? rec.ration_options || []
+            : [],
+        amount: ceoDecision === 'recommend' ? app?.approved_amount ?? rec.amount ?? '' : '',
+        period_months: rec.period_months || 6,
         approved_support: '',
         approved_amount:
-          ceoDecision === 'recommend' ? app?.approved_amount ?? '' : '',
+          ceoDecision === 'recommend' ? app?.approved_amount ?? rec.amount ?? '' : '',
         locked: liveLocked,
+        locked_at: app?.ceo_decided_at || null,
       }),
     );
   }, [
@@ -500,6 +542,8 @@ const AidApplicationPreview = ({
     app?.ceo_remarks,
     app?.ceo_rejection_reason,
     app?.approved_amount,
+    app?.ceo_decided_at,
+    app?.investigation_recommendation,
   ]);
 
   const mealLocked = meal.locked === true;
@@ -764,6 +808,8 @@ const AidApplicationPreview = ({
 
   if (!app || !data) return null;
 
+  const hydratedForms = hydrateAidFormsFromApplication(app, familyTree);
+
   const {
     beneficiary,
     isSelf,
@@ -832,10 +878,18 @@ const AidApplicationPreview = ({
     <section className="aid-section aid-section--flush aid-preview-section">
       {!hideToolbar ? (
         <div className="aid-printable__toolbar no-print">
-          <p className="aid-printable__toolbar-hint">
-            Formal registration preview (Page 1) and investigation &amp; approval
-            (Page 2).
-          </p>
+          <div className="aid-preview-heading">
+            <p className="aid-printable__toolbar-hint">
+              Formal registration preview (Page 1) and investigation &amp; approval
+              (Page 2).
+            </p>
+            <AidOutcomeCallCheckbox
+              app={app}
+              disabled={!canEditOutcomeCall}
+              saving={outcomeCallSaving}
+              onChange={canEditOutcomeCall ? onSaveOutcomeCall : undefined}
+            />
+          </div>
           <div className="aid-preview__toolbar-actions">
             <button type="button" className="secondary-btn" onClick={handlePrintPage1}>
               Print page 1
@@ -1958,7 +2012,7 @@ const AidApplicationPreview = ({
               className="aid-printable aid-printable--form"
             >
               <AidZakatPermissionForm
-                value={app.zakat_permission || {}}
+                value={hydratedForms.zakat}
                 applicationNo={app.application_no}
                 readOnly
               />
@@ -2002,13 +2056,13 @@ const AidApplicationPreview = ({
               {isWheelchairConsentProgram(app.aid_program) ||
               isWheelchairConsentForm(app.consent_form) ? (
                 <AidWheelchairConsentForm
-                  value={app.consent_form || {}}
+                  value={hydratedForms.consent}
                   applicationNo={app.application_no}
                   readOnly
                 />
               ) : (
                 <AidConsentForm
-                  value={app.consent_form || { variant: 'media' }}
+                  value={hydratedForms.consent}
                   applicationNo={app.application_no}
                   readOnly
                 />

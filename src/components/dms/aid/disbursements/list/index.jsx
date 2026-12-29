@@ -147,11 +147,13 @@ const AidDisbursementsList = () => {
     canViewModule(permissions, 'program', 'aid_disbursements') ||
     hasAidPermission(permissions, 'aid_disbursements', 'list_view') ||
     hasAidPermission(permissions, 'aid_disbursements', 'deliver') ||
+    hasAidPermission(permissions, 'aid_disbursements', 'update') ||
     hasAidPermission(permissions, 'aid_applications', 'deliver') ||
     isStaffElevated;
 
   const canDeliver =
     hasAidPermission(permissions, 'aid_disbursements', 'deliver') ||
+    hasAidPermission(permissions, 'aid_disbursements', 'update') ||
     hasAidPermission(permissions, 'aid_applications', 'deliver') ||
     isStaffElevated;
 

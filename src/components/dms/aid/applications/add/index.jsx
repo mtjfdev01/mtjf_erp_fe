@@ -89,7 +89,14 @@ import {
   hasAidBiometric,
   cloneAidBiometric,
   resolveAidFormSubjectPerson,
+  hydrateZakatPermissionFromPerson,
+  hydrateConsentFormFromPerson,
+  hydrateWheelchairConsentFromPeople,
+  aidConsentSectorLabel,
+  aidFormPersonHasIdentity,
   applicationDocsFromAttachments,
+  normalizeApplicationDocSlot,
+  AID_HEALTH_PRESCRIPTION_CONTEXT,
   emptyFamilyHeadRow,
   AID_FAMILY_HEAD_TYPES,
   AID_FAMILY_HEAD_TYPE_OPTIONS,
@@ -768,6 +775,7 @@ const AidApplicationAddInner = () => {
   const [saving, setSaving] = useState(false);
   const [loadingEdit, setLoadingEdit] = useState(isEdit);
   const [editStatus, setEditStatus] = useState(null);
+  const [editSubmittedAt, setEditSubmittedAt] = useState(null);
   const [error, setError] = useState('');
   const [formTab, setFormTab] = useState('family');
   const applicationCaptureRef = useRef(null);
@@ -777,10 +785,15 @@ const AidApplicationAddInner = () => {
   const [offlineDraftReady, setOfflineDraftReady] = useState(false);
   /** Server `updated_at` at last hydrate — gates local draft restore on edit. */
   const baseUpdatedAtRef = useRef('');
+  const isHealthProgram =
+    String(form.requested_aid_type || scopedProgram || '').toLowerCase() ===
+    'health';
   const isDraftEdit =
     isEdit &&
-    (editStatus === 'draft' || editStatus === 'incomplete_docs');
+    (editStatus === 'draft' ||
+      (editStatus === 'incomplete_docs' && !editSubmittedAt));
   const draftsListPath = '/dms/aid/applications/drafts/list';
+  const applicationsListPath = '/dms/aid/applications/entry/list';
   const offlineFormKey = `aid_form_${isEdit ? editId : 'new'}`;
 
   const applyLocalDraftSnapshot = useCallback((snap) => {
@@ -923,6 +936,7 @@ const AidApplicationAddInner = () => {
       if (!app?.id) throw new Error('Application not found');
 
       setEditStatus(app.status || null);
+      setEditSubmittedAt(app.submitted_at || null);
       baseUpdatedAtRef.current = app.updated_at ? String(app.updated_at) : '';
 
       const closed =
@@ -1372,6 +1386,11 @@ const AidApplicationAddInner = () => {
 
   const beneficiaryPersonForForms = markedBeneficiary.person;
 
+  const familyHeadPersonForForms = useMemo(() => {
+    const named = familyHeads.find((h) => aidFormPersonHasIdentity(h));
+    return named || familyHeads[0] || null;
+  }, [familyHeads]);
+
   const humanizeRelation = (raw) => {
     const s = String(raw || '')
       .trim()
@@ -1514,21 +1533,19 @@ const AidApplicationAddInner = () => {
   }, [form.requested_aid_type, healthPatientOptions, markedBeneficiary.key]);
 
   /**
-   * Zakat / Consent form subject: beneficiary for all programs,
-   * applicant for Marriage Gift. Thumb + signature come from this person.
+   * Zakat / Consent form subject: beneficiary, then family head, then applicant.
+   * Thumb + signature come from this person.
    */
   const formSubjectPerson = useMemo(
     () =>
       resolveAidFormSubjectPerson({
-        aidType: form.requested_aid_type,
-        aidProgram: form.aid_program,
         beneficiary: beneficiaryPersonForForms,
+        familyHead: familyHeadPersonForForms,
         applicant: zakatApplicantPerson,
       }),
     [
-      form.requested_aid_type,
-      form.aid_program,
       beneficiaryPersonForForms,
+      familyHeadPersonForForms,
       zakatApplicantPerson,
     ],
   );
@@ -1601,36 +1618,9 @@ const AidApplicationAddInner = () => {
   useEffect(() => {
     const person = formSubjectPerson;
     if (!person) return;
-    const age = calcAgeFromDob(person.date_of_birth);
-    const eduLabel = formatEducation(person.education_level);
-    const education =
-      eduLabel && eduLabel !== '—'
-        ? eduLabel
-        : person.education_level ||
-          person.student_class ||
-          person.literacy_category ||
-          '';
-    const today = new Date().toISOString().slice(0, 10);
-    const thumb =
-      cloneAidBiometric(person.thumb_impression) || null;
-    const signature = cloneAidBiometric(person.signature) || null;
     setZakatPermission((prev) => {
       // Prefill empty slots only — never wipe hydrated / user-entered letter fields
-      const next = {
-        ...prev,
-        form_date: prev.form_date || today,
-        applicant_name: prev.applicant_name || person.full_name || '',
-        age: prev.age || (age != null ? String(age) : ''),
-        education: prev.education || education || '',
-        cnic: prev.cnic || formatCnicInput(person.cnic || ''),
-        phone: prev.phone || formatPkPhoneInput(person.phone || ''),
-        applicant_thumb: hasAidBiometric(prev.applicant_thumb)
-          ? prev.applicant_thumb
-          : thumb,
-        applicant_signature: hasAidBiometric(prev.applicant_signature)
-          ? prev.applicant_signature
-          : signature,
-      };
+      const next = hydrateZakatPermissionFromPerson(prev, person);
       if (
         next.form_date === prev.form_date &&
         next.applicant_name === prev.applicant_name &&
@@ -1647,39 +1637,25 @@ const AidApplicationAddInner = () => {
     });
   }, [formSubjectPerson]);
 
-  /** Prefill media consent from form subject (beneficiary, or applicant for MG). */
+  /** Prefill media consent from form subject (beneficiary, then family head, then applicant). */
   useEffect(() => {
     if (isWheelchairConsentProgram(form.aid_program)) {
       return;
     }
     const person = formSubjectPerson;
-    if (!person) return;
-    const today = new Date().toISOString().slice(0, 10);
-    const thumb = cloneAidBiometric(person.thumb_impression);
-    const signature = cloneAidBiometric(person.signature);
+    const sector = aidConsentSectorLabel(
+      form.requested_aid_type,
+      form.aid_program,
+    );
     setConsentForm((prev) => {
       if (prev?.variant && prev.variant !== 'media') return prev;
-      const next = {
-        ...emptyConsentForm(),
-        ...prev,
-        variant: 'media',
-        form_date: prev.form_date || today,
-        full_name: prev.full_name || person.full_name || '',
-        parentage_or_spouse:
-          prev.parentage_or_spouse || person.father_or_husband_name || '',
-        cnic: prev.cnic || formatCnicInput(person.cnic || ''),
-        applicant_thumb: hasAidBiometric(prev.applicant_thumb)
-          ? prev.applicant_thumb
-          : thumb,
-        applicant_signature: hasAidBiometric(prev.applicant_signature)
-          ? prev.applicant_signature
-          : signature,
-      };
+      const next = hydrateConsentFormFromPerson(prev, person, { sector });
       if (
         next.form_date === prev.form_date &&
         next.full_name === prev.full_name &&
         next.parentage_or_spouse === prev.parentage_or_spouse &&
         next.cnic === prev.cnic &&
+        next.sector === prev.sector &&
         next.applicant_thumb === prev.applicant_thumb &&
         next.applicant_signature === prev.applicant_signature
       ) {
@@ -1698,39 +1674,14 @@ const AidApplicationAddInner = () => {
     if (!isWheelchairConsentProgram(form.aid_program)) return;
     const applicant = zakatApplicantPerson;
     const bene = beneficiaryPersonForForms;
-    if (!applicant && !bene) return;
-    const today = new Date().toISOString().slice(0, 10);
-    const ageSrc = bene || applicant;
-    const age = calcAgeFromDob(ageSrc?.date_of_birth);
-    const subject = formSubjectPerson || bene || applicant;
-    const thumb = cloneAidBiometric(subject?.thumb_impression);
-    const signature = cloneAidBiometric(subject?.signature);
+    if (!applicant && !bene && !familyHeadPersonForForms) return;
     setConsentForm((prev) => {
       if (prev?.variant && prev.variant !== 'wheelchair') return prev;
-      const next = {
-        ...emptyWheelchairConsentForm(),
-        ...prev,
-        variant: 'wheelchair',
-        form_date: prev.form_date || today,
-        applicant_name: applicant?.full_name || prev.applicant_name || '',
-        applicant_cnic: formatCnicInput(
-          applicant?.cnic || prev.applicant_cnic || '',
-        ),
-        beneficiary_name: bene?.full_name || prev.beneficiary_name || '',
-        beneficiary_cnic: formatCnicInput(
-          bene?.cnic || prev.beneficiary_cnic || '',
-        ),
-        mobile: formatPkPhoneInput(
-          bene?.phone || applicant?.phone || prev.mobile || '',
-        ),
-        age: age != null ? String(age) : prev.age || '',
-        applicant_thumb: hasAidBiometric(prev.applicant_thumb)
-          ? prev.applicant_thumb
-          : thumb,
-        applicant_signature: hasAidBiometric(prev.applicant_signature)
-          ? prev.applicant_signature
-          : signature,
-      };
+      const next = hydrateWheelchairConsentFromPeople(prev, {
+        beneficiary: bene,
+        familyHead: familyHeadPersonForForms,
+        applicant,
+      });
       if (
         next.form_date === prev.form_date &&
         next.applicant_name === prev.applicant_name &&
@@ -1750,6 +1701,7 @@ const AidApplicationAddInner = () => {
     form.aid_program,
     zakatApplicantPerson,
     beneficiaryPersonForForms,
+    familyHeadPersonForForms,
     formSubjectPerson,
   ]);
 
@@ -2255,7 +2207,26 @@ const AidApplicationAddInner = () => {
           ? { education_details: educationDetails }
           : {}),
         ...(form.requested_aid_type === 'health'
-          ? { health_details: healthDetails }
+          ? {
+              health_details: {
+                ...healthDetails,
+                ...(healthDetails.currently_under_treatment === 'yes'
+                  ? {}
+                  : {
+                      treatment_where: '',
+                      current_medicines: [],
+                      previous_treatment_history: '',
+                    }),
+                ...((healthDetails.support_needed || []).includes(
+                  'diagnostic_tests',
+                )
+                  ? {}
+                  : { prescribed_tests: [] }),
+                ...((healthDetails.support_needed || []).includes('others')
+                  ? {}
+                  : { support_needed_other: '' }),
+              },
+            }
           : {}),
         ...(form.requested_aid_type === 'ration'
           ? { ration_details: rationDetails }
@@ -2423,7 +2394,11 @@ const AidApplicationAddInner = () => {
       } else {
         const res = await axiosInstance.post('/aid/applications', payload);
         savedId = res.data?.data?.id;
-        toast.success('Saved as draft — open Data Entry to consider for verification');
+        toast.success(
+          isHealthProgram
+            ? 'Health application saved'
+            : 'Saved as draft — open Data Entry to consider for verification',
+        );
       }
       try {
         await clearAidFormDraft(offlineFormKey);
@@ -2436,6 +2411,12 @@ const AidApplicationAddInner = () => {
       if (savedId) {
         const uploads = [];
         for (const [context, slot] of Object.entries(applicationDocs || {})) {
+          if (
+            context === AID_HEALTH_PRESCRIPTION_CONTEXT &&
+            healthDetails?.currently_under_treatment !== 'yes'
+          ) {
+            continue;
+          }
           const list = Array.isArray(slot?.files)
             ? slot.files
             : Array.isArray(slot)
@@ -2484,18 +2465,12 @@ const AidApplicationAddInner = () => {
             `/aid/applications/${savedId}`,
           );
           const savedApp = appRes.data?.data || appRes.data;
-          const isMg = isMarriageGiftConsentProgram(
-            savedApp?.requested_aid_type || form.requested_aid_type,
-            savedApp?.aid_program || form.aid_program,
-          );
           const subjectId = Number(
-            isMg
-              ? savedApp?.writer_person_id ||
-                  savedApp?.writer?.id ||
-                  formSubjectPersonId
-              : savedApp?.beneficiary_person_id ||
-                  savedApp?.beneficiary?.id ||
-                  formSubjectPersonId,
+            formSubjectPersonId ||
+              savedApp?.beneficiary_person_id ||
+              savedApp?.beneficiary?.id ||
+              savedApp?.writer_person_id ||
+              savedApp?.writer?.id,
           );
           if (Number.isFinite(subjectId) && subjectId > 0) {
             const thumb =
@@ -2520,7 +2495,7 @@ const AidApplicationAddInner = () => {
           /* non-blocking */
         }
       }
-      const goDrafts = !isEdit || isDraftEdit;
+      const goDrafts = (!isEdit && !isHealthProgram) || isDraftEdit;
       navigate(
         savedId
           ? goDrafts
@@ -2528,7 +2503,7 @@ const AidApplicationAddInner = () => {
             : `/dms/aid/applications/entry/view/${savedId}`
           : goDrafts
             ? draftsListPath
-            : '/dms/aid/applications/entry/list',
+            : applicationsListPath,
       );
     } catch (err) {
       setError(
@@ -2553,16 +2528,18 @@ const AidApplicationAddInner = () => {
   }, [showSpouseSection, spouseLabel]);
 
   const formBackPath =
-    !isEdit || isDraftEdit
+    (!isEdit && !isHealthProgram) || isDraftEdit
       ? draftsListPath
-      : '/dms/aid/applications/entry/list';
+      : applicationsListPath;
   const formTitle = !isEdit
     ? t('newApplication')
     : isDraftEdit
       ? t('editApplication')
       : t('editAidApplication');
   const submitLabel = !isEdit
-    ? t('saveAsDraft')
+    ? isHealthProgram
+      ? t('saveApplication')
+      : t('saveAsDraft')
     : isDraftEdit
       ? t('saveDraft')
       : t('saveChanges');
@@ -2908,6 +2885,26 @@ const AidApplicationAddInner = () => {
                   form.expected_amount != null && form.expected_amount !== ''
                     ? Number(form.expected_amount)
                     : getAidProgram(form.aid_program)?.amount ?? null
+                }
+                prescriptionFiles={normalizeApplicationDocSlot(
+                  applicationDocs[AID_HEALTH_PRESCRIPTION_CONTEXT],
+                )}
+                onPrescriptionFilesChange={(files) =>
+                  setApplicationDocs((prev) => ({
+                    ...prev,
+                    [AID_HEALTH_PRESCRIPTION_CONTEXT]: files?.length
+                      ? { files }
+                      : undefined,
+                  }))
+                }
+                onRemoveSavedPrescription={
+                  isEdit
+                    ? async (attachmentId) => {
+                        await axiosInstance.delete(
+                          `/aid/applications/attachments/${attachmentId}`,
+                        );
+                      }
+                    : undefined
                 }
               />
             )}
