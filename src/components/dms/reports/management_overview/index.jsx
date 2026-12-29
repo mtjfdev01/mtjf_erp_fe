@@ -2,6 +2,11 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { FiDownload } from 'react-icons/fi';
 import Navbar from '../../../Navbar';
 import axios from '../../../../utils/axios';
+import {
+  DateFilter,
+  DateRangeFilter,
+  DropdownFilter,
+} from '../../../common/filters';
 import './managementOverview.css';
 
 const valueToneClass = (tone) => {
@@ -18,30 +23,92 @@ const deltaClass = (trend) => {
   return 'mo-kpi__delta';
 };
 
-const currentPeriodYm = () => {
-  const d = new Date();
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
-};
-
-const periodOptions = () => {
-  const opts = [];
-  const now = new Date();
-  for (let i = 0; i < 6; i += 1) {
-    const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
-    const value = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
-    const label = d.toLocaleString('en-US', { month: 'long', year: 'numeric' });
-    opts.push({ value, label });
-  }
-  return opts;
+const EMPTY_SLICE_FILTERS = {
+  date: '',
+  start_date: '',
+  end_date: '',
+  region_id: '',
+  district_id: '',
+  city_id: '',
+  user_id: '',
 };
 
 const ManagementOverview = () => {
-  const [period, setPeriod] = useState(currentPeriodYm);
   const [project, setProject] = useState('all');
-  const [office, setOffice] = useState('all');
+  const [sliceFilters, setSliceFilters] = useState(EMPTY_SLICE_FILTERS);
+  const [filterOptions, setFilterOptions] = useState({
+    regions: [],
+    districts: [],
+    cities: [],
+    users: [],
+  });
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [data, setData] = useState(null);
+
+  const handleSliceFilterChange = (key, value) => {
+    setSliceFilters((prev) => {
+      const next = { ...prev, [key]: value };
+      if (key === 'region_id') {
+        next.district_id = '';
+        next.city_id = '';
+      }
+      if (key === 'district_id') {
+        next.city_id = '';
+      }
+      return next;
+    });
+  };
+
+  const districtOptions = useMemo(() => {
+    const regionId = String(sliceFilters.region_id || '');
+    return (filterOptions.districts || [])
+      .filter((d) => !regionId || String(d.region_id) === regionId)
+      .map((d) => ({ value: String(d.id), label: d.name }));
+  }, [filterOptions.districts, sliceFilters.region_id]);
+
+  const cityOptions = useMemo(() => {
+    const districtId = String(sliceFilters.district_id || '');
+    const regionId = String(sliceFilters.region_id || '');
+    return (filterOptions.cities || [])
+      .filter((c) => {
+        if (districtId) return String(c.district_id) === districtId;
+        if (regionId) return String(c.region_id) === regionId;
+        return true;
+      })
+      .map((c) => ({ value: String(c.id), label: c.name }));
+  }, [filterOptions.cities, sliceFilters.district_id, sliceFilters.region_id]);
+
+  useEffect(() => {
+    let cancelled = false;
+    axios
+      .get('/dms/management-overview/filters')
+      .then((res) => {
+        if (cancelled) return;
+        const payload = res?.data?.data || {};
+        setFilterOptions({
+          regions: Array.isArray(payload.regions) ? payload.regions : [],
+          districts: Array.isArray(payload.districts) ? payload.districts : [],
+          cities: Array.isArray(payload.cities) ? payload.cities : [],
+          users: (Array.isArray(payload.users) ? payload.users : []).filter(
+            (u) => !u.department || u.department === 'fund_raising',
+          ),
+        });
+      })
+      .catch(() => {
+        if (!cancelled) {
+          setFilterOptions({
+            regions: [],
+            districts: [],
+            cities: [],
+            users: [],
+          });
+        }
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   const fetchOverview = useCallback(async () => {
     try {
@@ -49,9 +116,14 @@ const ManagementOverview = () => {
       setError('');
       setData(null);
       const params = new URLSearchParams();
-      params.append('period', period);
       params.append('project', project);
-      params.append('office', office);
+      if (sliceFilters.date) params.append('date', sliceFilters.date);
+      if (sliceFilters.start_date) params.append('start_date', sliceFilters.start_date);
+      if (sliceFilters.end_date) params.append('end_date', sliceFilters.end_date);
+      if (sliceFilters.region_id) params.append('region_id', sliceFilters.region_id);
+      if (sliceFilters.district_id) params.append('district_id', sliceFilters.district_id);
+      if (sliceFilters.city_id) params.append('city_id', sliceFilters.city_id);
+      if (sliceFilters.user_id) params.append('user_id', sliceFilters.user_id);
       const res = await axios.get(
         `/dms/management-overview?${params.toString()}`,
       );
@@ -69,7 +141,7 @@ const ManagementOverview = () => {
     } finally {
       setLoading(false);
     }
-  }, [period, project, office]);
+  }, [project, sliceFilters]);
 
   useEffect(() => {
     fetchOverview();
@@ -117,21 +189,6 @@ const ManagementOverview = () => {
 
             <div className="mo-filters">
               <div className="mo-control">
-                <label htmlFor="mo-period">Period</label>
-                <select
-                  id="mo-period"
-                  className="mo-select"
-                  value={period}
-                  onChange={(e) => setPeriod(e.target.value)}
-                >
-                  {periodOptions().map((o) => (
-                    <option key={o.value} value={o.value}>
-                      {o.label}
-                    </option>
-                  ))}
-                </select>
-              </div>
-              <div className="mo-control">
                 <label htmlFor="mo-project">Project</label>
                 <select
                   id="mo-project"
@@ -146,20 +203,57 @@ const ManagementOverview = () => {
                   <option value="clean_water">Clean Water</option>
                 </select>
               </div>
-              <div className="mo-control">
-                <label htmlFor="mo-office">Office</label>
-                <select
-                  id="mo-office"
-                  className="mo-select"
-                  value={office}
-                  onChange={(e) => setOffice(e.target.value)}
-                >
-                  <option value="all">All offices</option>
-                  <option value="karachi">Karachi</option>
-                  <option value="lahore">Lahore</option>
-                  <option value="islamabad">Islamabad</option>
-                </select>
-              </div>
+              <DateFilter
+                filterKey="date"
+                label="Specific Date"
+                filters={sliceFilters}
+                onFilterChange={handleSliceFilterChange}
+              />
+              <DateRangeFilter
+                startKey="start_date"
+                endKey="end_date"
+                label="Date Range"
+                filters={sliceFilters}
+                onFilterChange={handleSliceFilterChange}
+              />
+              <DropdownFilter
+                filterKey="region_id"
+                label="Region"
+                placeholder="All regions"
+                data={(filterOptions.regions || []).map((r) => ({
+                  value: String(r.id),
+                  label: r.name,
+                }))}
+                filters={sliceFilters}
+                onFilterChange={handleSliceFilterChange}
+              />
+              <DropdownFilter
+                filterKey="district_id"
+                label="District"
+                placeholder="All districts"
+                data={districtOptions}
+                filters={sliceFilters}
+                onFilterChange={handleSliceFilterChange}
+              />
+              <DropdownFilter
+                filterKey="city_id"
+                label="City"
+                placeholder="All cities"
+                data={cityOptions}
+                filters={sliceFilters}
+                onFilterChange={handleSliceFilterChange}
+              />
+              <DropdownFilter
+                filterKey="user_id"
+                label="Fund Raising User"
+                placeholder="All Fund Raising users"
+                data={(filterOptions.users || []).map((u) => ({
+                  value: String(u.id),
+                  label: u.name,
+                }))}
+                filters={sliceFilters}
+                onFilterChange={handleSliceFilterChange}
+              />
               <button
                 type="button"
                 className="mo-export-btn"
