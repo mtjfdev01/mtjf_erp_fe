@@ -271,16 +271,16 @@ import UpdateTask from './components/admin/tasks/update';
 import ViewTask from './components/admin/tasks/view';
 import TaskReports from './components/admin/tasks/reports';
 import TaskReceipt from './components/admin/tasks/taskrecipt';
-import ComplaintsPage from './components/admin/complaints';
-import AddComplaint from './components/admin/complaints/add';
-import UpdateComplaint from './components/admin/complaints/update';
-import ViewComplaint from './components/admin/complaints/view';
-import ComplaintReports from './components/admin/complaints/reports';
-import ComplaintReceipt from './components/admin/complaints/taskrecipt';
-import ComplaintsCasePage from './components/admin/complaints-case';
-import AddComplaintCase from './components/admin/complaints-case/add';
-import ViewComplaintCase from './components/admin/complaints-case/view';
-import TrackComplaintCase from './components/admin/complaints-case/track';
+import TicketsPage from './components/admin/complaints/tickets';
+import AddTicket from './components/admin/complaints/tickets/add';
+import UpdateTicket from './components/admin/complaints/tickets/update';
+import ViewTicket from './components/admin/complaints/tickets/view';
+import TicketReports from './components/admin/complaints/tickets/reports';
+import TicketReceipt from './components/admin/complaints/tickets/receipt';
+import ComplaintCasesPage from './components/admin/complaints/cases';
+import AddComplaintCase from './components/admin/complaints/cases/add';
+import ViewComplaintCase from './components/admin/complaints/cases/view/ComplaintCaseView';
+import TrackComplaintCase from './components/admin/complaints/cases/track';
 import PublicTrackingPage from './components/progress_tracking/public';
 import TemplatesList from './components/progress_tracking/admin/templates/list';
 import TemplateAdd from './components/progress_tracking/admin/templates/add';
@@ -873,17 +873,17 @@ const App = () => {
                                 <Route path="/timesheets/dashboard" element={<TimesheetsDashboard />} />
                                 <Route path="/timesheets" element={<TimesheetsPage />} />
 
-                                {/* Complaints — flat routes for all users */}
-                                <Route path="/tickets/list" element={<ComplaintsPage />} />
-                                <Route path="/tickets/add" element={<AddComplaint />} />
-                                <Route path="/tickets/update/:id" element={<UpdateComplaint />} />
-                                <Route path="/tickets/view/:id" element={<ViewComplaint />} />
-                                <Route path="/tickets/dashboard" element={<ComplaintReports />} />
+                                {/* Ticket routes */}
+                                <Route path="/tickets/list" element={<TicketsPage />} />
+                                <Route path="/tickets/add" element={<AddTicket />} />
+                                <Route path="/tickets/update/:id" element={<UpdateTicket />} />
+                                <Route path="/tickets/view/:id" element={<ViewTicket />} />
+                                <Route path="/tickets/dashboard" element={<TicketReports />} />
                                 <Route path="/tickets/reports" element={<Navigate to="/tickets/dashboard" replace />} />
-                                <Route path="/tickets/receipt/:id" element={<ComplaintReceipt />} />
+                                <Route path="/tickets/receipt/:id" element={<TicketReceipt />} />
 
-                                {/* Grievance complaints — separate from issues/tickets flow */}
-                                <Route path="/complaints/list" element={<ComplaintsCasePage />} />
+                                {/* Complaint cases */}
+                                <Route path="/complaints/list" element={<ComplaintCasesPage />} />
                                 <Route path="/complaints/add" element={<AddComplaintCase />} />
                                 <Route path="/complaints/view/:id" element={<ViewComplaintCase />} />
                                 <Route path="/complaints/track" element={<TrackComplaintCase />} />

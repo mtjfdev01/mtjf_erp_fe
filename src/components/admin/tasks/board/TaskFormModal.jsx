@@ -9,6 +9,8 @@ export default function TaskFormModal({
   defaultDepartment,
   onClose,
   onSaved,
+  AddComponent = AddTask,
+  UpdateComponent = UpdateTask,
 }) {
   useEffect(() => {
     if (!mode) return undefined;
@@ -25,6 +27,11 @@ export default function TaskFormModal({
   }, [mode, onClose]);
 
   if (!mode) return null;
+  const FormComponent = mode === 'add' ? AddComponent : UpdateComponent;
+  const formProps =
+    mode === 'add'
+      ? { isModal: true, defaultDepartment, onClose, onSaved }
+      : { isModal: true, taskId, onClose, onSaved };
 
   return (
     <div
@@ -36,21 +43,7 @@ export default function TaskFormModal({
       }}
     >
       <div className="task-form-modal-panel">
-        {mode === 'add' ? (
-          <AddTask
-            isModal
-            defaultDepartment={defaultDepartment}
-            onClose={onClose}
-            onSaved={onSaved}
-          />
-        ) : (
-          <UpdateTask
-            isModal
-            taskId={taskId}
-            onClose={onClose}
-            onSaved={onSaved}
-          />
-        )}
+        {React.createElement(FormComponent, formProps)}
       </div>
     </div>
   );
