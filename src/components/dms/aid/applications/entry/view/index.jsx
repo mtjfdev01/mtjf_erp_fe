@@ -7,6 +7,8 @@ import { useAuth } from '../../../../../../context/AuthContext';
 import {
   hasAidPermission,
   isProgramDepartmentManager,
+  isHealthDepartmentManager,
+  isHealthAssignmentSkipped,
   isSuperAdmin,
 } from '../../../../../../utils/permissions';
 import Navbar from '../../../../../Navbar';
@@ -29,6 +31,7 @@ import AidFamilyTreePanel from '../../../shared/AidFamilyTreePanel';
 import FormSelect from '../../../../../common/FormSelect';
 import AidUserAssignField from '../../../shared/AidUserAssignField';
 import AidApplicationPreview from '../../../shared/AidApplicationPreview';
+import { AidOutcomeCallCheckbox } from '../../../shared/AidOutcomeCallMark';
 import AidInvestigationPanel, {
   AID_RATION_REC_OPTIONS,
   emptyRecommendation,
@@ -52,6 +55,8 @@ import {
   isWheelchairConsentForm,
   isMarriageGiftProgram,
   isFinancialAssistanceProgram,
+  healthPrescriptionFilesFromAttachments,
+  hydrateAidFormsFromApplication,
 } from '../../../aidConstants';
 import { formatAuditActor } from '../../../../../common/audit/auditHistoryLabels';
 import '../../../aid.css';
@@ -101,10 +106,18 @@ const AidEntryApplicationView = () => {
     !!permissions?.program_manager ||
     !!permissions?.fund_raising_manager;
   const isProgramDeptManager = isProgramDepartmentManager(permissions, user);
+  const isHealthDeptManager = isHealthDepartmentManager(permissions, user);
   const canApproveDraft =
     hasAidPermission(permissions, 'aid_drafts', 'approve_draft') ||
     hasAidPermission(permissions, 'aid_applications', 'approve_draft') ||
     isStaffElevated;
+  const canUpdateOutcomeCall =
+    isStaffElevated ||
+    hasAidPermission(permissions, 'aid_applications', 'update') ||
+    hasAidPermission(permissions, 'aid_verification', 'update');
+  const healthDeptCanSkipAssign =
+    String(user?.department || '').toLowerCase() === 'health' &&
+    String(app?.requested_aid_type || '').toLowerCase() === 'health';
 
   const [app, setApp] = useState(null);
   const [familyTree, setFamilyTree] = useState(null);
@@ -134,6 +147,7 @@ const AidEntryApplicationView = () => {
   const [vulnerability, setVulnerability] = useState(null);
   const [recBusy, setRecBusy] = useState(false);
   const [recSaving, setRecSaving] = useState(false);
+  const [outcomeCallSaving, setOutcomeCallSaving] = useState(false);
   const zakatPrintRef = useRef(null);
   const consentPrintRef = useRef(null);
 
@@ -237,6 +251,33 @@ const AidEntryApplicationView = () => {
     }
   }, [id, applyVerificationPayload]);
 
+  const saveOutcomeCall = async (checked) => {
+    if (!id || outcomeCallSaving) return;
+    setOutcomeCallSaving(true);
+    try {
+      const res = await axiosInstance.patch(
+        `/aid/applications/${id}/outcome-call`,
+        { outcome_call_made: checked },
+      );
+      const updated = res.data?.data;
+      if (updated) setApp(updated);
+      else await load();
+      toast.success(
+        checked
+          ? 'Outcome call marked as made'
+          : 'Outcome call marked as not made',
+      );
+    } catch (err) {
+      toast.error(
+        err.response?.data?.message ||
+          err.message ||
+          'Failed to update call record',
+      );
+    } finally {
+      setOutcomeCallSaving(false);
+    }
+  };
+
   useEffect(() => {
     load();
   }, [load]);
@@ -256,7 +297,7 @@ const AidEntryApplicationView = () => {
 
   const approveDraft = async () => {
     if (!canApproveDraft || !app?.id) return;
-    if (!assignUser?.id) {
+    if (!assignUser?.id && !healthDeptCanSkipAssign) {
       setError('Select a program or health user to assign before approving.');
       setShowApprovePanel(true);
       return;
@@ -266,7 +307,9 @@ const AidEntryApplicationView = () => {
       setError('');
       const res = await axiosInstance.post(
         `/aid/applications/${app.id}/approve-draft`,
-        { assigned_to_user_id: Number(assignUser.id) },
+        assignUser?.id
+          ? { assigned_to_user_id: Number(assignUser.id) }
+          : {},
       );
       setApp(res.data?.data || app);
       resetConsiderPanel();
@@ -343,19 +386,27 @@ const AidEntryApplicationView = () => {
     );
   }
 
+  const hydratedForms = hydrateAidFormsFromApplication(app, familyTree);
   const status = app.status;
   const isCeoRejected =
     String(app?.ceo_approval_status || '').toLowerCase() === 'rejected' ||
     String(status || '').toLowerCase() === 'rejected';
   const isRationApp =
     String(app?.requested_aid_type || '').toLowerCase() === 'ration';
+  const healthSkipCase = isHealthAssignmentSkipped(app);
+  const canActAsCaseManager =
+    isProgramDeptManager || (healthSkipCase && isHealthDeptManager);
   const managerCanEditRecommendation =
     !isCeoRejected &&
-    isProgramDeptManager &&
+    canActAsCaseManager &&
     !recBusy &&
-    ['verification_completed', 'manager_review'].includes(
-      String(status || '').toLowerCase(),
-    );
+    [
+      'verification_completed',
+      'manager_review',
+      'doctor_review_required',
+      'submitted',
+    ].includes(String(status || '').toLowerCase()) &&
+    (String(status || '').toLowerCase() !== 'submitted' || healthSkipCase);
   const rationOverrideEdit = isRationApp && managerCanEditRecommendation;
   const recommendationComplete = isRecommendationComplete(recommendation, {
     rationOverride: !!rationOverrideEdit,
@@ -420,7 +471,11 @@ const AidEntryApplicationView = () => {
       await axiosInstance.post(`/aid/applications/${id}/manager-forward`, {
         recommendation: buildRecommendationBody(),
       });
-      toast.success('Forwarded for MEAL approval');
+      toast.success(
+        healthSkipCase
+          ? 'Doctor recommendation saved'
+          : 'Forwarded for MEAL approval',
+      );
       await load();
     } catch (err) {
       toast.error(
@@ -577,19 +632,35 @@ const AidEntryApplicationView = () => {
             {considerMode === 'assign' ? (
               <div className="aid-assign-row aid-consider-row">
                 <AidUserAssignField
-                  label="Investigator"
+                  label={
+                    healthDeptCanSkipAssign
+                      ? 'Investigator (optional)'
+                      : 'Investigator'
+                  }
                   value={assignUser}
                   onChange={setAssignUser}
                   placeholder="Search program / health…"
+                  hint={
+                    healthDeptCanSkipAssign
+                      ? 'Leave empty to consider this Health application without starting verification.'
+                      : undefined
+                  }
                 />
                 <div className="aid-assign-actions">
                   <button
                     type="button"
                     className="primary-btn"
-                    disabled={approving || !assignUser?.id}
+                    disabled={
+                      approving ||
+                      (!assignUser?.id && !healthDeptCanSkipAssign)
+                    }
                     onClick={approveDraft}
                   >
-                    {approving ? 'Considering…' : 'Consider & assign'}
+                    {approving
+                      ? 'Considering…'
+                      : assignUser?.id
+                        ? 'Consider & assign'
+                        : 'Consider'}
                   </button>
                   <button
                     type="button"
@@ -703,6 +774,12 @@ const AidEntryApplicationView = () => {
                       : '—'}
                   </Fact>
                 </div>
+                <AidOutcomeCallCheckbox
+                  app={app}
+                  disabled={!canUpdateOutcomeCall}
+                  saving={outcomeCallSaving}
+                  onChange={canUpdateOutcomeCall ? saveOutcomeCall : undefined}
+                />
 
                 {hasAidDetails ? (
                   <div className="aid-detail-block">
@@ -719,6 +796,9 @@ const AidEntryApplicationView = () => {
                         <AidHealthApplicationFields
                           value={app.health_details}
                           readOnly
+                          prescriptionFiles={healthPrescriptionFilesFromAttachments(
+                            attachments,
+                          )}
                           subprogramLimit={
                             app.expected_amount != null &&
                             app.expected_amount !== ''
@@ -775,7 +855,7 @@ const AidEntryApplicationView = () => {
                 >
                   <div ref={zakatPrintRef}>
                     <AidZakatPermissionForm
-                      value={app.zakat_permission || {}}
+                      value={hydratedForms.zakat}
                       applicationNo={app.application_no}
                       readOnly
                     />
@@ -806,17 +886,13 @@ const AidEntryApplicationView = () => {
                     {isWheelchairConsentProgram(app.aid_program) ||
                     isWheelchairConsentForm(app.consent_form) ? (
                       <AidWheelchairConsentForm
-                        value={app.consent_form || {}}
+                        value={hydratedForms.consent}
                         applicationNo={app.application_no}
                         readOnly
                       />
                     ) : (
                       <AidConsentForm
-                        value={
-                          app.consent_form || {
-                            variant: 'media',
-                          }
-                        }
+                        value={hydratedForms.consent}
                         applicationNo={app.application_no}
                         readOnly
                       />
@@ -1016,6 +1092,11 @@ const AidEntryApplicationView = () => {
                     ? formatAuditActor(app.created_by)
                     : undefined
                 }
+                canEditOutcomeCall={canUpdateOutcomeCall}
+                onSaveOutcomeCall={
+                  canUpdateOutcomeCall ? saveOutcomeCall : undefined
+                }
+                outcomeCallSaving={outcomeCallSaving}
               />
             )}
 
@@ -1089,15 +1170,16 @@ const AidEntryApplicationView = () => {
                           fontWeight: 600,
                         }}
                       >
-                        Application rejected by CEO — recommendation is locked and cannot be edited.
+                        Application not approved by CEO — recommendation is locked and cannot be edited.
                         {app.ceo_rejection_reason
                           ? ` (Reason: ${app.ceo_rejection_reason})`
                           : ''}
                       </p>
                     ) : managerCanEditRecommendation ? (
                       <p className="aid-section-hint" style={{ marginTop: 0 }}>
-                        Program manager: you can edit the Recommendation and
-                        submit for MEAL approval.
+                        {healthSkipCase
+                          ? 'Doctor: fill the Recommendation form. Recommend closes the case as Successful; Not recommend closes it as Not Approved. CEO approval is not required.'
+                          : 'Program manager: you can edit the Recommendation and submit for MEAL approval.'}
                         {' '}
                         <Link
                           to={`/dms/aid/applications/view/${id}`}
@@ -1131,9 +1213,11 @@ const AidEntryApplicationView = () => {
                             .length > 0)
                       }
                       remarksLabel={
-                        managerCanEditRecommendation
-                          ? 'Manager remarks'
-                          : 'Investigator remarks'
+                        healthSkipCase && managerCanEditRecommendation
+                          ? 'Doctor remarks'
+                          : managerCanEditRecommendation
+                            ? 'Manager remarks'
+                            : 'Investigator remarks'
                       }
                       activeTab="field_process"
                       vulnerability={vulnerability}
@@ -1151,7 +1235,11 @@ const AidEntryApplicationView = () => {
                       }
                       saveProgressBusy={recSaving}
                       saveProgressDisabled={recBusy || recSaving}
-                      submitLabel="Submit for MEAL Approval"
+                      submitLabel={
+                        healthSkipCase
+                          ? 'Close case'
+                          : 'Submit for MEAL Approval'
+                      }
                       submitDisabled={
                         recBusy ||
                         recSaving ||

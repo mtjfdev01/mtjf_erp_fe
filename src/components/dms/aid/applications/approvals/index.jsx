@@ -10,6 +10,7 @@ import {
   hasAidPermission,
   isSuperAdmin,
   withAidProgramApiFilter,
+  filterAidProgramOptionsForUser,
 } from '../../../../../utils/permissions';
 import Navbar from '../../../../Navbar';
 import PageHeader from '../../../../common/PageHeader';
@@ -32,6 +33,7 @@ import {
   formatExpectedAmount,
 } from '../../aidConstants';
 import AidApplicationPreviewModal from '../../shared/AidApplicationPreviewModal';
+import { AidOutcomeCallIcon } from '../../shared/AidOutcomeCallMark';
 import '../../aid.css';
 import '../../overview/overview.css';
 import useListAutoRefresh from '../../../../../hooks/useListAutoRefresh';
@@ -40,7 +42,7 @@ const CEO_PENDING = 'ceo_approval_required';
 const MEAL_PENDING = 'meal_approval_required';
 
 const STATUS_FILTERS = [
-  { value: '', label: 'All (not rejected)' },
+  { value: '', label: 'All (except Not Approved)' },
   { value: MEAL_PENDING, label: 'Awaiting MEAL approval' },
   { value: CEO_PENDING, label: 'Awaiting CEO approval' },
   { value: 'successful', label: 'CEO approved' },
@@ -79,6 +81,11 @@ const AidApprovalsList = () => {
     canMeal ||
     isStaffElevated;
 
+  const canEditOutcomeCall =
+    isStaffElevated ||
+    hasAidPermission(permissions, 'aid_applications', 'update') ||
+    hasAidPermission(permissions, 'aid_verification', 'update');
+
   const scopedProgram = getAidScopedProgram(user, permissions);
   const [rows, setRows] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -116,11 +123,15 @@ const AidApprovalsList = () => {
   const programOptions = useMemo(
     () => [
       { value: 'all', label: 'All programs' },
-      ...AID_REQUEST_TYPES.filter(
-        (t) => !['cash', 'medical', 'other'].includes(t.value),
+      ...filterAidProgramOptionsForUser(
+        AID_REQUEST_TYPES.filter(
+          (t) => !['cash', 'medical', 'other'].includes(t.value),
+        ),
+        user,
+        permissions,
       ),
     ],
-    [],
+    [user, permissions],
   );
 
   const handleDateFilterChange = (key, value) => {
@@ -435,7 +446,7 @@ const AidApprovalsList = () => {
           <div className="aid-list-banner">
             Applications ready for approval (field verification completed{' '}
             <em>or</em> skipped at consideration) and{' '}
-            <strong>not rejected</strong>. Flow: Manager / MEAL → CEO. Cases
+            <strong>not marked Not Approved</strong>. Flow: Manager / MEAL → CEO. Cases
             marked <strong>Verification skipped</strong> were forwarded
             directly from Data Entry. Use the hourglass to open the case.
           </div>
@@ -459,7 +470,7 @@ const AidApprovalsList = () => {
                 onFilterChange={(k, v) =>
                   setTempFilters((p) => ({ ...p, [k]: v }))
                 }
-                placeholder="All (not rejected)"
+                placeholder="All (except Not Approved)"
               />
               <div className="filters-actions">
                 <SearchButton
@@ -592,6 +603,7 @@ const AidApprovalsList = () => {
                         </td>
                         <td>
                           <div className="aid-icon-actions">
+                            <AidOutcomeCallIcon row={row} />
                             <button
                               type="button"
                               className="aid-icon-btn aid-icon-btn--view"
@@ -625,6 +637,18 @@ const AidApprovalsList = () => {
             }
             canEditApproval={canCeo || isSuperAdmin(permissions)}
             canUnlockSections={isSuperAdmin(permissions)}
+            canEditOutcomeCall={canEditOutcomeCall}
+            onAppUpdated={(updated) => {
+              if (!updated?.id) return;
+              setPreviewRow((prev) =>
+                prev?.id === updated.id ? { ...prev, ...updated } : prev,
+              );
+              setRows((prev) =>
+                prev.map((row) =>
+                  row.id === updated.id ? { ...row, ...updated } : row,
+                ),
+              );
+            }}
           />
 
           {totalItems > 0 && (

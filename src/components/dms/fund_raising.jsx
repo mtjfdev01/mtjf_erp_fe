@@ -14,7 +14,7 @@ const FundRaising = () => {
         title="Fund Raising Management"
         message="Overview of fundraising performance: totals, donors, and trends."
       />
-      <FundraisingDashboard months={24} />
+      <FundraisingDashboard months={24} showGeoUserFilters />
     </>
   );
 };

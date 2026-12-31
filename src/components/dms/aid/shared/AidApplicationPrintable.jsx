@@ -10,6 +10,7 @@ import {
   isWheelchairConsentForm,
   isMarriageGiftConsentProgram,
   isMarriageGiftConsentForm,
+  hydrateAidFormsFromApplication,
 } from '../aidConstants';
 import AidZakatPermissionForm from './AidZakatPermissionForm';
 import AidConsentForm from './AidConsentForm';
@@ -137,6 +138,7 @@ const AidApplicationPrintable = ({
   const consentPrintRef = useRef(null);
   if (!app) return null;
 
+  const hydratedForms = hydrateAidFormsFromApplication(app, familyTree);
   const beneficiary = app.beneficiary || {};
   const writer = app.writer || null;
   const isSelf =
@@ -534,7 +536,7 @@ const AidApplicationPrintable = ({
             className="aid-printable aid-printable--form"
           >
             <AidZakatPermissionForm
-              value={app.zakat_permission || {}}
+              value={hydratedForms.zakat}
               applicationNo={app.application_no}
               readOnly
             />
@@ -572,7 +574,7 @@ const AidApplicationPrintable = ({
             {isWheelchairConsentProgram(app.aid_program) ||
             isWheelchairConsentForm(app.consent_form) ? (
               <AidWheelchairConsentForm
-                value={app.consent_form || {}}
+                value={hydratedForms.consent}
                 applicationNo={app.application_no}
                 readOnly
               />
@@ -587,7 +589,7 @@ const AidApplicationPrintable = ({
               />
             ) : (
               <AidConsentForm
-                value={app.consent_form || { variant: 'media' }}
+                value={hydratedForms.consent}
                 applicationNo={app.application_no}
                 readOnly
               />

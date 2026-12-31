@@ -701,6 +701,85 @@
   cursor: pointer;
 }
 
+.timesheet-log-form__work {
+  display: grid;
+  grid-template-columns: 1.3fr 1fr;
+  gap: 16px;
+  padding: 16px;
+  background: #f8fafc;
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+}
+
+.timesheet-log-form__work-main {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.timesheet-log-form__label-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.timesheet-log-form__req {
+  color: #b91c1c;
+}
+
+.timesheet-log-form__badge {
+  display: inline-block;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: #f3f4f6;
+  color: #374151;
+}
+
+.timesheet-log-form__badge--new {
+  background: #eef2ff;
+  color: #3730a3;
+}
+
+.timesheet-log-form__badge--ongoing {
+  background: #e7f3ef;
+  color: #1f5f56;
+}
+
+.timesheet-log-form__warn {
+  display: inline-block;
+  margin-left: 12px;
+  font-size: 13px;
+  color: #92400e;
+  background: #fef3c7;
+  padding: 6px 10px;
+  border-radius: 6px;
+}
+
+@media (max-width: 760px) {
+  .timesheet-log-form__work {
+    grid-template-columns: 1fr;
+  }
+}
+
+.timesheet-log-form__work .form-control,
+.timesheet-log-form__work select {
+  width: 100%;
+  min-height: 42px;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  padding: 8px 12px;
+  background: #fff;
+}
+
+.timesheet-log-form__hint {
+  margin: 0;
+  font-size: 12px;
+  color: #4b5563;
+}
+
 .timesheet-log-form__duration {
   margin: 0;
   color: #374151;

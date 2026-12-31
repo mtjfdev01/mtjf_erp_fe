@@ -9,6 +9,7 @@ import {
   getAidScopedProgram,
   hasAidPermission,
   withAidProgramApiFilter,
+  filterAidProgramOptionsForUser,
 } from '../../../../utils/permissions';
 import Navbar from '../../../Navbar';
 import PageHeader from '../../../common/PageHeader';
@@ -64,11 +65,15 @@ const AidWelfareOverview = () => {
   const programOptions = useMemo(
     () => [
       { value: 'all', label: 'All programs' },
-      ...AID_REQUEST_TYPES.filter(
-        (t) => !['cash', 'medical', 'other'].includes(t.value),
+      ...filterAidProgramOptionsForUser(
+        AID_REQUEST_TYPES.filter(
+          (t) => !['cash', 'medical', 'other'].includes(t.value),
+        ),
+        user,
+        permissions,
       ),
     ],
-    [],
+    [user, permissions],
   );
 
   const handleDateFilterChange = (key, value) => {
@@ -367,7 +372,7 @@ const AidWelfareOverview = () => {
                 Approved {data?.pipeline?.approved ?? 0}
               </span>
               <span className="is-bad">
-                Rejected {data?.pipeline?.rejected ?? 0}
+                Not Approved {data?.pipeline?.rejected ?? 0}
               </span>
               <span className="is-warn">
                 Returned {data?.pipeline?.returned ?? 0}

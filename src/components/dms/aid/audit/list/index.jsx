@@ -8,6 +8,7 @@ import {
   hasAidPermission,
   isSuperAdmin,
   withAidProgramApiFilter,
+  filterAidProgramOptionsForUser,
 } from '../../../../../utils/permissions';
 import Navbar from '../../../../Navbar';
 import PageHeader from '../../../../common/PageHeader';
@@ -197,9 +198,11 @@ const AidAuditList = () => {
       value: o.value,
       label: o.label,
     }));
-    if (!scopedProgram) return all;
+    if (!scopedProgram) {
+      return filterAidProgramOptionsForUser(all, user, permissions);
+    }
     return all.filter((o) => o.value === scopedProgram);
-  }, [scopedProgram]);
+  }, [scopedProgram, user, permissions]);
 
   useEffect(() => {
     if (!scopedProgram) return;

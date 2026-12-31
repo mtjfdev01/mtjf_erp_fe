@@ -1,9 +1,11 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import axiosInstance from '../utils/axios';
+import { useAuth } from './AuthContext';
 
 const InKindItemsContext = createContext(null);
 
 export const InKindItemsProvider = ({ children }) => {
+  const { user, loading: authLoading } = useAuth();
   const [inKindItems, setInKindItems] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -12,17 +14,22 @@ export const InKindItemsProvider = ({ children }) => {
     try {
       setLoading(true);
       setError('');
-      
-      // Fetch all in-kind items without pagination
-      const response = await axiosInstance.get('/dms/in-kind-items/list', {params: {page: 1, pageSize: 1000}});
-      
+
+      const response = await axiosInstance.get('/dms/in-kind-items/list', {
+        params: { page: 1, pageSize: 1000 },
+      });
+
       if (response.data.success) {
-        console.log("response.data.data", response.data.data);
         setInKindItems(response?.data?.data?.data || []);
       } else {
         setError('Failed to fetch in-kind items');
       }
     } catch (err) {
+      if (err?.silent || err?.isAuthRedirect) {
+        setInKindItems([]);
+        setError('');
+        return;
+      }
       console.error('Error fetching in-kind items:', err);
       setError('Failed to fetch in-kind items. Please try again.');
     } finally {
@@ -31,19 +38,26 @@ export const InKindItemsProvider = ({ children }) => {
   };
 
   const refetchInKindItems = () => {
+    if (!user?.id) return;
     fetchInKindItems();
   };
 
-  // Fetch in-kind items on context initialization
   useEffect(() => {
+    if (authLoading) return;
+    if (!user?.id) {
+      setInKindItems([]);
+      setError('');
+      setLoading(false);
+      return;
+    }
     fetchInKindItems();
-  }, []);
+  }, [authLoading, user?.id]);
 
   const value = {
     inKindItems,
     loading,
     error,
-    refetchInKindItems
+    refetchInKindItems,
   };
 
   return (

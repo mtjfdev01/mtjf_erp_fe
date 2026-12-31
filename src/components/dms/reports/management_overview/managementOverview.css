@@ -58,6 +58,37 @@
   align-items: flex-end;
   gap: 12px;
   flex-wrap: wrap;
+  width: 100%;
+}
+
+.mo-filters .date-filter-container,
+.mo-filters .dropdown-filter-container {
+  min-width: 180px;
+  flex: 1 1 180px;
+}
+
+.mo-filters .date-range-filter-container {
+  min-width: min(100%, 340px);
+  flex: 2 1 340px;
+}
+
+.mo-filters .date-filter-label,
+.mo-filters .date-range-filter-label,
+.mo-filters .dropdown-filter-label {
+  font-size: 11px;
+  font-weight: 700;
+  color: #64748b;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.mo-filters .date-filter-input,
+.mo-filters .date-range-filter-input,
+.mo-filters .dropdown-filter-select {
+  height: 40px;
+  min-height: 40px;
+  padding-top: 0;
+  padding-bottom: 0;
 }
 
 .mo-control {

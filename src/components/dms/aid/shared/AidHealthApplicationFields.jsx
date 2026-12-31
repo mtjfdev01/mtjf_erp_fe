@@ -1,4 +1,5 @@
 import React, { useMemo } from 'react';
+import { toast } from 'react-toastify';
 import FormInput from '../../../common/FormInput';
 import FormSelect from '../../../common/FormSelect';
 import FormTextarea from '../../../common/FormTextarea';
@@ -98,6 +99,11 @@ const AidHealthApplicationFields = ({
   patientOptions = [],
   /** SubProgram expected amount (PKR) for limit badge */
   subprogramLimit = null,
+  /** [{ file?, name?, url?, id? }] ongoing prescriptions / receipts */
+  prescriptionFiles = [],
+  onPrescriptionFilesChange,
+  /** async (attachmentId) => {} when removing a saved file on edit */
+  onRemoveSavedPrescription,
 }) => {
   const { t, lang } = useAidLang();
   const dash = t('dash');
@@ -241,7 +247,8 @@ const AidHealthApplicationFields = ({
         </div>
         {(details.currently_under_treatment ||
           medicines.some((m) => m.name) ||
-          details.previous_treatment_history) && (
+          details.previous_treatment_history ||
+          (prescriptionFiles || []).length) && (
           <div className="aid-family-panel" style={{ marginTop: 12 }}>
             <h4 className="aid-family-panel__title">
               {t('healthCurrentTreatment')}
@@ -258,19 +265,56 @@ const AidHealthApplicationFields = ({
                   ? t('no')
                   : dash}
             </p>
-            {medicines
-              .filter((m) => m.name)
-              .map((m, i) => (
-                <p key={i} style={{ fontSize: 13, margin: '4px 0 0' }}>
-                  {m.name}
-                  {m.dosage ? ` · ${m.dosage}` : ''}
-                  {m.monthly_cost ? ` · PKR ${m.monthly_cost}` : ''}
-                </p>
-              ))}
-            {details.previous_treatment_history && (
-              <p style={{ fontSize: 13, margin: '8px 0 0' }}>
-                {details.previous_treatment_history}
-              </p>
+            {details.currently_under_treatment === 'yes' && (
+              <>
+                {medicines
+                  .filter((m) => m.name)
+                  .map((m, i) => (
+                    <p key={i} style={{ fontSize: 13, margin: '4px 0 0' }}>
+                      {m.name}
+                      {m.dosage ? ` · ${m.dosage}` : ''}
+                      {m.monthly_cost ? ` · PKR ${m.monthly_cost}` : ''}
+                    </p>
+                  ))}
+                {details.previous_treatment_history && (
+                  <p style={{ fontSize: 13, margin: '8px 0 0' }}>
+                    {details.previous_treatment_history}
+                  </p>
+                )}
+                {(prescriptionFiles || []).length > 0 && (
+                  <div style={{ marginTop: 10 }}>
+                    <p style={{ fontSize: 13, margin: '0 0 6px' }}>
+                      <strong>{t('existingPrescriptions')}</strong>
+                    </p>
+                    <ul className="aid-app-docs__file-list">
+                      {(prescriptionFiles || []).map((slot, idx) => {
+                        const label =
+                          slot?.name ||
+                          slot?.file?.name ||
+                          t('fileN', { n: idx + 1 });
+                        return (
+                          <li
+                            key={`${slot?.id ?? idx}-${label}`}
+                            className="aid-app-docs__file"
+                          >
+                            {slot?.url ? (
+                              <a
+                                href={slot.url}
+                                target="_blank"
+                                rel="noreferrer"
+                              >
+                                {label}
+                              </a>
+                            ) : (
+                              <span>{label}</span>
+                            )}
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  </div>
+                )}
+              </>
             )}
           </div>
         )}
@@ -278,17 +322,24 @@ const AidHealthApplicationFields = ({
           <h4 className="aid-family-panel__title">{t('healthSupportRequired')}</h4>
           <p style={{ fontSize: 13, margin: '4px 0 0' }}>
             {(details.support_needed || [])
-              .map((v) => labelOf(supportOptions, v))
+              .map((v) => {
+                const label = labelOf(supportOptions, v);
+                if (v === 'others' && details.support_needed_other) {
+                  return `${label}: ${details.support_needed_other}`;
+                }
+                return label;
+              })
               .join(', ') || dash}
           </p>
-          {tests
-            .filter((row) => row.name)
-            .map((row, i) => (
-              <p key={i} style={{ fontSize: 13, margin: '4px 0 0' }}>
-                {row.name}
-                {row.estimated_cost ? ` · PKR ${row.estimated_cost}` : ''}
-              </p>
-            ))}
+          {(details.support_needed || []).includes('diagnostic_tests') &&
+            tests
+              .filter((row) => row.name)
+              .map((row, i) => (
+                <p key={i} style={{ fontSize: 13, margin: '4px 0 0' }}>
+                  {row.name}
+                  {row.estimated_cost ? ` · PKR ${row.estimated_cost}` : ''}
+                </p>
+              ))}
           {details.preferred_facility && (
             <p style={{ fontSize: 13, margin: '4px 0 0' }}>
               {t('preferredFacility')}:{' '}
@@ -491,12 +542,41 @@ const AidHealthApplicationFields = ({
             <span className="form-label">{t('currentlyUnderTreatment')}</span>
             <YesNoToggle
               value={details.currently_under_treatment}
-              onChange={(v) =>
+              onChange={async (v) => {
                 patch({
                   currently_under_treatment: v,
-                  ...(v !== 'yes' ? { treatment_where: '' } : {}),
-                })
-              }
+                  ...(v !== 'yes'
+                    ? {
+                        treatment_where: '',
+                        current_medicines: [emptyHealthMedicineRow()],
+                        previous_treatment_history: '',
+                      }
+                    : {}),
+                });
+                if (v === 'yes') return;
+                const saved = (prescriptionFiles || []).filter(
+                  (slot) => slot?.id != null,
+                );
+                if (
+                  saved.length &&
+                  typeof onRemoveSavedPrescription === 'function'
+                ) {
+                  try {
+                    for (const slot of saved) {
+                      // eslint-disable-next-line no-await-in-loop
+                      await onRemoveSavedPrescription(slot.id);
+                    }
+                  } catch (err) {
+                    toast.error(
+                      err.response?.data?.message ||
+                        err.message ||
+                        'Failed to remove attachment',
+                    );
+                    return;
+                  }
+                }
+                if (onPrescriptionFilesChange) onPrescriptionFilesChange([]);
+              }}
             />
           </div>
           {details.currently_under_treatment === 'yes' && (
@@ -508,84 +588,180 @@ const AidHealthApplicationFields = ({
             />
           )}
         </div>
-        <div className="aid-health-row-head" style={{ marginTop: 16 }}>
-          <span className="form-label" style={{ margin: 0 }}>
-            {t('currentMedicines')}
-          </span>
-          <button
-            type="button"
-            className="aid-health-add-row"
-            onClick={() =>
-              patch({ current_medicines: [...medicines, emptyHealthMedicineRow()] })
-            }
-          >
-            {t('addRow')}
-          </button>
-        </div>
-        {medicines.map((row, idx) => (
-          <div key={idx} className="aid-health-nested" style={{ marginTop: 10 }}>
-            <div className="aid-health-nested__label">
-              {t('medicineN', { n: idx + 1 })}
-            </div>
-            <div className="form-grid-2">
-              <FormInput
-                label={t('medicineName')}
-                value={row.name || ''}
-                onChange={(e) => {
-                  const next = medicines.map((r, i) =>
-                    i === idx ? { ...r, name: e.target.value } : r,
-                  );
-                  patch({ current_medicines: next });
-                }}
-              />
-              <FormInput
-                label={t('dosage')}
-                value={row.dosage || ''}
-                onChange={(e) => {
-                  const next = medicines.map((r, i) =>
-                    i === idx ? { ...r, dosage: e.target.value } : r,
-                  );
-                  patch({ current_medicines: next });
-                }}
-                placeholder={t('dosagePlaceholder')}
-              />
-              <FormInput
-                label={t('monthlyCostPkr')}
-                type="number"
-                min="0"
-                value={row.monthly_cost ?? ''}
-                onChange={(e) => {
-                  const next = medicines.map((r, i) =>
-                    i === idx ? { ...r, monthly_cost: e.target.value } : r,
-                  );
-                  patch({ current_medicines: next });
-                }}
-              />
-            </div>
-            {medicines.length > 1 && (
+        {details.currently_under_treatment === 'yes' && (
+          <>
+            <div className="aid-health-row-head" style={{ marginTop: 16 }}>
+              <span className="form-label" style={{ margin: 0 }}>
+                {t('currentMedicines')}
+              </span>
               <button
                 type="button"
-                className="aid-mini-btn"
-                style={{ marginTop: 8 }}
+                className="aid-health-add-row"
                 onClick={() =>
                   patch({
-                    current_medicines: medicines.filter((_, i) => i !== idx),
+                    current_medicines: [...medicines, emptyHealthMedicineRow()],
                   })
                 }
               >
-                {t('remove')}
+                {t('addRow')}
               </button>
-            )}
-          </div>
-        ))}
-        <FormTextarea
-          label={t('previousTreatmentHistory')}
-          value={details.previous_treatment_history || ''}
-          onChange={(e) =>
-            patch({ previous_treatment_history: e.target.value })
-          }
-          rows={3}
-        />
+            </div>
+            {medicines.map((row, idx) => (
+              <div
+                key={idx}
+                className="aid-health-nested"
+                style={{ marginTop: 10 }}
+              >
+                <div className="aid-health-nested__label">
+                  {t('medicineN', { n: idx + 1 })}
+                </div>
+                <div className="form-grid-2">
+                  <FormInput
+                    label={t('medicineName')}
+                    value={row.name || ''}
+                    onChange={(e) => {
+                      const next = medicines.map((r, i) =>
+                        i === idx ? { ...r, name: e.target.value } : r,
+                      );
+                      patch({ current_medicines: next });
+                    }}
+                  />
+                  <FormInput
+                    label={t('dosage')}
+                    value={row.dosage || ''}
+                    onChange={(e) => {
+                      const next = medicines.map((r, i) =>
+                        i === idx ? { ...r, dosage: e.target.value } : r,
+                      );
+                      patch({ current_medicines: next });
+                    }}
+                    placeholder={t('dosagePlaceholder')}
+                  />
+                  <FormInput
+                    label={t('monthlyCostPkr')}
+                    type="number"
+                    min="0"
+                    value={row.monthly_cost ?? ''}
+                    onChange={(e) => {
+                      const next = medicines.map((r, i) =>
+                        i === idx ? { ...r, monthly_cost: e.target.value } : r,
+                      );
+                      patch({ current_medicines: next });
+                    }}
+                  />
+                </div>
+                {medicines.length > 1 && (
+                  <button
+                    type="button"
+                    className="aid-mini-btn"
+                    style={{ marginTop: 8 }}
+                    onClick={() =>
+                      patch({
+                        current_medicines: medicines.filter((_, i) => i !== idx),
+                      })
+                    }
+                  >
+                    {t('remove')}
+                  </button>
+                )}
+              </div>
+            ))}
+            <FormTextarea
+              label={t('previousTreatmentHistory')}
+              value={details.previous_treatment_history || ''}
+              onChange={(e) =>
+                patch({ previous_treatment_history: e.target.value })
+              }
+              rows={3}
+            />
+            <div style={{ marginTop: 16 }}>
+              <span className="form-label">{t('existingPrescriptions')}</span>
+              <p className="aid-section-hint" style={{ marginTop: 0 }}>
+                {t('existingPrescriptionsHint')}
+              </p>
+              <label className="aid-file-label">
+                {t('addPrescriptionImages')}
+                <input
+                  type="file"
+                  accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
+                  multiple
+                  onChange={(e) => {
+                    const incoming = Array.from(e.target.files || []).filter(
+                      Boolean,
+                    );
+                    e.target.value = '';
+                    if (!incoming.length || !onPrescriptionFilesChange) return;
+                    const mapped = incoming.map((file) => ({
+                      file,
+                      name: file.name,
+                    }));
+                    onPrescriptionFilesChange([
+                      ...(prescriptionFiles || []),
+                      ...mapped,
+                    ]);
+                  }}
+                />
+              </label>
+              {(prescriptionFiles || []).length > 0 && (
+                <ul
+                  className="aid-app-docs__file-list"
+                  style={{ marginTop: 8 }}
+                >
+                  {(prescriptionFiles || []).map((slot, idx) => {
+                    const label =
+                      slot?.name ||
+                      slot?.file?.name ||
+                      t('fileN', { n: idx + 1 });
+                    return (
+                      <li
+                        key={`${slot?.id ?? idx}-${label}`}
+                        className="aid-app-docs__file"
+                      >
+                        {slot?.url ? (
+                          <a href={slot.url} target="_blank" rel="noreferrer">
+                            {label}
+                          </a>
+                        ) : (
+                          <span>{label}</span>
+                        )}
+                        <button
+                          type="button"
+                          className="aid-mini-btn aid-mini-btn--remove"
+                          onClick={async () => {
+                            if (
+                              slot?.id != null &&
+                              typeof onRemoveSavedPrescription === 'function'
+                            ) {
+                              try {
+                                await onRemoveSavedPrescription(slot.id);
+                              } catch (err) {
+                                toast.error(
+                                  err.response?.data?.message ||
+                                    err.message ||
+                                    'Failed to remove attachment',
+                                );
+                                return;
+                              }
+                            }
+                            if (onPrescriptionFilesChange) {
+                              onPrescriptionFilesChange(
+                                (prescriptionFiles || []).filter(
+                                  (_, i) => i !== idx,
+                                ),
+                              );
+                            }
+                          }}
+                        >
+                          {t('remove')}
+                        </button>
+                      </li>
+                    );
+                  })}
+                </ul>
+              )}
+            </div>
+          </>
+        )}
       </div>
 
       {/* 3. Support Required */}
@@ -595,70 +771,102 @@ const AidHealthApplicationFields = ({
         <ChipMulti
           options={supportOptions}
           values={details.support_needed}
-          onChange={(support_needed) => patch({ support_needed })}
+          onChange={(support_needed) =>
+            patch({
+              support_needed,
+              ...((support_needed || []).includes('diagnostic_tests')
+                ? {}
+                : { prescribed_tests: [emptyHealthTestRow()] }),
+              ...((support_needed || []).includes('others')
+                ? {}
+                : { support_needed_other: '' }),
+            })
+          }
         />
-        <div className="aid-health-row-head" style={{ marginTop: 16 }}>
-          <span className="form-label" style={{ margin: 0 }}>
-            {t('prescribedTests')}
-          </span>
-          <button
-            type="button"
-            className="aid-health-add-row"
-            onClick={() =>
-              patch({
-                prescribed_tests: [...tests, emptyHealthTestRow()],
-              })
-            }
-          >
-            {t('addRow')}
-          </button>
-        </div>
-        {tests.map((row, idx) => (
-          <div key={idx} className="aid-health-nested" style={{ marginTop: 10 }}>
-            <div className="aid-health-nested__label">
-              {t('testN', { n: idx + 1 })}
-            </div>
-            <div className="form-grid-2">
-              <FormInput
-                label={t('testName')}
-                value={row.name || ''}
-                onChange={(e) => {
-                  const next = tests.map((r, i) =>
-                    i === idx ? { ...r, name: e.target.value } : r,
-                  );
-                  patch({ prescribed_tests: next });
-                }}
-                placeholder={t('testNamePlaceholder')}
-              />
-              <FormInput
-                label={t('estimatedCostPkr')}
-                type="number"
-                min="0"
-                value={row.estimated_cost ?? ''}
-                onChange={(e) => {
-                  const next = tests.map((r, i) =>
-                    i === idx ? { ...r, estimated_cost: e.target.value } : r,
-                  );
-                  patch({ prescribed_tests: next });
-                }}
-              />
-            </div>
-            {tests.length > 1 && (
+        {(details.support_needed || []).includes('others') && (
+          <div style={{ marginTop: 12 }}>
+            <FormInput
+              label={t('supportNeededOther')}
+              value={details.support_needed_other || ''}
+              onChange={(e) =>
+                patch({ support_needed_other: e.target.value })
+              }
+              placeholder={t('supportNeededOtherPlaceholder')}
+            />
+          </div>
+        )}
+        {(details.support_needed || []).includes('diagnostic_tests') && (
+          <>
+            <div className="aid-health-row-head" style={{ marginTop: 16 }}>
+              <span className="form-label" style={{ margin: 0 }}>
+                {t('prescribedTests')}
+              </span>
               <button
                 type="button"
-                className="aid-mini-btn"
-                style={{ marginTop: 8 }}
+                className="aid-health-add-row"
                 onClick={() =>
                   patch({
-                    prescribed_tests: tests.filter((_, i) => i !== idx),
+                    prescribed_tests: [...tests, emptyHealthTestRow()],
                   })
                 }
               >
-                {t('remove')}
+                {t('addRow')}
               </button>
-            )}
-          </div>
-        ))}
+            </div>
+            {tests.map((row, idx) => (
+              <div
+                key={idx}
+                className="aid-health-nested"
+                style={{ marginTop: 10 }}
+              >
+                <div className="aid-health-nested__label">
+                  {t('testN', { n: idx + 1 })}
+                </div>
+                <div className="form-grid-2">
+                  <FormInput
+                    label={t('testName')}
+                    value={row.name || ''}
+                    onChange={(e) => {
+                      const next = tests.map((r, i) =>
+                        i === idx ? { ...r, name: e.target.value } : r,
+                      );
+                      patch({ prescribed_tests: next });
+                    }}
+                    placeholder={t('testNamePlaceholder')}
+                  />
+                  <FormInput
+                    label={t('estimatedCostPkr')}
+                    type="number"
+                    min="0"
+                    value={row.estimated_cost ?? ''}
+                    onChange={(e) => {
+                      const next = tests.map((r, i) =>
+                        i === idx
+                          ? { ...r, estimated_cost: e.target.value }
+                          : r,
+                      );
+                      patch({ prescribed_tests: next });
+                    }}
+                  />
+                </div>
+                {tests.length > 1 && (
+                  <button
+                    type="button"
+                    className="aid-mini-btn"
+                    style={{ marginTop: 8 }}
+                    onClick={() =>
+                      patch({
+                        prescribed_tests: tests.filter((_, i) => i !== idx),
+                      })
+                    }
+                  >
+                    {t('remove')}
+                  </button>
+                )}
+              </div>
+            ))}
+          </>
+        )}
         <FormSelect
           label={t('preferredFacility')}
           value={details.preferred_facility || ''}

@@ -20,6 +20,7 @@ import TaskPendingAttachments, {
   uploadPendingTaskAttachments,
 } from '../shared/TaskPendingAttachments';
 import MovAssignmentPicker from '../shared/MovAssignmentPicker';
+import InitiativeSelect from '../shared/InitiativeSelect';
 import { todayYmdPkt } from '../../../../utils/pakistanTime';
 import '../../../../styles/variables.css';
 import './index.css';
@@ -411,6 +412,7 @@ const AddTask = ({
     due_date: '',
     approval_due_date: '',
     project_name: '',
+    initiative_id: '',
     recurrence_rule: '',
     recurrence_next_date: '',
     recurrence_end_type: 'never',
@@ -769,6 +771,7 @@ const AddTask = ({
             }))
             : undefined,
         project_name: form.project_name || undefined,
+        initiative_id: form.initiative_id ? Number(form.initiative_id) : null,
         recurrence_rule: form.recurrence_rule || undefined,
         recurrence_next_date: form.recurrence_next_date || undefined,
         recurrence_end_type: form.recurrence_end_type || undefined,
@@ -953,6 +956,12 @@ const AddTask = ({
                 <ProjectProgramSelect
                   value={form.project_name}
                   onChange={handleProjectChange}
+                />
+                <InitiativeSelect
+                  value={form.initiative_id}
+                  onChange={(initiative_id) =>
+                    setForm((prev) => ({ ...prev, initiative_id }))
+                  }
                 />
 
                 <div className={`task-pill-priority priority-${form.priority || 'medium'}`}>

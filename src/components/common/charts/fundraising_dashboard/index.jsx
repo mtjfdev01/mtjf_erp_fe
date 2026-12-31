@@ -13,7 +13,7 @@ import Pagination from '../../Pagination';
 import ActionMenu from '../../ActionMenu';
 import ActionsColumnHeader from '../../table/ActionsColumnHeader';
 import ViewDonor from '../../../dms/donors/view';
-import { DateFilter, DateRangeFilter, CollapsibleFilters } from '../../filters';
+import { DateFilter, DateRangeFilter, CollapsibleFilters, DropdownFilter } from '../../filters';
 import { SearchButton, ClearButton } from '../../filters/index';
 import './styles.css';
 import '../../../dms/reports/donor_retention_recurring/donorRetentionRecurring.css';
@@ -24,6 +24,10 @@ const EMPTY_FILTERS = {
   date: '',
   start_date: '',
   end_date: '',
+  region_id: '',
+  district_id: '',
+  city_id: '',
+  user_id: '',
 };
 
 function formatPeriodDate(value) {
@@ -103,6 +107,8 @@ const FundraisingDashboard = ({
   enableCardDetails = true,
   /** When provided (with PageHeader filter toggle), controls collapsible filters panel. */
   filtersOpen = true,
+  /** Region / district / city / user filters for the Fund Raising Dashboard. */
+  showGeoUserFilters = false,
 }) => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -128,6 +134,13 @@ const FundraisingDashboard = ({
     `${storageKeyPrefix}:applied`,
     EMPTY_FILTERS,
   );
+  const [filterOptions, setFilterOptions] = useState({
+    regions: [],
+    districts: [],
+    cities: [],
+    users: [],
+  });
+  const [hideOnline, setHideOnline] = useState(false);
 
   const [detailOpen, setDetailOpen] = useState(false);
   const [detailCard, setDetailCard] = useState(null);
@@ -140,7 +153,17 @@ const FundraisingDashboard = ({
   const [recordView, setRecordView] = useState(null);
 
   const handleFilterChange = (key, value) => {
-    setTempFilters((prev) => ({ ...prev, [key]: value }));
+    setTempFilters((prev) => {
+      const next = { ...prev, [key]: value };
+      if (key === 'region_id') {
+        next.district_id = '';
+        next.city_id = '';
+      }
+      if (key === 'district_id') {
+        next.city_id = '';
+      }
+      return next;
+    });
   };
 
   const handleApplyFilters = () => {
@@ -157,8 +180,46 @@ const FundraisingDashboard = ({
     if (appliedFilters.date) params.date = appliedFilters.date;
     if (appliedFilters.start_date) params.start_date = appliedFilters.start_date;
     if (appliedFilters.end_date) params.end_date = appliedFilters.end_date;
+    if (showGeoUserFilters && appliedFilters.region_id) {
+      params.region_id = appliedFilters.region_id;
+    }
+    if (showGeoUserFilters && appliedFilters.district_id) {
+      params.district_id = appliedFilters.district_id;
+    }
+    if (showGeoUserFilters && appliedFilters.city_id) {
+      params.city_id = appliedFilters.city_id;
+    }
+    if (showGeoUserFilters && appliedFilters.user_id) {
+      params.user_id = appliedFilters.user_id;
+    }
     return params;
-  }, [months, appliedFilters]);
+  }, [months, appliedFilters, showGeoUserFilters]);
+
+  const geoFilterActive = Boolean(
+    showGeoUserFilters &&
+      (appliedFilters.region_id ||
+        appliedFilters.district_id ||
+        appliedFilters.city_id),
+  );
+
+  const districtOptions = useMemo(() => {
+    const regionId = String(tempFilters.region_id || '');
+    return (filterOptions.districts || [])
+      .filter((d) => !regionId || String(d.region_id) === regionId)
+      .map((d) => ({ value: String(d.id), label: d.name }));
+  }, [filterOptions.districts, tempFilters.region_id]);
+
+  const cityOptions = useMemo(() => {
+    const districtId = String(tempFilters.district_id || '');
+    const regionId = String(tempFilters.region_id || '');
+    return (filterOptions.cities || [])
+      .filter((c) => {
+        if (districtId) return String(c.district_id) === districtId;
+        if (regionId) return String(c.region_id) === regionId;
+        return true;
+      })
+      .map((c) => ({ value: String(c.id), label: c.name }));
+  }, [filterOptions.cities, tempFilters.district_id, tempFilters.region_id]);
 
   const periodLabel = useMemo(
     () => buildPeriodLabel(period, months),
@@ -167,8 +228,9 @@ const FundraisingDashboard = ({
 
   const overviewComparisonData = useMemo(() => {
     const c = cards || {};
+    const hideOnlineCards = hideOnline || geoFilterActive;
     const labels = [
-      'Online',
+      ...(hideOnlineCards ? [] : ['Online']),
       'Offline',
       'CSR',
       'In Kind',
@@ -181,7 +243,7 @@ const FundraisingDashboard = ({
       'Campaigns',
     ];
     const values = [
-      Number(c.online_donations_amount ?? 0),
+      ...(hideOnlineCards ? [] : [Number(c.online_donations_amount ?? 0)]),
       Number(c.offline_donations_amount ?? 0),
       Number(c.csr_donations_amount ?? 0),
       Number(c.in_kind_donations_amount ?? 0),
@@ -194,7 +256,7 @@ const FundraisingDashboard = ({
       Number(c.campaigns_count ?? 0),
     ];
     return { labels, values };
-  }, [cards]);
+  }, [cards, hideOnline, geoFilterActive]);
 
   /** Donors mix from card KPIs (paid vs outstanding subscriptions). */
   const recurringDonorsDoughnut = useMemo(() => {
@@ -267,6 +329,7 @@ const FundraisingDashboard = ({
         if (raw?.cards) {
           setCards(raw.cards);
         }
+        setHideOnline(raw?.hide_online === true);
         setPeriod(raw?.period || null);
         const { cumulative, recurringDonations, recurringDonors } = mapApiToCharts(raw);
         setCumulativeData(cumulative);
@@ -281,6 +344,7 @@ const FundraisingDashboard = ({
           }
           setError(err?.response?.data?.message || err?.message || 'Failed to load fundraising data');
           setCards(null);
+          setHideOnline(false);
           setPeriod(null);
           setCumulativeData({ labels: [], values: [] });
           setRecurringDonationsData({ labels: [], values: [], monthly: [] });
@@ -292,6 +356,38 @@ const FundraisingDashboard = ({
       });
     return () => { cancelled = true; };
   }, [apiParams, apiEndpoint]);
+
+  useEffect(() => {
+    if (!showGeoUserFilters) return undefined;
+    let cancelled = false;
+    axiosInstance
+      .get('/dashboard/fundraising-overview/filters')
+      .then((res) => {
+        if (cancelled) return;
+        const data = res?.data?.data || {};
+        setFilterOptions({
+          regions: Array.isArray(data.regions) ? data.regions : [],
+          districts: Array.isArray(data.districts) ? data.districts : [],
+          cities: Array.isArray(data.cities) ? data.cities : [],
+          users: (Array.isArray(data.users) ? data.users : []).filter(
+            (u) => !u.department || u.department === 'fund_raising',
+          ),
+        });
+      })
+      .catch(() => {
+        if (!cancelled) {
+          setFilterOptions({
+            regions: [],
+            districts: [],
+            cities: [],
+            users: [],
+          });
+        }
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [showGeoUserFilters]);
 
   const fetchCardDetails = useCallback(
     async (card, page = 1, pageSize = 25) => {
@@ -507,6 +603,48 @@ const FundraisingDashboard = ({
               filters={tempFilters}
               onFilterChange={handleFilterChange}
             />
+            {showGeoUserFilters ? (
+              <>
+                <DropdownFilter
+                  filterKey="region_id"
+                  label="Region"
+                  placeholder="All regions"
+                  data={(filterOptions.regions || []).map((r) => ({
+                    value: String(r.id),
+                    label: r.name,
+                  }))}
+                  filters={tempFilters}
+                  onFilterChange={handleFilterChange}
+                />
+                <DropdownFilter
+                  filterKey="district_id"
+                  label="District"
+                  placeholder="All districts"
+                  data={districtOptions}
+                  filters={tempFilters}
+                  onFilterChange={handleFilterChange}
+                />
+                <DropdownFilter
+                  filterKey="city_id"
+                  label="City"
+                  placeholder="All cities"
+                  data={cityOptions}
+                  filters={tempFilters}
+                  onFilterChange={handleFilterChange}
+                />
+                <DropdownFilter
+                  filterKey="user_id"
+                  label="Fund Raising User"
+                  placeholder="All Fund Raising users"
+                  data={(filterOptions.users || []).map((u) => ({
+                    value: String(u.id),
+                    label: u.name,
+                  }))}
+                  filters={tempFilters}
+                  onFilterChange={handleFilterChange}
+                />
+              </>
+            ) : null}
             <div className="filters-actions">
               <SearchButton onClick={handleApplyFilters} text="Apply" loading={loading} />
               <ClearButton onClick={handleClearFilters} text="Clear" />
@@ -532,7 +670,31 @@ const FundraisingDashboard = ({
             <FundraisingCards
               cards={cards}
               title={cardsTitle}
-              cardKeys={cardKeys}
+              cardKeys={
+                hideOnline || geoFilterActive
+                  ? (cardKeys && cardKeys.length
+                      ? cardKeys
+                      : [
+                          'total_donations_amount',
+                          'offline_donations_amount',
+                          'csr_donations_amount',
+                          'in_kind_donations_amount',
+                          'donation_box_donations_amount',
+                          'total_recurring_collection',
+                          'individual_donors_count',
+                          'corporate_donors_count',
+                          'recurring_donors_count',
+                          'total_pending_installments_amount',
+                          'recurring_donations_count',
+                          'multi_time_donors_count',
+                          'active_donation_boxes_count',
+                          'events_count',
+                          'campaigns_count',
+                          'total_donations_count',
+                        ]
+                    ).filter((key) => key !== 'online_donations_amount')
+                  : cardKeys
+              }
               cardLinks={cardLinks}
               onCardClick={enableCardDetails ? openCardDetails : null}
             />

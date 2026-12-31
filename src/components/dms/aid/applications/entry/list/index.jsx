@@ -11,6 +11,7 @@ import {
   isProgramDepartmentManager,
   isSuperAdmin,
   withAidProgramApiFilter,
+  filterAidProgramOptionsForUser,
 } from '../../../../../../utils/permissions';
 import Navbar from '../../../../../Navbar';
 import PageHeader from '../../../../../common/PageHeader';
@@ -22,11 +23,13 @@ import {
   formatAidProgramLabel,
   AID_ENTRY_STAGES,
   formatAidRequestType,
-  formatAidEntryStage,
-  aidEntryStageTone,
+  formatAidStatus,
+  formatAidStatusDescription,
+  aidStatusTone,
 } from '../../../aidConstants';
 import AidRationRecommendationModal from '../../../shared/AidRationRecommendationModal';
 import AidApplicationPreviewModal from '../../../shared/AidApplicationPreviewModal';
+import { AidOutcomeCallIcon } from '../../../shared/AidOutcomeCallMark';
 import '../../../aid.css';
 import useOfflineDataRefresh from '../../../../../../hooks/useOfflineDataRefresh';
 
@@ -42,6 +45,20 @@ const MANAGER_REVIEW_STATUS = 'manager_review';
 
 const isRationApp = (row) =>
   String(row?.requested_aid_type || '').toLowerCase() === 'ration';
+
+const ADDRESS_PREVIEW_LEN = 40;
+
+const truncateAddress = (value) => {
+  const text = String(value || '').trim();
+  if (!text) return { full: '', display: '—' };
+  if (text.length <= ADDRESS_PREVIEW_LEN) {
+    return { full: text, display: text };
+  }
+  return {
+    full: text,
+    display: `${text.slice(0, ADDRESS_PREVIEW_LEN)}....`,
+  };
+};
 
 /**
  * Data-entry listing — pipeline cards, filters, and case table.
@@ -78,6 +95,11 @@ const AidEntryApplicationsList = () => {
     canViewModule(permissions, 'program', 'aid_applications') ||
     hasAidPermission(permissions, 'aid_applications', 'create') ||
     isStaffElevated;
+
+  const canEditOutcomeCall =
+    isStaffElevated ||
+    hasAidPermission(permissions, 'aid_applications', 'update') ||
+    hasAidPermission(permissions, 'aid_verification', 'update');
 
   const [rows, setRows] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -246,11 +268,20 @@ const AidEntryApplicationsList = () => {
       { value: '', label: 'All programs' },
       ...AID_REQUEST_TYPES_FOR_FILTER,
     ];
-    if (!scopedProgram) return all;
+    if (!scopedProgram) {
+      return [
+        { value: '', label: 'All programs' },
+        ...filterAidProgramOptionsForUser(
+          AID_REQUEST_TYPES_FOR_FILTER,
+          user,
+          permissions,
+        ),
+      ];
+    }
     return AID_REQUEST_TYPES_FOR_FILTER.filter(
       (o) => o.value === scopedProgram,
     );
-  }, [scopedProgram]);
+  }, [scopedProgram, user, permissions]);
 
   useEffect(() => {
     if (!scopedProgram) return;
@@ -366,8 +397,8 @@ const AidEntryApplicationsList = () => {
                   <th>Application</th>
                   <th>Family head</th>
                   <th>Program</th>
-                  <th>Location</th>
-                  <th>Stage</th>
+                  <th>Current address</th>
+                  <th>Status</th>
                   <th>Action</th>
                 </tr>
               </thead>
@@ -395,6 +426,11 @@ const AidEntryApplicationsList = () => {
                       ration &&
                       (status === CEO_PENDING_STATUS ||
                         stage === 'pending_approval');
+                    const address = truncateAddress(
+                      row.current_address ||
+                        row.beneficiary?.current_address ||
+                        row.beneficiary?.address,
+                    );
                     return (
                       <tr key={row.id}>
                         <td>
@@ -426,18 +462,24 @@ const AidEntryApplicationsList = () => {
                             </div>
                           ) : null}
                         </td>
-                        <td>{row.location || '—'}</td>
+                        <td title={address.full || undefined}>
+                          {address.display}
+                        </td>
                         <td>
                           <span
-                            className={`aid-stage-pill aid-stage-pill--${aidEntryStageTone(
-                              stage,
+                            className={`aid-status-pill aid-status-pill--${aidStatusTone(
+                              status || 'submitted',
                             )}`}
+                            title={formatAidStatusDescription(
+                              status || 'submitted',
+                            )}
                           >
-                            {formatAidEntryStage(stage)}
+                            {formatAidStatus(status || 'submitted')}
                           </span>
                         </td>
                         <td>
                           <div className="aid-icon-actions">
+                            <AidOutcomeCallIcon row={row} />
                             <button
                               type="button"
                               className="aid-icon-btn aid-icon-btn--view"
@@ -504,6 +546,18 @@ const AidEntryApplicationsList = () => {
             canEditMeal={canEditMeal}
             canEditApproval={canCeo || isSuperAdmin(permissions)}
             canUnlockSections={isSuperAdmin(permissions)}
+            canEditOutcomeCall={canEditOutcomeCall}
+            onAppUpdated={(updated) => {
+              if (!updated?.id) return;
+              setPreviewRow((prev) =>
+                prev?.id === updated.id ? { ...prev, ...updated } : prev,
+              );
+              setRows((prev) =>
+                prev.map((row) =>
+                  row.id === updated.id ? { ...row, ...updated } : row,
+                ),
+              );
+            }}
           />
 
           {totalItems > 0 && (

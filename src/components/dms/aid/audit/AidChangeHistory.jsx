@@ -151,7 +151,7 @@ function pillTone(field, value) {
   const v = String(value);
   if (field === 'status') {
     if (['verification_completed', 'successful', 'delivered'].includes(v)) return 'success';
-    if (['ceo_approval_required', 'under_review', 'submitted', 'manager_review'].includes(v)) {
+    if (['ceo_approval_required', 'under_review', 'submitted', 'manager_review', 'doctor_review_required'].includes(v)) {
       return 'info';
     }
     if (['rejected', 'incomplete', 'incomplete_docs', 'out_of_area'].includes(v)) return 'danger';

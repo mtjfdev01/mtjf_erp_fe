@@ -32,11 +32,13 @@ import {
   AID_STATUS_OPTIONS,
   aidStatusTone,
   formatAidStatus,
+  formatAidStatusDescription,
   formatAidRequestType,
   formatAidProgramLabel,
 } from '../../aidConstants';
 import AidRationRecommendationModal from '../../shared/AidRationRecommendationModal';
 import AidApplicationPreviewModal from '../../shared/AidApplicationPreviewModal';
+import { AidOutcomeCallIcon } from '../../shared/AidOutcomeCallMark';
 import '../../aid.css';
 import useListAutoRefresh from '../../../../../hooks/useListAutoRefresh';
 
@@ -91,6 +93,11 @@ const AidApplicationsList = () => {
   const canCreate =
     hasAidPermission(permissions, 'aid_applications', 'create') ||
     isStaffElevated;
+
+  const canEditOutcomeCall =
+    isStaffElevated ||
+    hasAidPermission(permissions, 'aid_applications', 'update') ||
+    hasAidPermission(permissions, 'aid_verification', 'update');
 
   const [rows, setRows] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -384,6 +391,7 @@ const AidApplicationsList = () => {
                         <td>
                           <span
                             className={`aid-status-pill aid-status-pill--${aidStatusTone(row.status)}`}
+                            title={formatAidStatusDescription(row.status)}
                           >
                             {formatAidStatus(row.status)}
                           </span>
@@ -397,6 +405,7 @@ const AidApplicationsList = () => {
                         </td>
                         <td>
                           <div className="aid-icon-actions">
+                            <AidOutcomeCallIcon row={row} />
                             <button
                               type="button"
                               className="aid-icon-btn aid-icon-btn--view"
@@ -514,6 +523,18 @@ const AidApplicationsList = () => {
             canEditMeal={canEditMeal}
             canEditApproval={canCeo || isSuperAdmin(permissions)}
             canUnlockSections={isSuperAdmin(permissions)}
+            canEditOutcomeCall={canEditOutcomeCall}
+            onAppUpdated={(updated) => {
+              if (!updated?.id) return;
+              setPreviewRow((prev) =>
+                prev?.id === updated.id ? { ...prev, ...updated } : prev,
+              );
+              setRows((prev) =>
+                prev.map((row) =>
+                  row.id === updated.id ? { ...row, ...updated } : row,
+                ),
+              );
+            }}
           />
 
           {totalItems > 0 && (

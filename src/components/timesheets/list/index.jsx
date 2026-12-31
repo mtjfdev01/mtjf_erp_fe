@@ -128,7 +128,11 @@ const formatDayDate = (dateKey) => {
 };
 
 const entryTitle = (entry) =>
-  entry?.task?.title || entry?.description || 'Work log';
+  entry?.initiative?.title ||
+  (entry?.work_scope === 'general' ? 'General / Admin' : '') ||
+  entry?.task?.title ||
+  entry?.description ||
+  'Work log';
 
 const hasOverlappingEntries = (dayEntries) => {
   if (!dayEntries?.length || dayEntries.length < 2) return false;
@@ -733,6 +737,7 @@ const TimesheetsPage = () => {
                           <th>Activity</th>
                           <th>Time</th>
                           <th>Duration</th>
+                          <th>Initiative / System</th>
                           <th>Task</th>
                           <th className="table-actions">Actions</th>
                         </tr>
@@ -745,7 +750,8 @@ const TimesheetsPage = () => {
                                 <strong title={entryTitle(entry)}>
                                   {entryTitle(entry)}
                                 </strong>
-                                {entry.task?.title && entry.description ? (
+                                {entry.description &&
+                                entryTitle(entry) !== entry.description ? (
                                   <span title={entry.description}>
                                     {entry.description}
                                   </span>
@@ -760,12 +766,25 @@ const TimesheetsPage = () => {
                               {formatDuration(entry.duration_seconds)}
                             </td>
                             <td>
+                              {entry.initiative?.title ||
+                                (entry.work_scope === 'general'
+                                  ? 'General / Admin'
+                                  : 'Untagged')}
+                            </td>
+                            <td>
                               {entry.task?.id ? (
                                 <Link
                                   to={`/tasks/view/${entry.task.id}`}
                                   className="ts-daydetail__task"
                                 >
                                   #{entry.task.id}
+                                </Link>
+                              ) : entry.operational_query_id ? (
+                                <Link
+                                  to={`/dms/operational-queries/view/${entry.operational_query_id}`}
+                                  className="ts-daydetail__task"
+                                >
+                                  Query #{entry.operational_query_id}
                                 </Link>
                               ) : (
                                 '—'

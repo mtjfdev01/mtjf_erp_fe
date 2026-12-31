@@ -1,5 +1,5 @@
-import React, { useMemo, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import React, { useEffect, useMemo, useState } from 'react';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { toast } from 'react-toastify';
 import { FiCheckCircle, FiInfo, FiSend } from 'react-icons/fi';
 import axiosInstance from '../../../../utils/axios';
@@ -73,13 +73,35 @@ const emptyForm = () => ({
   cell_no: '',
   poc_id: '',
   landmark_marketplace: '',
+  initiative_id: '',
+  waiting_on_vendor: false,
 });
 
 const CreateOperationalQuery = () => {
   const navigate = useNavigate();
-  const [form, setForm] = useState(emptyForm);
+  const [searchParams] = useSearchParams();
+  const [form, setForm] = useState(() => ({
+    ...emptyForm(),
+    initiative_id: searchParams.get('initiative_id') || '',
+  }));
+  const [initiatives, setInitiatives] = useState([]);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
+
+  useEffect(() => {
+    let cancelled = false;
+    axiosInstance
+      .get('/initiatives/options')
+      .then((res) => {
+        if (!cancelled) setInitiatives(res.data?.data || []);
+      })
+      .catch(() => {
+        if (!cancelled) setInitiatives([]);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   const selectedOp = useMemo(
     () => ACTIONAL_OPS.find((o) => o.value === form.operation) || ACTIONAL_OPS[0],
@@ -205,6 +227,10 @@ const CreateOperationalQuery = () => {
       }
 
       const body = buildPayload();
+      if (form.initiative_id) {
+        body.initiative_id = Number(form.initiative_id);
+      }
+      body.waiting_on_vendor = Boolean(form.waiting_on_vendor);
       const res = await axiosInstance.post('/operational-queries', body);
       if (!res.data?.success) {
         throw new Error(res.data?.message || 'Failed to create operational query');
@@ -451,6 +477,36 @@ const CreateOperationalQuery = () => {
                 </div>
               </>
             )}
+
+            {initiatives.length ? (
+              <div className="form-group">
+                <label htmlFor="oq-initiative" className="form-label">
+                  Initiative / System (optional)
+                </label>
+                <select
+                  id="oq-initiative"
+                  className="oq-create__select"
+                  value={form.initiative_id}
+                  onChange={(e) => setField('initiative_id', e.target.value)}
+                >
+                  <option value="">Not linked</option>
+                  {initiatives.map((item) => (
+                    <option key={item.id} value={item.id}>
+                      {item.title}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            ) : null}
+
+            <label className="form-label" style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+              <input
+                type="checkbox"
+                checked={Boolean(form.waiting_on_vendor)}
+                onChange={(e) => setField('waiting_on_vendor', e.target.checked)}
+              />
+              Waiting on vendor
+            </label>
 
             <FormTextarea
               label={isInformative ? 'Message' : 'Reason'}

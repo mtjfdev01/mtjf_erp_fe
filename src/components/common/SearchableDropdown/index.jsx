@@ -318,7 +318,7 @@ const SearchableDropdown = ({
                 if (renderOption) {
                   return (
                     <div
-                      key={item.id || index}
+                      key={item._pickerId || item.id || index}
                       className={`searchable-dropdown__option ${
                         highlightedIndex === index ? 'searchable-dropdown__option--highlighted' : ''
                       }`}

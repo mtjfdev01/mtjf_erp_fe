@@ -12,7 +12,7 @@ import { SearchButton } from '../../../../common/filters/index';
 import HybridDropdown from '../../../../common/HybridDropdown';
 import SearchableDropdown from '../../../../common/SearchableDropdown';
 import { getDate, getTime } from '../../../../../utils/functions';
-import { getPktDateParts, todayYmdPkt } from '../../../../../utils/pakistanTime';
+import { formatBusinessDate, getPktDateParts, todayYmdPkt } from '../../../../../utils/pakistanTime';
 import usePersistedFilters from '../../../../../hooks/usePersistedFilters';
 import useOfflineDataRefresh from '../../../../../hooks/useOfflineDataRefresh';
 import useNotificationListRefresh from '../../../../../hooks/useNotificationListRefresh';
@@ -781,7 +781,7 @@ const OnlineDonationsList = ({
     }
   };
 
-  const formatDate = (dateString) => getDate(dateString);
+  const formatDate = (dateString) => formatBusinessDate(dateString);
 
   const formatAmount = (amount, currency = 'PKR') => {
     if (!amount) return '0';
@@ -994,7 +994,7 @@ const OnlineDonationsList = ({
         country: donation.country || '-',
         city: donation.city || '-',
         orderId: donation.orderId || '-',
-        date: donation.date ? getDate(donation.date) : '-',
+        date: donation.date ? formatBusinessDate(donation.date) : '-',
         created_at: donation.created_at ? getDate(donation.created_at) : '-'
       };
     });
