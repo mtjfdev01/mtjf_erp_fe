@@ -20,9 +20,9 @@ import TicketViewModeSwitch from '../shared/TicketViewModeSwitch';
 import TicketAssigneeFilter from '../shared/TicketAssigneeFilter';
 import useTicketsServerQuery from '../shared/useTicketsServerQuery';
 import {
-  TASK_DEPARTMENT_OPTIONS as TICKET_DEPARTMENT_OPTIONS,
-  TASK_PROJECT_PROGRAM_OPTIONS as TICKET_PROJECT_PROGRAM_OPTIONS,
-} from '../../../tasks/shared/taskFilterOptions';
+  ISSUE_DEPARTMENT_OPTIONS as TICKET_DEPARTMENT_OPTIONS,
+  ISSUE_PROJECT_PROGRAM_OPTIONS as TICKET_PROJECT_PROGRAM_OPTIONS,
+} from '../shared/issueFilterOptions';
 
 const TicketsList = ({ viewMode = 'kanban', onViewModeChange, refreshNonce = 0 }) => {
   const navigate = useNavigate();
@@ -413,16 +413,16 @@ const TicketsList = ({ viewMode = 'kanban', onViewModeChange, refreshNonce = 0 }
   const renderStatusIcon = (statusRaw) => {
     const status = String(statusRaw || '').toLowerCase();
     if (['completed', 'closed', 'approved'].includes(status)) {
-      return <FiCheckCircle className="tl-tasks-list-status-icon tl-tasks-list-status-icon--done" aria-hidden />;
+      return <FiCheckCircle className="issue-list-tasks-list-issue-status-icon issue-list-tasks-list-issue-status-icon--done" aria-hidden />;
     }
-    return <FiClock className="tl-tasks-list-status-icon tl-tasks-list-status-icon--active" aria-hidden />;
+    return <FiClock className="issue-list-tasks-list-issue-status-icon issue-list-tasks-list-issue-status-icon--active" aria-hidden />;
   };
 
   const renderPriorityCell = (priority) => {
     const p = String(priority || 'medium').toLowerCase();
     const Icon = p === 'high' || p === 'critical' ? FiArrowUp : p === 'low' ? FiArrowDown : FiMinus;
     return (
-      <span className={`tl-tasks-list-priority-pill tl-tasks-list-priority-pill--${p === 'critical' ? 'high' : p}`}>
+      <span className={`issue-list-tasks-list-issue-priority-pill issue-list-tasks-list-issue-priority-pill--${p === 'critical' ? 'high' : p}`}>
         <Icon aria-hidden />
         {capitalize(p)}
       </span>
@@ -433,12 +433,12 @@ const TicketsList = ({ viewMode = 'kanban', onViewModeChange, refreshNonce = 0 }
     const status = String(t.status || '').toLowerCase();
     const label = (capitalize(status) || 'Pending').toUpperCase();
     return (
-      <div className="tl-tasks-list-status-cell">
-        <span className={`tl-tasks-list-status-pill tl-tasks-list-status-pill--${status}`}>
-          <span className="tl-tasks-list-status-pill-dot" aria-hidden />
+      <div className="issue-list-tasks-list-issue-status-cell">
+        <span className={`issue-list-tasks-list-issue-status-pill issue-list-tasks-list-issue-status-pill--${status}`}>
+          <span className="issue-list-tasks-list-issue-status-pill-dot" aria-hidden />
           {label}
         </span>
-        {/* <span className="tl-tasks-list-status-sub">{getStatusSubtext(t)}</span> */}
+        {/* <span className="issue-list-tasks-list-issue-status-sub">{getStatusSubtext(t)}</span> */}
       </div>
     );
   };
@@ -448,17 +448,17 @@ const TicketsList = ({ viewMode = 'kanban', onViewModeChange, refreshNonce = 0 }
       <tr>
         <th>Ticket</th>
         <th className="hide-on-mobile">Assignment</th>
-        <th className="tl-tasks-col-center tl-tasks-col-priority">Priority / Status</th>
-        <th className="hide-on-mobile tl-tasks-col-center">Dates</th>
+        <th className="issue-list-tasks-col-center issue-list-tasks-col-priority">Priority / Status</th>
+        <th className="hide-on-mobile issue-list-tasks-col-center">Dates</th>
         {/* <th className="hide-until-large">Age</th> */}
-        <th className="table-actions tl-tasks-col-center">Actions</th>
+        <th className="table-actions issue-list-tasks-col-center">Actions</th>
       </tr>
     </thead>
   );
 
   const renderTasksTable = (rows) => (
     <div className="table-container">
-      <table className="data-table tl-tasks-data-table">
+      <table className="data-table issue-list-tasks-data-table">
         {renderTableHeader()}
         <tbody>
           {rows.map((t) => renderTaskCard(t))}
@@ -470,7 +470,7 @@ const TicketsList = ({ viewMode = 'kanban', onViewModeChange, refreshNonce = 0 }
   const renderAssignees = (t) => {
     const meta = Array.isArray(t.assigned_users_meta) ? t.assigned_users_meta : [];
     if (meta.length === 0) {
-      return <span className="tl-person-badge">—</span>;
+      return <span className="issue-list-person-badge">—</span>;
     }
 
     const getInitials = (displayName) => {
@@ -530,29 +530,29 @@ const TicketsList = ({ viewMode = 'kanban', onViewModeChange, refreshNonce = 0 }
       const displayName = getDisplayName(user, info);
       const isOpen = openAssigneeTaskId === t.id && openAssigneeUserId === user.user_id;
       return (
-        <div className="tl-tasks-list-assignment-cell">
+        <div className="issue-list-tasks-list-assignment-cell">
           <div
-            className="tl-tasks-assignee-trigger"
+            className="issue-list-tasks-assignee-trigger"
             onClick={(e) => handleAssigneeClick(e, t, user.user_id)}
           >
-            <span className="tl-tasks-list-assignment-name" title={displayName}>
+            <span className="issue-list-tasks-list-assignment-name" title={displayName}>
               {displayName}
             </span>
             {isOpen && (
-              <div className="tl-tasks-assignee-popover">
+              <div className="issue-list-tasks-assignee-popover">
                 {info ? (
-                  <ul className="tl-tasks-assignee-list">
-                    <li className="tl-tasks-assignee-list-item">
-                      <div className="tl-tasks-assignee-name">{info.name}</div>
+                  <ul className="issue-list-tasks-assignee-list">
+                    <li className="issue-list-tasks-assignee-list-item">
+                      <div className="issue-list-tasks-assignee-name">{info.name}</div>
                       {info.department && (
-                        <div className="tl-tasks-assignee-department">
+                        <div className="issue-list-tasks-assignee-department">
                           department: {capitalize(info.department)}
                         </div>
                       )}
                     </li>
                   </ul>
                 ) : (
-                  <div className="tl-tasks-assignee-empty">No assignee details</div>
+                  <div className="issue-list-tasks-assignee-empty">No assignee details</div>
                 )}
               </div>
             )}
@@ -562,9 +562,9 @@ const TicketsList = ({ viewMode = 'kanban', onViewModeChange, refreshNonce = 0 }
     }
 
     return (
-      <div className="tl-tasks-list-assignment-cell">
-        <div className="tl-task-card-assignees-group">
-          <div className="tl-avatar-stack">
+      <div className="issue-list-tasks-list-assignment-cell">
+        <div className="issue-list-issue-card-assignees-group">
+          <div className="issue-list-avatar-stack">
             {meta.slice(0, maxAvatars).map((user, idx) => {
               const info =
                 Array.isArray(details) && details.length > 0
@@ -577,31 +577,31 @@ const TicketsList = ({ viewMode = 'kanban', onViewModeChange, refreshNonce = 0 }
               return (
                 <div
                   key={user.user_id || idx}
-                  className="tl-tasks-assignee-trigger"
+                  className="issue-list-tasks-assignee-trigger"
                   onClick={(e) => handleAssigneeClick(e, t, user.user_id)}
                 >
                   <div
-                    className="tl-avatar-circle"
+                    className="issue-list-avatar-circle"
                     title={displayName || 'User'}
                     style={{ zIndex: meta.length - idx, backgroundColor: getAvatarColor(colorBase) }}
                   >
                     {initials}
                   </div>
                   {isOpen && (
-                    <div className="tl-tasks-assignee-popover">
+                    <div className="issue-list-tasks-assignee-popover">
                       {info ? (
-                        <ul className="tl-tasks-assignee-list">
-                          <li className="tl-tasks-assignee-list-item">
-                            <div className="tl-tasks-assignee-name">{info.name}</div>
+                        <ul className="issue-list-tasks-assignee-list">
+                          <li className="issue-list-tasks-assignee-list-item">
+                            <div className="issue-list-tasks-assignee-name">{info.name}</div>
                             {info.department && (
-                              <div className="tl-tasks-assignee-department">
+                              <div className="issue-list-tasks-assignee-department">
                                 department: {capitalize(info.department)}
                               </div>
                             )}
                           </li>
                         </ul>
                       ) : (
-                        <div className="tl-tasks-assignee-empty">No assignee details</div>
+                        <div className="issue-list-tasks-assignee-empty">No assignee details</div>
                       )}
                     </div>
                   )}
@@ -609,7 +609,7 @@ const TicketsList = ({ viewMode = 'kanban', onViewModeChange, refreshNonce = 0 }
               );
             })}
             {extraCount > 0 && (
-              <div className="tl-avatar-circle tl-avatar-extra" style={{ zIndex: 0 }}>
+              <div className="issue-list-avatar-circle issue-list-avatar-extra" style={{ zIndex: 0 }}>
                 +{extraCount}
               </div>
             )}
@@ -830,24 +830,24 @@ const TicketsList = ({ viewMode = 'kanban', onViewModeChange, refreshNonce = 0 }
     return (
       <tr
         key={t.id}
-        className={`tl-tasks-data-row tl-task-card--${status} ${overdue ? 'tl-tasks-row--overdue' : ''}`}
+        className={`issue-list-tasks-data-row issue-list-issue-card--${status} ${overdue ? 'issue-list-tasks-row--overdue' : ''}`}
       >
         <td>
-          <div className="tl-tasks-list-col tl-tasks-list-col--task">
+          <div className="issue-list-tasks-list-col issue-list-tasks-list-col--task">
             {/* {renderStatusIcon(t.status)} */}
-            <div className="tl-tasks-list-col-task-body">
-              <div className="tl-tasks-list-row-title tl-tasks-list-row-title--desktop">{titleDesktop}</div>
-              <div className="tl-tasks-list-row-title tl-tasks-list-row-title--large">{titleLarge}</div>
-              <span className="tl-tasks-list-dept-tag">{getTaskDeptLabel(t)}</span>
+            <div className="issue-list-tasks-list-col-issue-body">
+              <div className="issue-list-tasks-list-row-title issue-list-tasks-list-row-title--desktop">{titleDesktop}</div>
+              <div className="issue-list-tasks-list-row-title issue-list-tasks-list-row-title--large">{titleLarge}</div>
+              <span className="issue-list-tasks-list-dept-tag">{getTaskDeptLabel(t)}</span>
             </div>
           </div>
-          <div className="tl-tasks-list-row-mobile-meta show-on-mobile">
-            <div className="tl-tasks-list-row-mobile-assignee">{renderAssignees(t)}</div>
-            <div className="tl-tasks-list-row-mobile-dates">
+          <div className="issue-list-tasks-list-row-mobile-meta show-on-mobile">
+            <div className="issue-list-tasks-list-row-mobile-assignee">{renderAssignees(t)}</div>
+            <div className="issue-list-tasks-list-row-mobile-dates">
               <span>Started: {formatDate(t.start_date)}</span>
-              <span className={overdue ? 'tl-tasks-list-due-overdue' : ''}>Due: {formatDate(t.due_date)}</span>
+              <span className={overdue ? 'issue-list-tasks-list-due-overdue' : ''}>Due: {formatDate(t.due_date)}</span>
               {getAgeDisplay(t) !== '—' && (
-                <span className="tl-tasks-list-age-overdue">{getAgeDisplay(t)}</span>
+                <span className="issue-list-tasks-list-age-overdue">{getAgeDisplay(t)}</span>
               )}
             </div>
           </div>
@@ -857,40 +857,40 @@ const TicketsList = ({ viewMode = 'kanban', onViewModeChange, refreshNonce = 0 }
           {renderAssignees(t)}
         </td>
 
-        <td className="tl-tasks-col-center tl-tasks-col-priority">
-          <div className="tl-tasks-list-priority-status">
+        <td className="issue-list-tasks-col-center issue-list-tasks-col-priority">
+          <div className="issue-list-tasks-list-issue-priority-status">
             {renderPriorityCell(t.priority)}
             {renderStatusCell(t)}
           </div>
         </td>
 
-        <td className="hide-on-mobile tl-tasks-col-center">
-          <div className="tl-tasks-list-dates">
-            <div className="tl-tasks-list-dates__row">
-              <span className="tl-tasks-list-dates__label">
+        <td className="hide-on-mobile issue-list-tasks-col-center">
+          <div className="issue-list-tasks-list-dates">
+            <div className="issue-list-tasks-list-dates__row">
+              <span className="issue-list-tasks-list-dates__label">
                 <FiPlay aria-hidden />
                 Start
               </span>
-              <span className="tl-tasks-list-dates__value">{formatDate(t.start_date)}</span>
+              <span className="issue-list-tasks-list-dates__value">{formatDate(t.start_date)}</span>
             </div>
-            <div className={`tl-tasks-list-dates__row ${overdue ? 'tl-tasks-list-dates__row--overdue' : ''}`}>
-              <span className="tl-tasks-list-dates__label">
+            <div className={`issue-list-tasks-list-dates__row ${overdue ? 'issue-list-tasks-list-dates__row--overdue' : ''}`}>
+              <span className="issue-list-tasks-list-dates__label">
                 <FiClock aria-hidden />
                 Due
               </span>
-              <span className="tl-tasks-list-dates__value">{formatDate(t.due_date)}</span>
+              <span className="issue-list-tasks-list-dates__value">{formatDate(t.due_date)}</span>
             </div>
           </div>
         </td>
 
-        {/* <td className={`hide-until-large ${overdue ? 'tl-tasks-list-age-overdue' : ''}`}>
+        {/* <td className={`hide-until-large ${overdue ? 'issue-list-tasks-list-age-overdue' : ''}`}>
           {getAgeDisplay(t)}
         </td> */}
 
-        <td className="table-actions tl-tasks-col-center">
-          <div className="tl-task-card-actions tl-tasks-list-desktop-only">
+        <td className="table-actions issue-list-tasks-col-center">
+          <div className="issue-list-issue-card-actions issue-list-tasks-list-desktop-only">
             <button
-              className="tl-task-action-icon tl-view"
+              className="issue-list-issue-action-icon issue-list-view"
               title={hoverText('view')}
               onClick={taskPerms.canViewDetail ? () => navigate(`${tasksRouteBase}/view/${t.id}`) : undefined}
               disabled={!taskPerms.canViewDetail}
@@ -898,7 +898,7 @@ const TicketsList = ({ viewMode = 'kanban', onViewModeChange, refreshNonce = 0 }
               <FiEye />
             </button>
             <button
-              className="tl-task-action-icon tl-edit"
+              className="issue-list-issue-action-icon issue-list-edit"
               title={hoverText('update')}
               onClick={((status !== 'completed' || taskPerms.canEditCompleted) && taskPerms.canUpdate) ? () => navigate(`${tasksRouteBase}/update/${t.id}`) : undefined}
               disabled={(status === 'completed' && !taskPerms.canEditCompleted) || !taskPerms.canUpdate}
@@ -906,10 +906,10 @@ const TicketsList = ({ viewMode = 'kanban', onViewModeChange, refreshNonce = 0 }
               <FiEdit2 />
             </button>
             {(canUpdate || canChangeAsAssignee) && (
-              <div className="tl-tasks-status-menu">
+              <div className="issue-list-tasks-issue-status-menu">
                 <button
                   type="button"
-                  className="tl-task-action-icon tl-status"
+                  className="issue-list-issue-action-icon issue-list-status"
                   title="Update status"
                   disabled={statusUpdatingId === t.id}
                   onClick={(e) => {
@@ -917,10 +917,10 @@ const TicketsList = ({ viewMode = 'kanban', onViewModeChange, refreshNonce = 0 }
                     setOpenStatusMenuId((id) => (id === t.id ? null : t.id));
                   }}
                 >
-                  <HiOutlineSwitchHorizontal className={statusUpdatingId === t.id ? 'tl-tasks-status-spin' : ''} />
+                  <HiOutlineSwitchHorizontal className={statusUpdatingId === t.id ? 'issue-list-tasks-issue-status-spin' : ''} />
                 </button>
                 {openStatusMenuId === t.id && (
-                  <div className="tl-tasks-status-menu__dropdown" role="menu">
+                  <div className="issue-list-tasks-issue-status-menu__dropdown" role="menu">
                     <button
                       type="button"
                       role="menuitem"
@@ -956,7 +956,7 @@ const TicketsList = ({ viewMode = 'kanban', onViewModeChange, refreshNonce = 0 }
               </div>
             )}
             <button
-              className="tl-task-action-icon tl-delete"
+              className="issue-list-issue-action-icon issue-list-delete"
               title={hoverText('delete')}
               onClick={taskPerms.canDelete ? () => deleteTask(t) : undefined}
               disabled={!taskPerms.canDelete}
@@ -964,8 +964,8 @@ const TicketsList = ({ viewMode = 'kanban', onViewModeChange, refreshNonce = 0 }
               <FiTrash2 />
             </button>
           </div>
-          <div className="tl-task-card-actions-mobile tl-tasks-list-mobile-only">
-            <ActionMenu actions={getActionMenuItems(t)} trigger={<FiMoreHorizontal className="tl-more-icon" />} />
+          <div className="issue-list-issue-card-actions-mobile issue-list-tasks-list-mobile-only">
+            <ActionMenu actions={getActionMenuItems(t)} trigger={<FiMoreHorizontal className="issue-list-more-icon" />} />
           </div>
         </td>
       </tr>
@@ -980,7 +980,7 @@ const TicketsList = ({ viewMode = 'kanban', onViewModeChange, refreshNonce = 0 }
   useEffect(() => {
     if (openStatusMenuId == null) return undefined;
     const onDocClick = (e) => {
-      if (e.target.closest?.('.tl-tasks-status-menu')) return;
+      if (e.target.closest?.('.issue-list-tasks-issue-status-menu')) return;
       setOpenStatusMenuId(null);
     };
     document.addEventListener('mousedown', onDocClick);
@@ -1018,7 +1018,7 @@ const TicketsList = ({ viewMode = 'kanban', onViewModeChange, refreshNonce = 0 }
     try {
       const payload = { status: nextStatus, notes: '' };
       const res = await axiosInstance.post(
-        `/tickets/${task.id}/status-transition`,
+        `/tickets/${task.id}/issue-status-transition`,
         payload
       );
       const updated = res.data?.data || null;
@@ -1060,7 +1060,7 @@ const TicketsList = ({ viewMode = 'kanban', onViewModeChange, refreshNonce = 0 }
       await Promise.all(
         selectedTaskIds.map((id) =>
           axiosInstance
-            .post(`/tickets/${id}/status-transition`, { status: nextStatus, notes: '' })
+            .post(`/tickets/${id}/issue-status-transition`, { status: nextStatus, notes: '' })
             .catch(() => null)
         )
       );
@@ -1096,52 +1096,52 @@ const TicketsList = ({ viewMode = 'kanban', onViewModeChange, refreshNonce = 0 }
     <>
       <Navbar />
       <Loader loading={loading} />
-      <div className="tl-list-wrapper">
+      <div className="issue-list-wrapper">
         {/* <PageHeader
           title="Tickets List"
           showBackButton={false}
           showAdd={false}
         /> */}
-        <div className="tl-list-content">
-          <div className="tl-tasks-filter-container">
-            <div className="tl-tasks-toolbar-top">
-              <div className="tl-scope-switch" role="tablist" aria-label="Ticket scope">
+        <div className="issue-list-list-content">
+          <div className="issue-list-tasks-filter-container">
+            <div className="issue-list-tasks-toolbar-top">
+              <div className="issue-list-scope-switch" role="tablist" aria-label="Ticket scope">
                 <button
                   type="button"
                   role="tab"
                   aria-selected={activeTab === 'assigned_to_me'}
-                  className={`tl-scope-switch__btn ${activeTab === 'assigned_to_me' ? 'is-active is-mine' : ''}`}
+                  className={`issue-list-scope-switch__btn ${activeTab === 'assigned_to_me' ? 'is-active is-mine' : ''}`}
                   onClick={() => handleTabChange('assigned_to_me')}
                   title="Assigned to me"
                 >
                   <FiUserCheck />
-                  <span className="tl-scope-switch__label">Me</span>
-                  <span className="tl-scope-switch__count">{categoryCounts.assigned_to_me}</span>
+                  <span className="issue-list-scope-switch__label">Me</span>
+                  <span className="issue-list-scope-switch__count">{categoryCounts.assigned_to_me}</span>
                 </button>
                 <button
                   type="button"
                   role="tab"
                   aria-selected={activeTab === 'other_tasks'}
-                  className={`tl-scope-switch__btn ${activeTab === 'other_tasks' ? 'is-active is-other' : ''}`}
+                  className={`issue-list-scope-switch__btn ${activeTab === 'other_tasks' ? 'is-active is-other' : ''}`}
                   onClick={() => handleTabChange('other_tasks')}
                   title="Assigned by me"
                 >
                   <FiList />
-                  <span className="tl-scope-switch__label">Others</span>
-                  <span className="tl-scope-switch__count">{categoryCounts.other_tasks}</span>
+                  <span className="issue-list-scope-switch__label">Others</span>
+                  <span className="issue-list-scope-switch__count">{categoryCounts.other_tasks}</span>
                 </button>
                 {isManager && (
                   <button
                     type="button"
                     role="tab"
                     aria-selected={activeTab === 'assigned_to_team'}
-                    className={`tl-scope-switch__btn ${activeTab === 'assigned_to_team' ? 'is-active is-team' : ''}`}
+                    className={`issue-list-scope-switch__btn ${activeTab === 'assigned_to_team' ? 'is-active is-team' : ''}`}
                     onClick={() => handleTabChange('assigned_to_team')}
                     title="Assigned to team"
                   >
                     <FiUsers />
-                    <span className="tl-scope-switch__label">Team</span>
-                    <span className="tl-scope-switch__count">{categoryCounts.assigned_to_team}</span>
+                    <span className="issue-list-scope-switch__label">Team</span>
+                    <span className="issue-list-scope-switch__count">{categoryCounts.assigned_to_team}</span>
                   </button>
                 )}
                 {approvalTasks.length > 0 && (
@@ -1149,20 +1149,20 @@ const TicketsList = ({ viewMode = 'kanban', onViewModeChange, refreshNonce = 0 }
                     type="button"
                     role="tab"
                     aria-selected={activeTab === 'approval_tasks'}
-                    className={`tl-scope-switch__btn ${activeTab === 'approval_tasks' ? 'is-active is-approval' : ''}`}
+                    className={`issue-list-scope-switch__btn ${activeTab === 'approval_tasks' ? 'is-active is-approval' : ''}`}
                     onClick={() => handleTabChange('approval_tasks')}
                     title="Approval tickets"
                   >
                     <FiThumbsUp />
-                    <span className="tl-scope-switch__label">Approvals</span>
-                    <span className="tl-scope-switch__count">{approvalTasks.length}</span>
+                    <span className="issue-list-scope-switch__label">Approvals</span>
+                    <span className="issue-list-scope-switch__count">{approvalTasks.length}</span>
                     {(() => {
                       try {
                         if (!approvalsLoaded || !Array.isArray(approvalRequestsForUser)) return null;
                         const pendingCount = approvalRequestsForUser.filter((t) => t && t._isPendingAction === true).length;
                         if (pendingCount === 0) return null;
                         return (
-                          <span className="tl-approval-pending-badge" title={`${pendingCount} pending approval`}>
+                          <span className="issue-list-approval-pending-badge" title={`${pendingCount} pending approval`}>
                             {pendingCount}
                           </span>
                         );
@@ -1174,7 +1174,7 @@ const TicketsList = ({ viewMode = 'kanban', onViewModeChange, refreshNonce = 0 }
                 )}
               </div>
 
-              <div className="tl-tasks-toolbar-assignee">
+              <div className="issue-list-tasks-toolbar-assignee">
                 <TicketAssigneeFilter
                   value={assignedUser}
                   onSelect={setAssignedUser}
@@ -1183,17 +1183,17 @@ const TicketsList = ({ viewMode = 'kanban', onViewModeChange, refreshNonce = 0 }
                 />
               </div>
 
-              <div className="tl-tasks-toolbar-right">
+              <div className="issue-list-tasks-toolbar-right">
                 <button
                   type="button"
-                  className="tl-filter-clear-btn"
+                  className="issue-list-filter-clear-btn"
                   onClick={toggleFilters}
                 >
                   {filtersOpen ? 'Hide filters' : 'Show filters'}
                 </button>
                 <TicketViewModeSwitch value={viewMode} onChange={onViewModeChange} />
                 <button
-                  className="tl-tasks-add-btn"
+                  className="issue-list-tasks-add-btn"
                   onClick={taskPerms.canCreate ? () => navigate(`${tasksRouteBase}/add`, { state: { defaultDepartment: user?.department } }) : undefined}
                   disabled={!taskPerms.canCreate}
                   title={hoverText('create')}
@@ -1204,7 +1204,7 @@ const TicketsList = ({ viewMode = 'kanban', onViewModeChange, refreshNonce = 0 }
             </div>
 
             <CollapsibleFilters open={filtersOpen}>
-            <div className="filters-section tl-tasks-filter-main">
+            <div className="filters-section issue-list-tasks-filter-main">
               <SearchFilter
                 filterKey="search"
                 label="Search"
@@ -1282,35 +1282,35 @@ const TicketsList = ({ viewMode = 'kanban', onViewModeChange, refreshNonce = 0 }
             </CollapsibleFilters>
           </div>
 
-          {error && <div className="tl-status-message tl-status-message--error">{error}</div>}
+          {error && <div className="issue-list-issue-status-message issue-list-issue-status-message--error">{error}</div>}
 
-          <div className="tl-task-card-list">
-            <div className="tl-tab-content-wrapper">
+          <div className="issue-list-issue-card-list">
+            <div className="issue-list-tab-content-wrapper">
               {tasks.length > 0 ? (
                 renderTasksTable(tasks)
               ) : (
-                <div className="tl-empty-tab-state">
+                <div className="issue-list-empty-tab-state">
                   {activeTab === 'assigned_to_me' && (
                     <>
-                      <FiUserCheck className="tl-empty-icon" />
+                      <FiUserCheck className="issue-list-empty-icon" />
                       <p>No tickets assigned to you at the moment.</p>
                     </>
                   )}
                   {activeTab === 'assigned_to_team' && (
                     <>
-                      <FiUsers className="tl-empty-icon" />
+                      <FiUsers className="issue-list-empty-icon" />
                       <p>No tickets assigned to your team members.</p>
                     </>
                   )}
                   {activeTab === 'approval_tasks' && (
                     <>
-                      <FiThumbsUp className="tl-empty-icon" />
+                      <FiThumbsUp className="issue-list-empty-icon" />
                       <p>No approval tickets found.</p>
                     </>
                   )}
                   {activeTab === 'other_tasks' && (
                     <>
-                      <FiList className="tl-empty-icon" />
+                      <FiList className="issue-list-empty-icon" />
                       <p>No tickets assigned by you found.</p>
                     </>
                   )}

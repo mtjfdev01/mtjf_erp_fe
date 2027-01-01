@@ -3,6 +3,14 @@
    Everything is scoped under .tv2 so it cannot clash with older CSS files.
    ========================================================================== */
 
+.task-view-wrapper {
+  max-width: var(--max-width, 1200px);
+  margin: 0 auto;
+  padding: 80px 20px 20px;
+  overflow-x: hidden;
+  color: var(--color-text-primary);
+}
+
 .tv2 {
   --tv-bg: #eeeef3;
   --tv-card: #ffffff;
@@ -23,6 +31,36 @@
   background: var(--tv-bg);
   line-height: 1.5;
   min-height: 100%;
+}
+
+@media (max-width: 768px) {
+  .task-view-wrapper {
+    max-width: none;
+    width: 100%;
+    margin: 0;
+    padding: 80px 0 15px;
+    box-sizing: border-box;
+  }
+
+  .task-view-wrapper > .page-header,
+  .task-view-wrapper > header,
+  .task-view-wrapper .page-header-content {
+    padding-left: 0.85rem;
+    padding-right: 0.85rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .task-view-wrapper {
+    padding: 80px 0 10px;
+  }
+
+  .task-view-wrapper > .page-header,
+  .task-view-wrapper > header,
+  .task-view-wrapper .page-header-content {
+    padding-left: 0.65rem;
+    padding-right: 0.65rem;
+  }
 }
 
 .tv2 *,
@@ -481,11 +519,163 @@
 }
 
 /* Existing TaskActionBar sitting inside the dark header */
+.tv2-actions {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
 .tv2-actions .task-action-bar-container,
 .tv2-actions .task-action-bar {
   margin: 0;
   padding: 0;
   background: transparent;
+}
+
+.tv2-actions .task-action-bar-container,
+.tv2-actions .task-action-bar,
+.tv2-actions .task-action-bar-primary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.tv2-actions .task-action-bar-primary {
+  flex-wrap: wrap;
+}
+
+.tv2-actions .task-action-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 34px;
+  padding: 0 11px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.2;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.tv2-actions .task-action-button--primary {
+  background: #0284c7;
+}
+
+.tv2-actions .task-action-button--success {
+  background: #16a34a;
+}
+
+.tv2-actions .task-action-button--danger {
+  background: #dc2626;
+}
+
+.tv2-actions .task-action-button--secondary {
+  background: #475569;
+}
+
+.tv2-actions .task-action-button:hover:not(:disabled) {
+  filter: brightness(0.94);
+}
+
+.tv2-actions .task-action-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.tv2-actions .task-action-fab {
+  display: inline-flex;
+  flex: 0 0 34px;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 1px solid #3a3d4a;
+  border-radius: 8px;
+  background: transparent;
+  color: #ffffff;
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.tv2-actions .task-action-fab:hover:not(:disabled) {
+  background: #1f2129;
+}
+
+.tv2-actions .task-action-fab:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.tv2-actions .task-action-fab-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: 50;
+  min-width: 220px;
+  padding: 6px;
+  border: 1px solid var(--tv-line);
+  border-radius: 10px;
+  background: #ffffff;
+  box-shadow: 0 14px 32px rgba(15, 23, 42, 0.25);
+}
+
+.tv2-actions .task-action-fab-section {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.tv2-actions .task-action-fab-section + .task-action-fab-section {
+  margin-top: 6px;
+  padding-top: 6px;
+  border-top: 1px solid var(--tv-line);
+}
+
+.tv2-actions .task-action-fab-menu .task-action-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 34px;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: 6px;
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 700;
+  text-align: center;
+  cursor: pointer;
+}
+
+.tv2-actions .task-action-fab-menu .task-action-button--primary {
+  background: #0284c7;
+}
+
+.tv2-actions .task-action-fab-menu .task-action-button--success {
+  background: #16a34a;
+}
+
+.tv2-actions .task-action-fab-menu .task-action-button--danger {
+  background: #dc2626;
+}
+
+.tv2-actions .task-action-fab-menu .task-action-button--secondary {
+  background: #475569;
+}
+
+.tv2-actions .task-action-fab-menu .task-action-button:hover:not(:disabled) {
+  filter: brightness(0.94);
+}
+
+.tv2-actions .task-action-fab-menu .task-action-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
 }
 
 .tv2-more {
@@ -782,16 +972,40 @@
 }
 
 .tv2-done .mov-checklist-list {
+  display: flex;
+  flex-direction: column;
   margin: 0;
+  padding: 0;
   gap: 8px;
+  list-style: none;
 }
 
 .tv2-done .mov-checklist-button {
+  display: flex;
+  align-items: center;
+  width: 100%;
   background: #ffffff;
   border: 1px solid #ebe8fb;
   border-radius: 10px;
   padding: 10px 12px;
   gap: 12px;
+  text-align: left;
+}
+
+.tv2-done .mov-checklist-button:disabled {
+  cursor: not-allowed;
+}
+
+.tv2-done .mov-checklist-checkbox {
+  display: inline-flex;
+  flex: 0 0 18px;
+  align-items: center;
+  justify-content: center;
+}
+
+.tv2-done .mov-checklist-label {
+  flex: 1;
+  text-align: left;
 }
 
 .tv2-done .mov-checklist-button--checked,
@@ -1049,7 +1263,7 @@
 /* Strip chrome from the mention input so it reads as one clean field */
 .tv2-composer-box textarea,
 .tv2-composer-box input[type='text'],
-.tv2-composer-box .form-input {
+.tv2-composer-box .mention-comment-input__textarea {
   width: 100%;
   border: none;
   outline: none;
@@ -1469,8 +1683,8 @@
   flex-wrap: wrap;
   justify-content: space-between;
   gap: 8px;
-  font-size: 11px;
-  color: var(--tv-faint);
+  font-size: 12px;
+  color: var(--tv-muted);
 }
 
 @media (max-width: 960px) {

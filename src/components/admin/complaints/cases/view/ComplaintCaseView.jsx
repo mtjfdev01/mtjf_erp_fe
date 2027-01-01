@@ -320,7 +320,7 @@ export default function ViewComplaintCase() {
     return (
       <>
         <Navbar />
-        <div className="list-wrapper">
+        <div className="complaint-case-view-shell">
           <PageHeader title="Complaint Not Found" showBackButton backPath="/complaints/list" showAdd={false} />
         </div>
       </>
@@ -330,32 +330,32 @@ export default function ViewComplaintCase() {
   return (
     <>
       <Navbar />
-      <div className="list-wrapper cc-shell">
-        <div className="list-content complaint-case-view cc-shell">
-          <section className="cc-panel cc-panel--summary cc-case-summary">
-            <div className="cc-summary-head">
-              <div className="cc-case-summary__body">
+      <div className="complaint-case-view-shell">
+        <div className="list-content complaint-case-view">
+          <section className="complaint-panel complaint-panel--summary complaint-case-summary">
+            <div className="complaint-summary-head">
+              <div className="complaint-case-summary__body">
                 <button
                   type="button"
-                  className="cc-link-btn cc-case-back"
+                  className="complaint-link-btn complaint-case-back"
                   onClick={() => navigate('/complaints/list')}
                 >
                   <span aria-hidden="true">←</span>
                   Back to complaints
                 </button>
                 <h1>{complaint.title}</h1>
-                <p className="cc-case-submitted">
+                <p className="complaint-case-submitted">
                   Submitted{' '}
                   {complaint.created_at
                     ? new Date(complaint.created_at).toLocaleString()
                     : '—'}
                 </p>
               </div>
-              <div className="cc-case-summary__aside">
-                <div className="cc-summary-head__meta">
-                  <span className="cc-code">{complaint.complaint_code}</span>
+              <div className="complaint-case-summary__aside">
+                <div className="complaint-summary-head__meta">
+                  <span className="complaint-code">{complaint.complaint_code}</span>
                   <span
-                    className={`cc-status cc-status--${String(
+                    className={`complaint-status complaint-status--${String(
                       complaint.complaint_workflow_status || '',
                     ).toLowerCase()}`}
                   >
@@ -363,13 +363,13 @@ export default function ViewComplaintCase() {
                   </span>
                 </div>
                 {complaint.hide_complainer_identity && (
-                  <span className="cc-confidential-badge">Confidential</span>
+                  <span className="complaint-confidential-badge">Confidential</span>
                 )}
               </div>
             </div>
           </section>
 
-          <ol className="cc-case-progress" aria-label="Complaint progress">
+          <ol className="complaint-case-progress" aria-label="Complaint progress">
             {COMPLAINT_CASE_STEPS.map((step, index) => (
               <li
                 key={step.label}
@@ -387,12 +387,12 @@ export default function ViewComplaintCase() {
             ))}
           </ol>
 
-          <div className="cc-case-detail-layout">
-            <div className="cc-case-main-stack">
+          <div className="complaint-case-detail-layout">
+            <div className="complaint-case-main-stack">
               {canSeeConversation && (
-                <section className="cc-panel cc-case-conversation">
+                <section className="complaint-panel complaint-case-conversation">
                   <h2>Statement</h2>
-                  <article className="cc-message cc-message--statement">
+                  <article className="complaint-message complaint-message--statement">
                     <header>
                       <strong>
                         {complaint.created_by?.full_name ||
@@ -411,17 +411,17 @@ export default function ViewComplaintCase() {
                         'No statement was provided.'}
                     </p>
                   </article>
-                  <div className="cc-comment-list">
+                  <div className="complaint-comment-list">
                     {sortedComments.map((comment) => (
                       <article
-                        className={`cc-message${comment.is_internal ? ' cc-message--internal' : ''}`}
+                        className={`complaint-message${comment.is_internal ? ' complaint-message--internal' : ''}`}
                         key={comment.id}
                       >
                         <header>
                           <strong>{comment.author?.full_name || 'Complainant'}</strong>
                           <time>{new Date(comment.created_at).toLocaleString()}</time>
                           {comment.is_internal && (
-                            <span className="cc-comment__private">Internal note</span>
+                            <span className="complaint-comment__private">Internal note</span>
                           )}
                         </header>
                         <p>{comment.content}</p>
@@ -430,7 +430,7 @@ export default function ViewComplaintCase() {
                     {!sortedComments.length && <p>No replies yet.</p>}
                   </div>
                   {!canReplyToComplaint ? null : isTerminal ? (
-                    <p className="cc-case-closed-note">
+                    <p className="complaint-case-closed-note">
                       {isResolved
                         ? 'This complaint is resolved.'
                         : 'This complaint is closed.'}
@@ -438,7 +438,7 @@ export default function ViewComplaintCase() {
                   ) : (
                     <>
                       {canChooseCommentMode && (
-                        <div className="cc-reply-mode" role="group" aria-label="Message type">
+                        <div className="complaint-reply-mode" role="group" aria-label="Message type">
                           <button
                             type="button"
                             className={!commentIsInternal ? 'is-active' : ''}
@@ -468,7 +468,7 @@ export default function ViewComplaintCase() {
                             : 'Write a message'
                         }
                       />
-                      <div className="cc-reply-actions">
+                      <div className="complaint-reply-actions">
                         <PrimaryButton onClick={addComment} disabled={!commentText.trim()}>
                           {isInternalMode ? 'Save note' : 'Send reply'}
                         </PrimaryButton>
@@ -478,10 +478,10 @@ export default function ViewComplaintCase() {
                 </section>
               )}
 
-              <section className="cc-panel cc-case-activity">
+              <section className="complaint-panel complaint-case-activity">
                 <h2>Activity log</h2>
                 {activityItems.length ? (
-                  <ul className="cc-log-list">
+                  <ul className="complaint-log-list">
                     {activityItems.map((item) => (
                       <li key={item.id}>
                         <strong>{item.label}</strong>
@@ -499,15 +499,15 @@ export default function ViewComplaintCase() {
               </section>
             </div>
 
-            <aside className="cc-case-side-stack">
+            <aside className="complaint-case-side-stack">
               {canSeeComplaintManage && (
-                <section className="cc-panel cc-case-manage">
+                <section className="complaint-panel complaint-case-manage">
                   <h2>Manage</h2>
                   {canUpdateComplaintStatus && (
-                    <div className="cc-case-field">
-                      <label htmlFor="cc-complaint-status">Status</label>
+                    <div className="complaint-case-field">
+                      <label htmlFor="complaint-complaint-status">Status</label>
                       <select
-                        id="cc-complaint-status"
+                        id="complaint-complaint-status"
                         className="form-input"
                         value={statusForm.status}
                         onChange={(e) => {
@@ -550,7 +550,7 @@ export default function ViewComplaintCase() {
                         placeholder="Search investigators"
                         minSearchLength={1}
                         disabled={savingInvestigatorAssignment}
-                        className="cc-case-assignee-select"
+                        className="complaint-case-assignee-select"
                       />
                       {investigatorAssignmentDirty && (
                         <PrimaryButton
@@ -565,7 +565,7 @@ export default function ViewComplaintCase() {
                     </>
                   )}
                   {isCurrentUserInvestigator && (
-                    <div className="cc-case-assignee-readonly">
+                    <div className="complaint-case-assignee-readonly">
                       <strong>Assigned to</strong>
                       <span>
                         {assignedInvestigators
@@ -577,9 +577,9 @@ export default function ViewComplaintCase() {
                 </section>
               )}
 
-              <section className="cc-panel cc-case-details-panel">
+              <section className="complaint-panel complaint-case-details-panel">
                 <h2>Details</h2>
-                <dl className="cc-case-details">
+                <dl className="complaint-case-details">
                   <dt>Type</dt>
                   <dd>
                     {getCategoryLabel(
@@ -605,7 +605,7 @@ export default function ViewComplaintCase() {
                       <dd>
                         <button
                           type="button"
-                          className="cc-link-btn"
+                          className="complaint-link-btn"
                           onClick={() =>
                             navigate(`/tickets/view/${complaint.related_issue.id}`)
                           }

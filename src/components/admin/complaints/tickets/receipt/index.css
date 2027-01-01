@@ -1,0 +1,461 @@
+.issue-receipt-page {
+    --issue-receipt-primary-color: #2E5AAC;
+    --issue-receipt-success-color: #28A745;
+    --issue-receipt-warning-color: #FFC107;
+    --issue-receipt-danger-color: #DC3545;
+    --issue-receipt-light-gray: #F8F9FA;
+    --issue-receipt-border-color: #DEE2E6;
+    --issue-receipt-text-dark: #212529;
+    --issue-receipt-text-light: #6C757D;
+}
+
+.issue-receipt-page {
+    background: #f5f7fa;
+    color: var(--issue-receipt-text-dark);
+    line-height: 1.6;
+    font-family: 'Segoe UI', 'Inter', system-ui, sans-serif;
+}
+
+.issue-receipt-page * {
+    box-sizing: border-box;
+}
+
+.issue-receipt-container {
+    /* max-width: 900px; */
+    margin: 0 auto;
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+    overflow: hidden;
+}
+
+/* Header */
+.issue-receipt-header {
+    background: linear-gradient(135deg, var(--issue-receipt-primary-color), #1e4a8e);
+    color: white;
+    padding: 25px 30px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.issue-receipt-title {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.issue-receipt-logo {
+    font-size: 28px;
+    background: rgba(255,255,255,0.2);
+    width: 50px;
+    height: 50px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.issue-receipt-title h1 {
+    font-size: 16px;
+    font-weight: 600;
+}
+
+.issue-ticket-id {
+    background: rgba(255,255,255,0.15);
+    padding: 6px 15px;
+    border-radius: 20px;
+    font-weight: 600;
+    letter-spacing: 1px;
+}
+
+/* Status Banner */
+.issue-receipt-status-banner {
+    padding: 12px 30px;
+    background: var(--issue-receipt-success-color);
+    color: white;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.issue-receipt-status-badge {
+    background: rgba(255,255,255,0.2);
+    padding: 5px 15px;
+    border-radius: 20px;
+    font-weight: 800;
+    font-size: 0.8rem;
+}
+
+.issue-receipt-print-btn {
+    background: white;
+    color: var(--issue-receipt-success-color);
+    border: none;
+    padding: 8px 20px;
+    border-radius: 6px;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    transition: transform 0.2s;
+}
+
+.issue-receipt-print-btn:hover {
+    transform: translateY(-2px);
+}
+
+/* Receipt Body */
+.issue-receipt-body {
+    padding: 15px;
+}
+
+.issue-receipt-section {
+    margin-bottom: 30px;
+    border-bottom: 1px solid var(--issue-receipt-border-color);
+    padding-bottom: 25px;
+}
+
+.issue-receipt-section:last-child {
+    border-bottom: none;
+    margin-bottom: 0;
+}
+
+.issue-receipt-section-title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 18px;
+    font-weight: 600;
+    margin-bottom: 20px;
+    color: var(--issue-receipt-primary-color);
+}
+
+.issue-receipt-section-title .issue-receipt-icon {
+    font-size: 20px;
+}
+
+.issue-receipt-section-description {
+    margin: 25px;
+}
+
+.issue-receipt-section-description-card {
+    background: var(--issue-receipt-light-gray);
+    padding: 20px;
+    border-radius: 8px;
+}
+
+.issue-receipt-section-description-text {
+    font-style: italic;
+    color: var(--issue-receipt-text-light);
+}
+
+/* Grid Layout */
+.issue-receipt-info-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 20px;
+}
+
+.issue-receipt-info-card {
+    background: var(--issue-receipt-light-gray);
+    padding: 20px;
+    border-radius: 10px;
+    border-left: 4px solid var(--issue-receipt-primary-color);
+}
+
+.issue-receipt-info-row {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 12px;
+    padding-bottom: 12px;
+    border-bottom: 1px dashed var(--issue-receipt-border-color);
+}
+
+.issue-receipt-info-row:last-child {
+    margin-bottom: 0;
+    padding-bottom: 0;
+    border-bottom: none;
+}
+
+.issue-receipt-label {
+    font-weight: 600;
+    color: var(--issue-receipt-text-light);
+    min-width: 150px;
+}
+
+.issue-receipt-value {
+    font-weight: 500;
+    text-align: right;
+    flex: 1;
+}
+
+.issue-receipt-badge {
+    display: inline-block;
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+    margin-left: 8px;
+}
+
+.issue-receipt-badge.issue-receipt-priority-medium {
+    background: #FFF3CD;
+    color: #856404;
+}
+
+.issue-receipt-badge.issue-receipt-completed {
+    background: #D1E7DD;
+    color: #0F5132;
+}
+
+/* Team Section */
+.issue-receipt-team-members {
+    display: flex;
+    gap: 15px;
+    flex-wrap: wrap;
+}
+
+.issue-receipt-team-member {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: white;
+    padding: 12px 18px;
+    border-radius: 8px;
+    border: 1px solid var(--issue-receipt-border-color);
+    min-width: 200px;
+}
+
+.issue-receipt-member-avatar {
+    width: 36px;
+    height: 36px;
+    background: var(--issue-receipt-primary-color);
+    color: white;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 600;
+}
+
+.issue-receipt-member-info {
+    flex: 1;
+}
+
+.issue-receipt-member-name {
+    font-weight: 600;
+    font-size: 14px;
+}
+
+.issue-receipt-member-email {
+    font-size: 12px;
+    color: var(--issue-receipt-text-light);
+}
+
+.issue-receipt-team-assignment-block {
+    margin-bottom: 20px;
+}
+
+.issue-receipt-team-assignment-title {
+    margin-bottom: 15px;
+    color: var(--issue-receipt-text-light);
+}
+
+/* Time Tracking */
+.issue-receipt-time-tracker {
+    background: #E7F5FF;
+    padding: 20px;
+    border-radius: 10px;
+    border: 1px solid #B6D4FE;
+}
+
+.issue-receipt-time-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 15px;
+}
+
+.issue-receipt-total-time {
+    font-size: 24px;
+    font-weight: 700;
+    color: var(--issue-receipt-primary-color);
+}
+
+.issue-receipt-timer-controls {
+    display: flex;
+    gap: 10px;
+}
+
+.issue-receipt-btn {
+    padding: 10px 20px;
+    border: none;
+    border-radius: 6px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.issue-receipt-btn-primary {
+    background: var(--issue-receipt-primary-color);
+    color: white;
+}
+
+.issue-receipt-btn-outline {
+    background: white;
+    color: var(--issue-receipt-primary-color);
+    border: 1px solid var(--issue-receipt-primary-color);
+}
+
+/* Attachments */
+.issue-receipt-attachments-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 15px;
+}
+
+.issue-receipt-attachment-card {
+    border: 1px solid var(--issue-receipt-border-color);
+    border-radius: 8px;
+    padding: 15px;
+    transition: transform 0.2s;
+    cursor: pointer;
+}
+
+.issue-receipt-attachment-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+}
+
+.issue-receipt-file-icon {
+    font-size: 32px;
+    margin-bottom: 10px;
+    color: var(--issue-receipt-primary-color);
+}
+
+.issue-receipt-file-name {
+    font-weight: 600;
+    margin-bottom: 5px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.issue-receipt-file-type {
+    font-size: 12px;
+    color: var(--issue-receipt-text-light);
+    margin-bottom: 10px;
+}
+
+.issue-receipt-view-btn {
+    color: var(--issue-receipt-primary-color);
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 14px;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+
+/* Comments */
+.issue-receipt-comment {
+    background: var(--issue-receipt-light-gray);
+    padding: 15px;
+    border-radius: 8px;
+    margin-bottom: 15px;
+}
+
+.issue-receipt-comment-header {
+    display: flex;
+    justify-content: space-between;
+}
+
+.issue-receipt-comment-author {
+    font-weight: 600;
+    color: var(--issue-receipt-primary-color);
+}
+
+.issue-receipt-comment-time {
+    font-size: 12px;
+    color: var(--issue-receipt-text-light);
+}
+
+.issue-receipt-comment-input {
+    margin-top: 20px;
+}
+
+.issue-receipt-comment-input textarea {
+    width: 100%;
+    padding: 15px;
+    border: 1px solid var(--issue-receipt-border-color);
+    border-radius: 8px;
+    margin-bottom: 10px;
+    resize: vertical;
+    min-height: 100px;
+}
+
+/* Footer */
+.issue-receipt-footer {
+    background: var(--issue-receipt-light-gray);
+    padding: 20px 30px;
+    text-align: center;
+    border-top: 1px solid var(--issue-receipt-border-color);
+    color: var(--issue-receipt-text-light);
+    font-size: 14px;
+}
+
+.issue-receipt-metadata {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 10px;
+    font-size: 12px;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .issue-receipt-header {
+        flex-direction: column;
+        gap: 15px;
+        text-align: center;
+    }
+    
+    .issue-receipt-info-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .issue-receipt-team-members {
+        flex-direction: column;
+    }
+    
+    .issue-receipt-team-member {
+        min-width: auto;
+    }
+    
+    .issue-receipt-status-banner {
+        flex-direction: column;
+        gap: 10px;
+        text-align: center;
+    }
+    
+    .issue-receipt-timer-controls {
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+}
+
+@media print {
+    .issue-receipt-page {
+        background: white;
+        padding: 0;
+    }
+    
+    .issue-receipt-print-btn, .issue-receipt-btn {
+        display: none;
+    }
+    
+    .issue-receipt-container {
+        box-shadow: none;
+        border: 1px solid #ddd;
+    }
+}

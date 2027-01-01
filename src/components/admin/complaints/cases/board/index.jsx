@@ -54,7 +54,7 @@ export default function ComplaintsCaseBoard({ viewMode, onViewModeChange }) {
   return (
     <>
       <Navbar />
-      <div className="list-wrapper cc-shell">
+      <div className="complaint-shell">
         <PageHeader
           title="Complaints Board"
           showBackButton={false}
@@ -63,16 +63,16 @@ export default function ComplaintsCaseBoard({ viewMode, onViewModeChange }) {
           addLabel="Submit Complaint"
         />
         <div className="list-content">
-          <div className="cc-toolbar">
-            <div className="cc-toolbar__filters">
+          <div className="complaint-toolbar">
+            <div className="complaint-toolbar__filters">
               <SecondaryButton onClick={refresh}>Refresh</SecondaryButton>
               <SecondaryButton onClick={() => navigate('/complaints/track')}>
                 <FiSearch style={{ marginRight: 4 }} />
                 Track
               </SecondaryButton>
             </div>
-            <div className="cc-toolbar__views">
-              <div className="cc-view-toggle" role="tablist" aria-label="View mode">
+            <div className="complaint-toolbar__views">
+              <div className="complaint-view-toggle" role="tablist" aria-label="View mode">
                 <button
                   type="button"
                   className={viewMode === 'board' ? 'is-active' : ''}
@@ -120,8 +120,8 @@ export default function ComplaintsCaseBoard({ viewMode, onViewModeChange }) {
                           onClick={() => navigate(`/complaints/view/${item.id}`)}
                         >
                           <div className="complaint-case-card__top">
-                            <span className="cc-code">{item.complaint_code}</span>
-                            <span className={`cc-status cc-status--${item.complaint_workflow_status}`}>
+                            <span className="complaint-code">{item.complaint_code}</span>
+                            <span className={`complaint-status complaint-status--${item.complaint_workflow_status}`}>
                               {getStatusLabel(item.complaint_workflow_status)}
                             </span>
                           </div>
@@ -131,7 +131,7 @@ export default function ComplaintsCaseBoard({ viewMode, onViewModeChange }) {
                           </div>
                           <div className="complaint-case-card__depts">
                             {(item.nominated_departments || []).slice(0, 3).map((dept) => (
-                              <span key={dept} className="cc-pill">
+                              <span key={dept} className="complaint-pill">
                                 {getDepartmentLabel(dept)}
                               </span>
                             ))}

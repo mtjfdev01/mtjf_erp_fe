@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import PrimaryButton from '../../../common/buttons/primary';
+import './TaskStatusModal.css';
 import axiosInstance from '../../../../utils/axios';
 import { toast } from 'react-toastify';
 import { STATUS_TRANSITION_MAP } from './taskStatusConfig';
@@ -135,16 +136,16 @@ const StatusUpdateModal = ({
   };
 
   return (
-    <div className="status-modal-backdrop" role="dialog" aria-modal="true">
-      <div className="status-modal">
-        <div className="status-modal-header">
-          <h3 className="status-modal-title">
+    <div className="task-status-modal-backdrop" role="dialog" aria-modal="true">
+      <div className="task-status-modal">
+        <div className="task-status-modal-header">
+          <h3 className="task-status-modal-title">
             {title}
           </h3>
         </div>
         <form onSubmit={handleSubmit}>
-          <div className="status-modal-body">
-            <p className="status-modal-text">
+          <div className="task-status-modal-body">
+            <p className="task-status-modal-text">
               {action === 'REJECT' && 'Reject deliverables and request corrections from assignee. The task will return to In Progress.'}
               {action === 'BLOCK' && 'Mark this task as blocked. Work will pause until unblocked.'}
               {action === 'REOPEN' && 'Reopen this task and return it to In Progress.'}
@@ -154,8 +155,8 @@ const StatusUpdateModal = ({
               {!['REJECT', 'BLOCK', 'REOPEN', 'APPROVE', 'SUBMIT_APPROVAL', 'CLOSE'].includes(action) && 'This will update the task status. Do you want to continue?'}
             </p>
             {showNoteField && (
-              <div className="form-group" style={{ marginTop: '12px' }}>
-                <label className="form-label" style={{ display: 'block', fontSize: '13px', fontWeight: 600, marginBottom: '6px' }}>
+              <div className="task-status-modal-field">
+                <label className="task-status-modal-label">
                   {requiresNote ? (
                     <>
                       Mandatory Reason <span style={{ color: '#ef4444' }}>*</span>
@@ -165,7 +166,7 @@ const StatusUpdateModal = ({
                   )}
                 </label>
                 <textarea
-                  className="form-input"
+                  className="task-status-modal-textarea"
                   value={notes}
                   onChange={(e) => setNotes(e.target.value)}
                   placeholder={
@@ -180,7 +181,7 @@ const StatusUpdateModal = ({
               </div>
             )}
           </div>
-          <div className="status-modal-footer">
+          <div className="task-status-modal-footer">
             <button
               type="button"
               className="task-status-modal-cancel"

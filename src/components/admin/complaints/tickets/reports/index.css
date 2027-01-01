@@ -1,10 +1,10 @@
 /* ========================================
-   TASK REPORTS - BASE STYLES
-   All class names use task- prefix for uniqueness
+   ISSUE REPORTS - BASE STYLES
+   All class names use issue- prefix for uniqueness
    ======================================== */
 
 /* Container & Layout */
-.task-report-container {
+.issue-report-container {
   margin: 0 auto;
   padding: 1rem;
   background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 50%, #e2e8f0 100%);
@@ -16,7 +16,7 @@
   margin-top: 35px;
 }
 
-.task-dashboard-shell {
+.issue-dashboard-shell {
   margin: 0 auto;
   background: transparent;
   border-radius: 0;
@@ -28,7 +28,7 @@
   overflow-x: hidden;
 }
 
-.task-dashboard-layout {
+.issue-dashboard-layout {
   padding-top: 0;
   display: flex;
   flex-direction: column;
@@ -38,25 +38,25 @@
   overflow-x: hidden;
 }
 
-.task-report-container::-webkit-scrollbar {
+.issue-report-container::-webkit-scrollbar {
   width: 8px;
 }
 
-.task-report-container::-webkit-scrollbar-track {
+.issue-report-container::-webkit-scrollbar-track {
   background: #f1f5f9;
   border-radius: 10px;
 }
 
-.task-report-container::-webkit-scrollbar-thumb {
+.issue-report-container::-webkit-scrollbar-thumb {
   background: linear-gradient(180deg, #cbd5e1, #94a3b8);
   border-radius: 10px;
 }
 
-.task-report-container::-webkit-scrollbar-thumb:hover {
+.issue-report-container::-webkit-scrollbar-thumb:hover {
   background: linear-gradient(180deg, #94a3b8, #64748b);
 }
 
-.task-dashboard-shell {
+.issue-dashboard-shell {
   margin: 0 auto;
   background: transparent;
   border-radius: 0;
@@ -66,7 +66,7 @@
   box-sizing: border-box;
 }
 
-.task-dashboard-layout {
+.issue-dashboard-layout {
   padding-top: 0;
   display: flex;
   flex-direction: column;
@@ -74,7 +74,7 @@
 }
 
 /* Header */
-.task-dashboard-header {
+.issue-dashboard-header {
   display: flex;
   flex-direction: column;
   gap: 1rem;
@@ -91,7 +91,7 @@
   overflow: hidden;
 }
 
-.task-dashboard-header-bar {
+.issue-dashboard-header-bar {
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -99,16 +99,16 @@
   color: var(--color-text-secondary);
 }
 
-.task-dashboard-header-bar-title {
+.issue-dashboard-header-bar-title {
   font-weight: 600;
   color: var(--color-text-primary);
 }
 
-.task-dashboard-header-bar-time {
+.issue-dashboard-header-bar-time {
   font-weight: 500;
 }
 
-.task-dashboard-header-top {
+.issue-dashboard-header-top {
   /* display: flex; */
   justify-content: space-between;
   align-items: flex-start;
@@ -117,20 +117,20 @@
   width: 100%;
 }
 
-.task-dashboard-header-title {
+.issue-dashboard-header-title {
   display: flex;
   align-items: center;
   gap: 1rem;
 }
 
-.task-dashboard-header-actions {
+.issue-dashboard-header-actions {
   display: flex;
   align-items: center;
   gap: 1rem;
   position: relative;
 }
 
-.task-dashboard-header-bottom {
+.issue-dashboard-header-bottom {
   display: flex;
   justify-content: space-between;
   align-items: flex-end;
@@ -138,19 +138,19 @@
   flex-wrap: wrap;
 }
 
-.task-dashboard-duration {
+.issue-dashboard-duration {
   display: flex;
   align-items: center;
   gap: 0.75rem;
 }
 
-.task-dashboard-welcome {
+.issue-dashboard-welcome {
   display: flex;
   flex-direction: column;
   gap: 0.5rem;
 }
 
-.task-dashboard-welcome-card {
+.issue-dashboard-welcome-card {
   background: #f9fafb;
   border-radius: 0.9rem;
   padding: 0.9rem 1rem;
@@ -158,25 +158,25 @@
   border: 1px solid #e5e7eb;
 }
 
-.task-dashboard-subtitle {
+.issue-dashboard-subtitle {
   font-size: 0.85rem;
   color: var(--color-text-secondary);
 }
 
-.task-dashboard-title {
+.issue-dashboard-title {
   font-size: 1.5rem;
   font-weight: 600;
   color: var(--color-text-primary);
 }
 
-.task-dashboard-tags {
+.issue-dashboard-tags {
   display: flex;
   flex-wrap: wrap;
   gap: 0.5rem;
   margin-top: 0.5rem;
 }
 
-.task-badge {
+.issue-badge {
   padding: 0.25rem 0.6rem;
   border-radius: 999px;
   background: var(--color-bg-secondary);
@@ -184,7 +184,7 @@
   color: var(--color-text-secondary);
 }
 
-.task-dashboard-cards {
+.issue-dashboard-cards {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 1rem;
@@ -192,7 +192,7 @@
 }
 
 /* Stat Cards */
-.task-stat-card {
+.issue-stat-card {
   border-radius: 12px;
   padding: 0.65rem;
   box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04), 0 1px 2px rgba(15, 23, 42, 0.03);
@@ -207,12 +207,12 @@
   text-align: center;
 }
 
-.task-stat-card:hover {
+.issue-stat-card:hover {
   box-shadow: 0 8px 20px rgba(15, 23, 42, 0.1), 0 4px 8px rgba(15, 23, 42, 0.06);
   transform: translateY(-4px);
 }
 
-.task-stat-label {
+.issue-stat-label {
   font-size: 0.7rem;
   color: #64748b;
   letter-spacing: 0.025em;
@@ -220,13 +220,13 @@
   text-transform: uppercase;
 }
 
-.task-stat-value {
+.issue-stat-value {
   font-size: 1rem;
   font-weight: 800;
   color: #576574;
 }
 
-.task-stat-icon {
+.issue-stat-icon {
   font-size: 2.5rem;
   align-items: center;
   text-align: center;
@@ -234,64 +234,64 @@
   border-radius: 6px;
 }
 
-.task-stat-card,
-.task-stat-icon {
+.issue-stat-card,
+.issue-stat-icon {
   display: flex;
   align-items: center;
   justify-content: center;
 }
 
-.task-stat-icon--total {
+.issue-stat-icon--total {
   background: #3B82F6;
 }
 
-.task-stat-card--total,
-.task-stat-icon--total {
+.issue-stat-card--total,
+.issue-stat-icon--total {
   color: #ffffff;
 }
 
-.task-stat-icon--pending {
+.issue-stat-icon--pending {
   background: #f39c12;
 }
 
-.task-stat-card--pending,
-.task-stat-icon--pending {
+.issue-stat-card--pending,
+.issue-stat-icon--pending {
   color: #ffffff;
 }
 
-.task-stat-icon--ended {
+.issue-stat-icon--ended {
   background: #7f8c8d;
 }
-.task-stat-icon--completed {
+.issue-stat-icon--completed {
   background: #0feb42;
   color: #ffffff;
 }
 
-.task-stat-card--ended,
-.task-stat-icon--ended {
+.issue-stat-card--ended,
+.issue-stat-icon--ended {
   color: #ffffff;
 }
 
-.task-stat-icon--overdue {
+.issue-stat-icon--overdue {
   background: #eb2f06;
 }
 
-.task-stat-card--overdue,
-.task-stat-icon--overdue {
+.issue-stat-card--overdue,
+.issue-stat-icon--overdue {
   color: #ffffff;
 }
 
-.task-stat-icon--completion {
+.issue-stat-icon--completion {
   background: #3B3B98;
 }
 
-.task-stat-card--completion,
-.task-stat-icon--completion {
+.issue-stat-card--completion,
+.issue-stat-icon--completion {
   color: #ffffff;
 }
 
 /* Dashboard Actions */
-.task-dashboard-actions {
+.issue-dashboard-actions {
   display: flex;
   justify-content: space-between;
   align-items: flex-end;
@@ -300,20 +300,20 @@
   flex-wrap: wrap;
 }
 
-.task-dashboard-links {
+.issue-dashboard-links {
   display: flex;
   gap: 0.5rem;
 }
 
-.task-dashboard-links .primary-button,
-.task-dashboard-links .secondary-button {
+.issue-dashboard-links .primary-button,
+.issue-dashboard-links .secondary-button {
   padding: 0.45rem 0.9rem;
   border-radius: 999px;
   font-size: 0.85rem;
 }
 
 /* Main Content */
-.task-dashboard-main {
+.issue-dashboard-main {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   column-gap: 1rem;
@@ -326,7 +326,7 @@
   margin-bottom: 0.75rem;
 }
 
-.task-dashboard-column {
+.issue-dashboard-column {
   display: flex;
   flex-direction: column;
   gap: 1.5rem;
@@ -335,7 +335,7 @@
   box-sizing: border-box;
 }
 
-.task-dashboard-bottom-left {
+.issue-dashboard-bottom-left {
   display: flex;
   flex-direction: column;
   gap: 0.5rem;
@@ -346,12 +346,12 @@
   box-sizing: border-box;
 }
 
-.task-dashboard-bottom-left .task-report-card--project-report {
+.issue-dashboard-bottom-left .issue-report-card--project-report {
   grid-column: 1 / -1;
 }
 
 /* Section Divider */
-.task-dashboard-section-title {
+.issue-dashboard-section-title {
   font-size: 1.25rem;
   font-weight: 700;
   color: #0f172a;
@@ -361,7 +361,7 @@
   position: relative;
 }
 
-.task-dashboard-section-title::after {
+.issue-dashboard-section-title::after {
   content: '';
   position: absolute;
   bottom: -2px;
@@ -372,7 +372,7 @@
 }
 
 /* Filter Components */
-.task-filter-button {
+.issue-filter-button {
   display: flex;
   align-items: center;
   gap: 0.5rem;
@@ -388,32 +388,32 @@
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
 }
 
-.task-filter-button:hover {
+.issue-filter-button:hover {
   border-color: #cbd5e1;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
   transform: translateY(-2px);
 }
 
-.task-filter-button-icon {
+.issue-filter-button-icon {
   font-size: 1rem;
 }
 
-.task-filter-button-text {
+.issue-filter-button-text {
   font-size: 0.9rem;
 }
 
-.task-filter-popover {
+.issue-filter-popover {
   position: absolute;
   top: calc(100% + 0.75rem);
   right: 0;
   z-index: 99999;
-  animation: popoverFadeIn 0.2s ease-out;
+  animation: issue-report-popover-fade-in 0.2s ease-out;
   width: 360px;
   max-width: calc(100vw - 2rem); /* Prevent overflow */
   box-sizing: border-box;
 }
 
-@keyframes popoverFadeIn {
+@keyframes issue-report-popover-fade-in {
   from {
     opacity: 0;
     transform: translateY(-10px);
@@ -425,7 +425,7 @@
   }
 }
 
-.task-filter-popover-content {
+.issue-filter-popover-content {
   background: #ffffff;
   border-radius: 16px;
   box-shadow: 0 10px 40px rgba(15, 23, 42, 0.15);
@@ -436,7 +436,7 @@
   max-width: 100%;
 }
 
-.task-filter-popover-header {
+.issue-filter-popover-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -445,7 +445,7 @@
   background: linear-gradient(135deg, #f8fafc 0%, #ffffff 100%);
 }
 
-.task-filter-popover-title {
+.issue-filter-popover-title {
   font-size: 1rem;
   font-weight: 700;
   color: #0f172a;
@@ -456,7 +456,7 @@
   max-width: 100%;
 }
 
-.task-filter-popover-close {
+.issue-filter-popover-close {
   width: 32px;
   height: 32px;
   border-radius: 50%;
@@ -472,12 +472,12 @@
   flex-shrink: 0;
 }
 
-.task-filter-popover-close:hover {
+.issue-filter-popover-close:hover {
   background: rgba(15, 23, 42, 0.1);
   color: #1e293b;
 }
 
-.task-filter-popover-body {
+.issue-filter-popover-body {
   padding: 1.25rem;
   display: flex;
   flex-direction: column;
@@ -486,38 +486,38 @@
   overflow-y: auto;
 }
 
-.task-filter-popover-body::-webkit-scrollbar {
+.issue-filter-popover-body::-webkit-scrollbar {
   width: 8px;
 }
 
-.task-filter-popover-body::-webkit-scrollbar-track {
+.issue-filter-popover-body::-webkit-scrollbar-track {
   background: #f1f5f9;
   border-radius: 10px;
 }
 
-.task-filter-popover-body::-webkit-scrollbar-thumb {
+.issue-filter-popover-body::-webkit-scrollbar-thumb {
   background: linear-gradient(180deg, #cbd5e1, #94a3b8);
   border-radius: 10px;
 }
 
-.task-filter-popover-body::-webkit-scrollbar-thumb:hover {
+.issue-filter-popover-body::-webkit-scrollbar-thumb:hover {
   background: linear-gradient(180deg, #94a3b8, #64748b);
 }
 
-.task-dashboard-filters {
+.issue-dashboard-filters {
   display: flex;
   gap: 0.5rem;
   align-items: center;
 }
 
-.task-filter-group {
+.issue-filter-group {
   display: flex;
   flex-direction: column;
   gap: 0.35rem;
   width: 100%;
 }
 
-.task-filter-label {
+.issue-filter-label {
   font-size: 0.6rem;
   color: #64748b;
   font-weight: 600;
@@ -527,7 +527,7 @@
   text-overflow: ellipsis;
 }
 
-.task-filter-select {
+.issue-filter-select {
   padding: 0.5rem 0.5rem;
   border-radius: 6px;
   border: 1px solid #e2e8f0;
@@ -543,18 +543,18 @@
   text-transform: uppercase;
 }
 
-.task-filter-select:hover {
+.issue-filter-select:hover {
   border-color: #cbd5e1;
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
 }
 
-.task-filter-select:focus {
+.issue-filter-select:focus {
   outline: none;
   border-color: #3b82f6;
   box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
 }
 
-.task-filter-toggle-btn {
+.issue-filter-toggle-btn {
   padding: 0.5rem 0.5rem;
   border-radius: 6px;
   border: 1px solid #e2e8f0;
@@ -569,20 +569,20 @@
   box-sizing: border-box;
 }
 
-.task-filter-toggle-btn:hover {
+.issue-filter-toggle-btn:hover {
   border-color: #cbd5e1;
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
   transform: translateY(-1px);
 }
 
-.task-filter-toggle-btn.active {
+.issue-filter-toggle-btn.active {
   background: linear-gradient(135deg, #3b82f6 0%, #8b5cf6 100%);
   border-color: transparent;
   color: #ffffff;
   box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
 }
 
-.task-duration-pill {
+.issue-duration-pill {
   display: inline-flex;
   align-items: center;
   gap: 0.4rem;
@@ -597,13 +597,13 @@
   transition: all 0.2s ease;
 }
 
-.task-duration-pill:hover {
+.issue-duration-pill:hover {
   border-color: #cbd5e1;
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
 }
 
 /* Report Cards */
-.task-report-card {
+.issue-report-card {
   background: #ffffff;
   border-radius: 1rem;
   padding: 0;
@@ -617,11 +617,11 @@
   overflow: hidden;
   position: relative;
   transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-  animation: fadeInUp 0.6s ease-out;
+  animation: issue-report-fade-in-up 0.6s ease-out;
   min-width: 0; /* Critical for grid/flex children */
 }
 
-@keyframes fadeInUp {
+@keyframes issue-report-fade-in-up {
   from {
     opacity: 0;
     transform: translateY(20px);
@@ -633,39 +633,39 @@
   }
 }
 
-.task-report-card:hover {
+.issue-report-card:hover {
   box-shadow: 0 12px 28px rgba(15, 23, 42, 0.12), 0 4px 12px rgba(15, 23, 42, 0.06);
   transform: translateY(-3px);
 }
 
-.task-report-card--status-overview {
+.issue-report-card--issue-status-overview {
   display: flex;
   flex-direction: column;
   min-height: 0;
 }
 
-.task-report-card--priority-overview {
+.issue-report-card--issue-priority-overview {
   display: flex;
   flex-direction: column;
   min-height: 0;
 }
 
-.task-report-card--task-progress,
-.task-report-card--project-report,
-.task-report-card--user-report,
-.task-report-card--department-report {
+.issue-report-card--issue-progress,
+.issue-report-card--project-report,
+.issue-report-card--user-report,
+.issue-report-card--department-report {
   display: flex;
   flex-direction: column;
   min-height: 345px;
   margin-bottom: 0.5rem;
 }
 
-.task-report-card--task-progress .task-report-card-header {
+.issue-report-card--issue-progress .issue-report-card-header {
   grid-column: 1 / -1;
   padding-bottom: 0.7rem;
 }
 
-.task-report-card--task-progress .task-report-card-chart {
+.issue-report-card--issue-progress .issue-report-card-chart {
   display: flex;
   flex-direction: row;
   justify-content: space-between;
@@ -678,7 +678,7 @@
   gap: 1.5rem;
 }
 
-.task-report-card--task-progress .task-report-card-chart canvas {
+.issue-report-card--issue-progress .issue-report-card-chart canvas {
   width: 100% !important;
   max-width: 300px !important;
   height: auto !important;
@@ -687,7 +687,7 @@
 }
 
 /* Progress Legend - Task Progress Section */
-.task-progress-legend--task-progress {
+.issue-progress-legend--issue-progress {
   display: flex;
   flex-direction: column;
   gap: 0.75rem;
@@ -697,7 +697,7 @@
   box-sizing: border-box;
 }
 
-.task-progress-legend-item--task-progress {
+.issue-progress-legend-item--issue-progress {
   width: 100%;
   justify-content: space-between;
   padding: 0.25rem;
@@ -709,39 +709,39 @@
   cursor: pointer;
 }
 
-.task-progress-legend-item--task-progress:hover {
+.issue-progress-legend-item--issue-progress:hover {
   background: #ffffff;
   transform: translateY(0);
   box-shadow: 0 0 0 rgba(0, 0, 0, 0);
 }
 
-.task-progress-legend-item--task-progress .task-progress-dot {
+.issue-progress-legend-item--issue-progress .issue-progress-dot {
   width: 12px;
   height: 12px;
 }
 
-.task-progress-legend-body--task-progress {
+.issue-progress-legend-body--issue-progress {
   display: flex;
   align-items: center;
   width: 100%;
   gap: 0.5rem;
 }
 
-.task-progress-legend-label--task-progress {
+.issue-progress-legend-label--issue-progress {
   font-size: 0.75rem;
   font-weight: 700;
   text-transform: none;
   color: #5C6578;
 }
 
-.task-progress-legend-value--task-progress {
+.issue-progress-legend-value--issue-progress {
   font-size: 0.75rem;
   font-weight: 700;
   color: #5C6578;
 }
 
 /* Progress Legend - User Report Section */
-.task-progress-legend--user-report {
+.issue-progress-legend--user-report {
   position: sticky;
   top: 0;
   z-index: 10;
@@ -755,7 +755,7 @@
   gap: 0.25rem;
 }
 
-.task-progress-legend-item--user-report {
+.issue-progress-legend-item--user-report {
   display: inline-flex;
   align-items: center;
   gap: 0.4rem;
@@ -765,17 +765,17 @@
   cursor: pointer;
 }
 
-.task-progress-legend-item--user-report:hover {
+.issue-progress-legend-item--user-report:hover {
   background: #ffffff;
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
   transform: translateY(-1px);
 }
 
-.task-progress-legend-item--user-report:hover .task-progress-dot {
+.issue-progress-legend-item--user-report:hover .issue-progress-dot {
   transform: scale(1.2);
 }
 
-.task-progress-legend-label--user-report {
+.issue-progress-legend-label--user-report {
   white-space: nowrap;
   text-transform: uppercase;
   font-size: 0.7rem;
@@ -784,7 +784,7 @@
 }
 
 /* Progress Legend - Department Report Section */
-.task-progress-legend--department-report {
+.issue-progress-legend--department-report {
   position: sticky;
   top: 0;
   z-index: 10;
@@ -798,7 +798,7 @@
   gap: 0.25rem;
 }
 
-.task-progress-legend-item--department-report {
+.issue-progress-legend-item--department-report {
   display: inline-flex;
   align-items: center;
   gap: 0.4rem;
@@ -808,17 +808,17 @@
   cursor: pointer;
 }
 
-.task-progress-legend-item--department-report:hover {
+.issue-progress-legend-item--department-report:hover {
   background: #ffffff;
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
   transform: translateY(-1px);
 }
 
-.task-progress-legend-item--department-report:hover .task-progress-dot {
+.issue-progress-legend-item--department-report:hover .issue-progress-dot {
   transform: scale(1.2);
 }
 
-.task-progress-legend-label--department-report {
+.issue-progress-legend-label--department-report {
   white-space: nowrap;
   text-transform: uppercase;
   font-size: 0.7rem;
@@ -827,7 +827,7 @@
 }
 
 /* Shared styles for task progress dots (shared across all legends */
-.task-progress-dot {
+.issue-progress-dot {
   width: 11px;
   height: 11px;
   border-radius: 3px;
@@ -836,55 +836,55 @@
   transition: transform 0.2s ease;
 }
 
-.task-progress-dot--open {
+.issue-progress-dot--open {
   background-color: #077af5;
 }
 
-.task-progress-dot--in-progress {
+.issue-progress-dot--in-progress {
   background-color: #fccf3a;
 }
 
-.task-progress-dot--pending-approval {
+.issue-progress-dot--pending-approval {
   background-color: #A281C7;
 }
 
-.task-progress-dot--approved {
+.issue-progress-dot--approved {
   background-color: #61C0AA;
 }
 
-.task-progress-dot--rejected {
+.issue-progress-dot--rejected {
   background-color: #ef4444;
 }
 
-.task-progress-dot--completed {
+.issue-progress-dot--completed {
   background-color: #0feb42;
 }
 
-.task-progress-dot--closed {
+.issue-progress-dot--closed {
   background-color: #6B7280;
 }
 
-.task-progress-dot--cancelled {
+.issue-progress-dot--cancelled {
   background-color: #f10a1d;
 }
 
 /* Ensure Chart.js built-in legends have pointer cursor */
-.task-report-card-chart canvas+ul,
-.task-report-card-chart canvas+div,
-canvas[ref*="Canvas"]+ul,
-canvas[ref*="Canvas"]+div,
-.chartjs-size-monitor+ul,
-.chartjs-size-monitor+div {
+.issue-report-card-chart canvas+ul,
+.issue-report-card-chart canvas+div,
+.issue-report-container canvas[ref*="Canvas"]+ul,
+.issue-report-container canvas[ref*="Canvas"]+div,
+.issue-report-container .chartjs-size-monitor+ul,
+.issue-report-container .chartjs-size-monitor+div {
   cursor: pointer !important;
 }
 
-.task-report-card-chart ul li,
-.task-report-card-chart div span {
+.issue-report-card-chart ul li,
+.issue-report-card-chart div span {
   cursor: pointer !important;
 }
 
 /* Report Card Header */
-.task-report-card-header {
+.issue-report-card-header {
   display: flex;
   gap: 1rem;
   align-items: center;
@@ -893,7 +893,7 @@ canvas[ref*="Canvas"]+div,
   position: relative;
 }
 
-.task-report-header-menu-button {
+.issue-report-header-menu-button {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -907,13 +907,13 @@ canvas[ref*="Canvas"]+div,
   transition: all 0.2s ease;
 }
 
-.task-report-header-menu-button:hover {
+.issue-report-header-menu-button:hover {
   border-color: #cbd5e1;
   background: #f8fafc;
   color: #334155;
 }
 
-.task-report-header-left {
+.issue-report-header-left {
   display: flex;
   align-items: center;
   gap: 1rem;
@@ -921,13 +921,13 @@ canvas[ref*="Canvas"]+div,
   min-width: 0;
 }
 
-.task-report-header-right {
+.issue-report-header-right {
   display: none;
   align-items: center;
   gap: 0.75rem;
 }
 
-.task-report-header-right--visible {
+.issue-report-header-right--visible {
   display: flex;
   align-items: center;
   gap: 0.75rem;
@@ -943,7 +943,7 @@ canvas[ref*="Canvas"]+div,
   flex-wrap: wrap;
 }
 
-.task-report-header-menu-button {
+.issue-report-header-menu-button {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -958,14 +958,14 @@ canvas[ref*="Canvas"]+div,
   flex-shrink: 0;
 }
 
-.task-report-header-menu-button:hover {
+.issue-report-header-menu-button:hover {
   border-color: #cbd5e1;
   background: #f8fafc;
   color: #334155;
 }
 
 @media (min-width: 769px) {
-  .task-report-header-right {
+  .issue-report-header-right {
     display: flex;
     position: static;
     padding: 0;
@@ -975,7 +975,7 @@ canvas[ref*="Canvas"]+div,
     flex-wrap: nowrap;
   }
   
-  .task-report-header-right--visible {
+  .issue-report-header-right--visible {
     position: static;
     padding: 0;
     border: none;
@@ -984,12 +984,12 @@ canvas[ref*="Canvas"]+div,
     flex-wrap: nowrap;
   }
   
-  .task-report-header-menu-button {
+  .issue-report-header-menu-button {
     display: none;
   }
 }
 
-.task-report-filter-inline {
+.issue-report-filter-inline {
   display: flex;
   align-items: center;
   gap: 0.5rem;
@@ -999,11 +999,11 @@ canvas[ref*="Canvas"]+div,
   transition: all 0.2s ease;
 }
 
-.task-report-filter-inline:hover {
+.issue-report-filter-inline:hover {
   border-color: #cbd5e1;
 }
 
-.task-report-category-filter {
+.issue-report-category-filter {
   border: none;
   background: transparent;
   font-size: 0.825rem;
@@ -1014,7 +1014,7 @@ canvas[ref*="Canvas"]+div,
   outline: none;
 }
 
-.task-report-category-filter {
+.issue-report-category-filter {
   border: 1px solid #d1d5db;
   border-radius: 0.375rem;
   padding: 0.5rem 0.75rem;
@@ -1023,13 +1023,13 @@ canvas[ref*="Canvas"]+div,
   transition: border-color 0.2s;
 }
 
-.task-report-category-filter:focus {
+.issue-report-category-filter:focus {
   outline: none;
   border-color: #3b82f6;
   box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.3);
 }
 
-.task-report-filter-clear-inline {
+.issue-report-filter-clear-inline {
   background: #f1f5f9;
   border: none;
   color: #64748b;
@@ -1044,12 +1044,12 @@ canvas[ref*="Canvas"]+div,
   transition: all 0.2s ease;
 }
 
-.task-report-filter-clear-inline:hover {
+.issue-report-filter-clear-inline:hover {
   background: #e2e8f0;
   color: #0f172a;
 }
 
-.task-report-export-button {
+.issue-report-export-button {
   display: inline-flex;
   align-items: center;
   gap: 0.4rem;
@@ -1064,13 +1064,13 @@ canvas[ref*="Canvas"]+div,
   transition: all 0.2s ease;
 }
 
-.task-report-export-button:hover {
+.issue-report-export-button:hover {
   background: #f8fafc;
   border-color: #94a3b8;
 }
 
 /* Report Card Content */
-.task-report-card-title {
+.issue-report-card-title {
   font-size: 1rem;
   font-weight: 800;
   color: #353b48;
@@ -1086,12 +1086,12 @@ canvas[ref*="Canvas"]+div,
   min-width: 0;
 }
 
-.task-status-overview-icon {
+.issue-status-overview-icon {
   font-size: 1.25rem;
   color: #3B82F6;
 }
 
-.task-report-card-chip {
+.issue-report-card-chip {
   font-size: 0.75rem;
   padding: 0.25rem 0.6rem;
   border-radius: 999px;
@@ -1100,12 +1100,12 @@ canvas[ref*="Canvas"]+div,
   font-weight: 500;
 }
 
-.task-report-card-chart {
+.issue-report-card-chart {
   height: 240px;
   padding: 8px 0;
 }
 
-.task-report-card-chart--wide {
+.issue-report-card-chart--wide {
   min-height: 380px;
   height: auto;
   position: relative;
@@ -1122,27 +1122,27 @@ canvas[ref*="Canvas"]+div,
   box-sizing: border-box;
 }
 
-.task-report-card-chart--wide canvas {
+.issue-report-card-chart--wide canvas {
   transition: transform 0.3s ease;
   cursor: pointer;
 }
 
-.task-report-card-chart--compact {
+.issue-report-card-chart--compact {
   height: 240px;
 }
 
-.task-report-card-body {
+.issue-report-card-body {
   margin-top: 0.25rem;
 }
 
-.task-card-footer-text {
+.issue-card-footer-text {
   margin-top: 0.75rem;
   font-size: 0.85rem;
   color: var(--color-text-secondary);
 }
 
 /* Slider Wrapper */
-.task-report-slider-wrapper {
+.issue-report-slider-wrapper {
   width: 100%;
   display: flex;
   align-items: center;
@@ -1150,7 +1150,7 @@ canvas[ref*="Canvas"]+div,
   position: relative;
 }
 
-.task-report-slider-wrapper--vertical {
+.issue-report-slider-wrapper--vertical {
   flex-direction: row;
   gap: 12px;
   max-height: 500px;
@@ -1159,7 +1159,7 @@ canvas[ref*="Canvas"]+div,
   position: relative;
 }
 
-.task-report-slider-button {
+.issue-report-slider-button {
   width: 40px;
   height: 40px;
   border-radius: 50%;
@@ -1176,18 +1176,18 @@ canvas[ref*="Canvas"]+div,
   z-index: 10;
 }
 
-.task-report-slider-button:hover {
+.issue-report-slider-button:hover {
   background: #f8fafc;
   border-color: #cbd5e1;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
 }
 
-.task-report-slider-button:active {
+.issue-report-slider-button:active {
   transform: scale(0.95);
 }
 
 /* Vertical Slider Container */
-.task-report-slider-container--vertical {
+.issue-report-slider-container--vertical {
   overflow-y: scroll !important;
   overflow-x: hidden;
   scrollbar-width: none;
@@ -1196,20 +1196,20 @@ canvas[ref*="Canvas"]+div,
   max-height: 500px;
 }
 
-.task-report-slider-container--vertical::-webkit-scrollbar {
+.issue-report-slider-container--vertical::-webkit-scrollbar {
   display: none !important;
 }
 
-.task-report-slider-container--vertical::-webkit-scrollbar-track {
+.issue-report-slider-container--vertical::-webkit-scrollbar-track {
   display: none !important;
 }
 
-.task-report-slider-container--vertical::-webkit-scrollbar-thumb {
+.issue-report-slider-container--vertical::-webkit-scrollbar-thumb {
   display: none !important;
 }
 
 /* Slider Container */
-.task-report-slider-container {
+.issue-report-slider-container {
   flex: 1;
   width: 100%;
   max-width: 100%;
@@ -1222,27 +1222,27 @@ canvas[ref*="Canvas"]+div,
   box-sizing: border-box;
 }
 
-.task-report-slider-container::-webkit-scrollbar {
+.issue-report-slider-container::-webkit-scrollbar {
   display: none !important; /* Chrome, Safari and Opera */
 }
 
-.task-report-slider-container::-webkit-scrollbar-track {
+.issue-report-slider-container::-webkit-scrollbar-track {
   display: none !important;
 }
 
-.task-report-slider-container::-webkit-scrollbar-thumb {
+.issue-report-slider-container::-webkit-scrollbar-thumb {
   display: none !important;
 }
 
-.task-report-chart-inner {
+.issue-report-chart-inner {
   height: 100%;
   min-width: 100%;
   transition: width 0.3s ease;
 }
 
 /* Status & Priority Grids */
-.task-status-grid,
-.task-priority-grid {
+.issue-status-grid,
+.issue-priority-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 0.7rem;
@@ -1250,7 +1250,7 @@ canvas[ref*="Canvas"]+div,
   padding: 0 0.7rem 0.7rem;
 }
 
-.task-status-card {
+.issue-status-card {
   background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
   border-radius: 12px;
   padding: 0.6rem;
@@ -1266,92 +1266,92 @@ canvas[ref*="Canvas"]+div,
   text-align: center;
 }
 
-.task-status-card:hover {
+.issue-status-card:hover {
   box-shadow: 0 8px 20px rgba(15, 23, 42, 0.1), 0 4px 8px rgba(15, 23, 42, 0.06);
   transform: translateY(-4px);
 }
 
-.task-status-icon {
+.issue-status-icon {
   font-size: 1.2rem;
 }
 
-.task-status-card,
-.task-status-icon {
+.issue-status-card,
+.issue-status-icon {
   display: flex;
   align-items: center;
   gap: 0.5rem;
 }
 
 /* Status Card Colors */
-.task-status-card--open,
-.task-status-icon--open {
+.issue-status-card--open,
+.issue-status-icon--open {
   color: #2563EB;
 }
 
-.task-status-card--in-progress,
-.task-status-icon--in-progress {
+.issue-status-card--in-progress,
+.issue-status-icon--in-progress {
   color: #F39C12;
 }
 
-.task-status-card--pending-approval,
-.task-status-icon--pending-approval {
+.issue-status-card--pending-approval,
+.issue-status-icon--pending-approval {
   color: #273c75;
 }
 
-.task-status-card--approved,
-.task-status-icon--approved {
+.issue-status-card--approved,
+.issue-status-icon--approved {
   color: #44bd32;
 }
 
-.task-status-card--rejected,
-.task-status-icon--rejected {
+.issue-status-card--rejected,
+.issue-status-icon--rejected {
   color: #e84118;
 }
 
-.task-status-card--completed,
-.task-status-icon--completed {
+.issue-status-card--completed,
+.issue-status-icon--completed {
   color: #0feb42;
 }
 
-.task-status-card--closed,
-.task-status-icon--closed {
+.issue-status-card--closed,
+.issue-status-icon--closed {
   color: #7F8C8D;
 }
 
-.task-status-card--cancelled,
-.task-status-icon--cancelled {
+.issue-status-card--cancelled,
+.issue-status-icon--cancelled {
   color: #f10a1d;
 }
 
 /* Priority Card Colors */
-.task-status-card--priority-low,
-.task-status-icon--priority-low {
+.issue-status-card--issue-priority-low,
+.issue-status-icon--issue-priority-low {
   color: #10B981;
 }
 
-.task-status-card--priority-medium,
-.task-status-icon--priority-medium {
+.issue-status-card--issue-priority-medium,
+.issue-status-icon--issue-priority-medium {
   color: #F6B545;
 }
 
-.task-status-card--priority-high,
-.task-status-icon--priority-high {
+.issue-status-card--issue-priority-high,
+.issue-status-icon--issue-priority-high {
   color: #e84118;
 }
 
-.task-status-card--priority-critical,
-.task-status-icon--priority-critical {
+.issue-status-card--issue-priority-critical,
+.issue-status-icon--issue-priority-critical {
   color: #f10a1d;
 }
 
-.task-status-label {
+.issue-status-label {
   font-size: 0.7rem;
   color: #576574;
   font-weight: 600;
   text-transform: uppercase;
 }
 
-.task-status-value {
+.issue-status-value {
   font-size: 0.9rem;
   font-weight: 800;
   color: #576574;
@@ -1359,13 +1359,13 @@ canvas[ref*="Canvas"]+div,
 }
 
 /* Completion & Mini Table */
-.task-completion-wrapper {
+.issue-completion-wrapper {
   display: flex;
   flex-direction: column;
   gap: 0.75rem;
 }
 
-.task-completion-bar {
+.issue-completion-bar {
   width: 100%;
   height: 0.6rem;
   background: var(--color-bg-secondary);
@@ -1373,51 +1373,51 @@ canvas[ref*="Canvas"]+div,
   overflow: hidden;
 }
 
-.task-completion-bar-fill {
+.issue-completion-bar-fill {
   height: 100%;
   background: #22c55e;
   border-radius: 999px;
 }
 
-.task-completion-stats {
+.issue-completion-stats {
   display: flex;
   justify-content: space-between;
   font-size: 0.85rem;
   color: var(--color-text-secondary);
 }
 
-.task-mini-table {
+.issue-mini-table {
   width: 100%;
   border-collapse: collapse;
   font-size: 0.85rem;
 }
 
-.task-mini-table th,
-.task-mini-table td {
+.issue-mini-table th,
+.issue-mini-table td {
   padding: 0.45rem 0.25rem;
   text-align: left;
 }
 
-.task-mini-table th {
+.issue-mini-table th {
   color: var(--color-text-secondary);
 }
 
-.task-mini-table tr:nth-child(even) {
+.issue-mini-table tr:nth-child(even) {
   background: var(--color-bg-secondary);
 }
 
 /* Time Tracking */
-.task-report-card--time-tracking {
+.issue-report-card--time-tracking {
   margin-top: 0.5rem;
   grid-column: 1 / -1;
   padding: 0.8rem 1rem;
 }
 
-.task-report-card--time-tracking .task-report-card-header {
+.issue-report-card--time-tracking .issue-report-card-header {
   margin-bottom: 0.4rem;
 }
 
-.task-report-card--time-tracking .task-card-footer-text {
+.issue-report-card--time-tracking .issue-card-footer-text {
   font-size: 0.8rem;
 }
 
@@ -1425,7 +1425,7 @@ canvas[ref*="Canvas"]+div,
    TEAM PERFORMANCE COMPONENT
    ======================================== */
 
-.task-report-card--team-performance {
+.issue-report-card--team-performance {
   grid-column: 1 / -1;
   width: 98%;
   margin: auto;
@@ -1437,30 +1437,30 @@ canvas[ref*="Canvas"]+div,
   box-sizing: border-box;
 }
 
-.task-report-card-title-group {
+.issue-report-card-title-group {
   display: flex;
   align-items: center;
   gap: 0.75rem;
 }
 
-.task-report-card-icon {
+.issue-report-card-icon {
   font-size: 1.3rem;
 }
 
-.task-team-header-actions {
+.issue-team-header-actions {
   display: flex;
   align-items: center;
   gap: 1.5rem;
 }
 
-.task-team-search-wrapper {
+.issue-team-search-wrapper {
   position: relative;
   display: flex;
   align-items: center;
   min-width: 280px;
 }
 
-.task-team-search-icon {
+.issue-team-search-icon {
   position: absolute;
   left: 12px;
   font-size: 0.9rem;
@@ -1469,7 +1469,7 @@ canvas[ref*="Canvas"]+div,
   z-index: 2;
 }
 
-.task-team-search-input {
+.issue-team-search-input {
   width: 100%;
   padding: 0.5rem 1rem 0.5rem 2.2rem;
   border-radius: 999px;
@@ -1480,18 +1480,18 @@ canvas[ref*="Canvas"]+div,
   transition: all 0.2s ease;
 }
 
-.task-team-search-input:focus {
+.issue-team-search-input:focus {
   outline: none;
   border-color: #3b82f6;
   background-color: #ffffff;
   box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
 }
 
-.task-team-search-input::placeholder {
+.issue-team-search-input::placeholder {
   color: #94a3b8;
 }
 
-.task-team-empty-search {
+.issue-team-empty-search {
   grid-column: 1 / -1;
   padding: 3rem;
   text-align: center;
@@ -1503,7 +1503,7 @@ canvas[ref*="Canvas"]+div,
   font-weight: 500;
 }
 
-.task-team-active-badge {
+.issue-team-active-badge {
   font-size: 0.75rem;
   color: #ffffff;
   background: #30AEE3;
@@ -1513,7 +1513,7 @@ canvas[ref*="Canvas"]+div,
 }
 
 /* Team Summary */
-.task-team-summary {
+.issue-team-summary {
   margin-top: 0.75rem;
   background: linear-gradient(135deg, #216d8e, #30AEE3);
   color: #1e293b;
@@ -1526,19 +1526,19 @@ canvas[ref*="Canvas"]+div,
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.03);
 }
 
-.task-team-summary-item {
+.issue-team-summary-item {
   text-align: center;
   display: flex;
   flex-direction: column;
   gap: 0.5rem;
 }
 
-.task-team-summary-item:hover {
+.issue-team-summary-item:hover {
   transform: translateY(-2px);
   box-shadow: 0 8px 18px rgba(15, 23, 42, 0.08);
 }
 
-.stat-icon {
+.issue-stat-icon {
   font-size: 1.75rem;
   display: flex;
   align-items: center;
@@ -1546,7 +1546,7 @@ canvas[ref*="Canvas"]+div,
   margin: 0 auto 12px;
 }
 
-.task-team-summary-value {
+.issue-team-summary-value {
   font-size: 1.5rem;
   font-weight: 800;
   color: #222f3e;
@@ -1558,7 +1558,7 @@ canvas[ref*="Canvas"]+div,
   border-radius: 12px;
 }
 
-.task-team-summary-label {
+.issue-team-summary-label {
   font-size: 0.75rem;
   color: #485460;
   font-weight: 800;
@@ -1568,14 +1568,14 @@ canvas[ref*="Canvas"]+div,
 }
 
 /* Team Grid */
-.task-team-grid {
+.issue-team-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
   gap: 1.25rem;
   margin-top: 1rem;
 }
 
-.task-team-member-card {
+.issue-team-member-card {
   background: #ffffff;
   border: 1px solid #f1f5f9;
   border-radius: 1rem;
@@ -1584,20 +1584,20 @@ canvas[ref*="Canvas"]+div,
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.02);
 }
 
-.task-team-member-card:hover {
+.issue-team-member-card:hover {
   transform: translateY(-3px);
   box-shadow: 0 10px 25px rgba(15, 23, 42, 0.08);
   border-color: #30AEE3;
 }
 
-.task-team-member-header {
+.issue-team-member-header {
   display: flex;
   align-items: center;
   gap: 1rem;
   margin-bottom: 1rem;
 }
 
-.task-team-member-avatar {
+.issue-team-member-avatar {
   width: 40px;
   height: 40px;
   color: #30AEE3;
@@ -1608,32 +1608,32 @@ canvas[ref*="Canvas"]+div,
   font-size: 1.1rem;
 }
 
-.task-team-member-info {
+.issue-team-member-info {
   display: flex;
   flex-direction: column;
 }
 
-.task-team-member-name {
+.issue-team-member-name {
   font-weight: 600;
   color: #1e293b;
   font-size: 0.9rem;
 }
 
-.task-team-member-role {
+.issue-team-member-role {
   margin-top: 5px;
   font-size: 0.65rem;
   color: #94a3b8;
   font-weight: 600;
 }
 
-.task-team-member-stats {
+.issue-team-member-stats {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(80px, 1fr));
   gap: 0.5rem;
   margin-bottom: 1rem;
 }
 
-.task-team-stat-item {
+.issue-team-stat-item {
   display: flex;
   flex-direction: column;
   background-color: #f8fafc;
@@ -1645,37 +1645,37 @@ canvas[ref*="Canvas"]+div,
   border: 1px solid #e2e8f0;
 }
 
-.task-team-stat-item--total .task-team-stat-value {
+.issue-team-stat-item--total .issue-team-stat-value {
   color: #3B82F6;
 }
 
-.task-team-stat-item--in-progress .task-team-stat-value {
+.issue-team-stat-item--in-progress .issue-team-stat-value {
   color: #d97706;
 }
 
-.task-team-stat-item--completed .task-team-stat-value {
+.issue-team-stat-item--completed .issue-team-stat-value {
   color: #059669;
 }
 
-.task-team-stat-item--overdue .task-team-stat-value {
+.issue-team-stat-item--overdue .issue-team-stat-value {
   color: #ef4444;
 }
 
-.task-team-stat-item--rate {
+.issue-team-stat-item--rate {
   background-color: #eff6ff;
   border-color: #bfdbfe;
 }
 
-.task-team-stat-item--rate .task-team-stat-value {
+.issue-team-stat-item--rate .issue-team-stat-value {
   color: #2563eb;
 }
 
-.task-team-stat-value {
+.issue-team-stat-value {
   font-weight: 800;
   font-size: 1rem;
 }
 
-.task-team-stat-label {
+.issue-team-stat-label {
   font-size: 0.75rem;
   color: #94a3b8;
   font-weight: 600;
@@ -1683,11 +1683,11 @@ canvas[ref*="Canvas"]+div,
 }
 
 /* Member Progress */
-.task-team-member-progress-group {
+.issue-team-member-progress-group {
   margin-bottom: 1rem;
 }
 
-.task-team-member-progress-label {
+.issue-team-member-progress-label {
   display: flex;
   justify-content: space-between;
   font-size: 0.75rem;
@@ -1696,7 +1696,7 @@ canvas[ref*="Canvas"]+div,
   margin-bottom: 0.5rem;
 }
 
-.task-team-member-progress-container {
+.issue-team-member-progress-container {
   width: 100%;
   height: 8px;
   background: #f1f5f9;
@@ -1704,7 +1704,7 @@ canvas[ref*="Canvas"]+div,
   overflow: hidden;
 }
 
-.task-team-member-progress-bar {
+.issue-team-member-progress-bar {
   height: 100%;
   background: linear-gradient(90deg, #10b981, #34d399);
   border-radius: 999px;
@@ -1712,13 +1712,13 @@ canvas[ref*="Canvas"]+div,
 }
 
 /* Member Footer Actions */
-.task-team-member-footer-actions {
+.issue-team-member-footer-actions {
   display: grid;
   grid-template-columns: 1fr auto;
   gap: 0.75rem;
 }
 
-.task-team-view-details-btn {
+.issue-team-view-details-btn {
   background: #30AEE3;
   color: #ffffff;
   border: none;
@@ -1734,12 +1734,12 @@ canvas[ref*="Canvas"]+div,
   gap: 0.5rem;
 }
 
-.task-team-view-details-btn:hover {
+.issue-team-view-details-btn:hover {
   background: #30AEE3;
   box-shadow: 0 4px 12px rgba(99, 102, 241, 0.3);
 }
 
-.task-team-message-btn {
+.issue-team-message-btn {
   background: #ffffff;
   color: #1e293b;
   border: 1px solid #e2e8f0;
@@ -1751,7 +1751,7 @@ canvas[ref*="Canvas"]+div,
   transition: all 0.2s ease;
 }
 
-.task-team-message-btn:hover {
+.issue-team-message-btn:hover {
   background: #f8fafc;
   border-color: #cbd5e1;
 }
@@ -1760,7 +1760,7 @@ canvas[ref*="Canvas"]+div,
    TEAM MODAL STYLES
    ======================================== */
 
-.task-team-modal-overlay {
+.issue-team-modal-overlay {
   position: fixed;
   top: 0;
   left: 0;
@@ -1775,7 +1775,7 @@ canvas[ref*="Canvas"]+div,
   padding: 2rem;
 }
 
-.task-team-modal-content {
+.issue-team-modal-content {
   background: #ffffff;
   border-radius: 1.5rem;
   width: 100%;
@@ -1785,10 +1785,10 @@ canvas[ref*="Canvas"]+div,
   display: flex;
   flex-direction: column;
   box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
-  animation: modalFadeIn 0.3s ease-out;
+  animation: issue-report-modal-fade-in 0.3s ease-out;
 }
 
-@keyframes modalFadeIn {
+@keyframes issue-report-modal-fade-in {
   from {
     opacity: 0;
     transform: translateY(20px);
@@ -1800,7 +1800,7 @@ canvas[ref*="Canvas"]+div,
   }
 }
 
-.task-team-modal-header {
+.issue-team-modal-header {
   padding: 1.5rem 2rem;
   background: linear-gradient(135deg, #157eab, #30AEE3);
   display: flex;
@@ -1809,13 +1809,13 @@ canvas[ref*="Canvas"]+div,
   color: #ffffff;
 }
 
-.task-team-modal-header-left {
+.issue-team-modal-header-left {
   display: flex;
   align-items: center;
   gap: 1rem;
 }
 
-.task-team-modal-avatar {
+.issue-team-modal-avatar {
   width: 40px;
   height: 40px;
   background: rgba(255, 255, 255, 0.2);
@@ -1827,19 +1827,19 @@ canvas[ref*="Canvas"]+div,
   font-size: 1.2rem;
 }
 
-.task-team-modal-user-name {
+.issue-team-modal-user-name {
   margin: 0;
   font-size: 1.25rem;
   font-weight: 700;
 }
 
-.task-team-modal-user-role {
+.issue-team-modal-user-role {
   font-size: 0.8rem;
   opacity: 0.9;
   text-transform: capitalize;
 }
 
-.task-team-modal-close {
+.issue-team-modal-close {
   background: rgba(255, 255, 255, 0.2);
   border: none;
   color: #ffffff;
@@ -1854,18 +1854,18 @@ canvas[ref*="Canvas"]+div,
   transition: all 0.2s ease;
 }
 
-.task-team-modal-close:hover {
+.issue-team-modal-close:hover {
   background: rgba(255, 255, 255, 0.3);
   transform: rotate(90deg);
 }
 
-.task-team-modal-body {
+.issue-team-modal-body {
   padding: 2rem;
   overflow-y: auto;
   background: #f8fafc;
 }
 
-.task-team-modal-stats {
+.issue-team-modal-stats {
   display: grid;
   grid-template-columns: repeat(5, 1fr);
   gap: 1rem;
@@ -1876,61 +1876,61 @@ canvas[ref*="Canvas"]+div,
   border: 1px solid #e2e8f0;
 }
 
-.task-team-modal-stat-item {
+.issue-team-modal-stat-item {
   text-align: center;
 }
 
-.task-team-modal-stat-value {
+.issue-team-modal-stat-value {
   font-size: 1.5rem;
   font-weight: 700;
   color: #1e293b;
   margin-bottom: 0.25rem;
 }
 
-.task-team-modal-stat-value--completed {
+.issue-team-modal-stat-value--completed {
   color: #0feb42;
 }
 
-.task-team-modal-stat-value--in-progress {
+.issue-team-modal-stat-value--in-progress {
   color: #fccf3a;
 }
 
-.task-team-modal-stat-value--overdue {
+.issue-team-modal-stat-value--overdue {
   color: #ef4444;
 }
 
-.task-team-modal-stat-value--open {
+.issue-team-modal-stat-value--open {
   color: #077af5;
 }
 
-.task-team-modal-stat-value--approved {
+.issue-team-modal-stat-value--approved {
   color: #61C0AA;
 }
 
-.task-team-modal-stat-value--cancelled {
+.issue-team-modal-stat-value--cancelled {
   color: #f10a1d;
 }
 
-.task-team-modal-stat-value--pending-approval {
+.issue-team-modal-stat-value--pending-approval {
   color: #A281C7;
 }
 
-.task-team-modal-stat-value--closed {
+.issue-team-modal-stat-value--closed {
   color: #6b7280;
 }
 
-.task-team-modal-stat-value--rejected {
+.issue-team-modal-stat-value--rejected {
   color: #f10a1d;
 }
 
-.task-team-modal-stat-label {
+.issue-team-modal-stat-label {
   font-size: 0.7rem;
   color: #94a3b8;
   font-weight: 600;
   text-transform: uppercase;
 }
 
-.task-team-modal-section-title {
+.issue-team-modal-section-title {
   font-size: 1rem;
   font-weight: 700;
   color: #1e293b;
@@ -1940,13 +1940,13 @@ canvas[ref*="Canvas"]+div,
   gap: 0.5rem;
 }
 
-.task-team-modal-task-list {
+.issue-team-modal-issue-list {
   display: flex;
   flex-direction: column;
   gap: 1rem;
 }
 
-.task-team-modal-task-item {
+.issue-team-modal-issue-item {
   background: #ffffff;
   padding: 1.5rem;
   border-radius: 1rem;
@@ -1956,62 +1956,62 @@ canvas[ref*="Canvas"]+div,
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.02);
 }
 
-.task-team-modal-task-item:hover {
+.issue-team-modal-issue-item:hover {
   transform: translateX(5px);
   box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
   border-color: #cbd5e1;
 }
 
-.task-team-modal-task-item.status-completed {
+.issue-team-modal-issue-item.issue-status-completed {
   border-left-color: #0feb42;
 }
 
-.task-team-modal-task-item.status-in-progress {
+.issue-team-modal-issue-item.issue-status-in-progress {
   border-left-color: #fccf3a;
 }
 
-.task-team-modal-task-item.status-overdue {
+.issue-team-modal-issue-item.issue-status-overdue {
   border-left-color: #ef4444;
 }
 
-.task-team-modal-task-item.status-open {
+.issue-team-modal-issue-item.issue-status-open {
   border-left-color: #077af5;
 }
 
-.task-team-modal-task-item.status-approved {
+.issue-team-modal-issue-item.issue-status-approved {
   border-left-color: #61C0AA;
 }
 
-.task-team-modal-task-item.status-cancelled {
+.issue-team-modal-issue-item.issue-status-cancelled {
   border-left-color: #f10a1d;
 }
 
-.task-team-modal-task-item.status-pending-approval {
+.issue-team-modal-issue-item.issue-status-pending-approval {
   border-left-color: #A281C7;
 }
 
-.task-team-modal-task-item.status-closed {
+.issue-team-modal-issue-item.issue-status-closed {
   border-left-color: #6b7280;
 }
 
-.task-team-modal-task-item.status-rejected {
+.issue-team-modal-issue-item.issue-status-rejected {
   border-left-color: #f10a1d;
 }
 
-.task-team-modal-task-main {
+.issue-team-modal-issue-main {
   display: flex;
   justify-content: space-between;
   align-items: center;
   margin-bottom: 1rem;
 }
 
-.task-team-modal-task-title {
+.issue-team-modal-issue-title {
   font-weight: 700;
   color: #1e293b;
   font-size: 1.1rem;
 }
 
-.task-team-modal-task-status {
+.issue-team-modal-issue-status {
   font-size: 0.75rem;
   font-weight: 700;
   padding: 0.35rem 0.85rem;
@@ -2021,59 +2021,59 @@ canvas[ref*="Canvas"]+div,
   gap: 0.4rem;
 }
 
-.task-team-modal-task-status--completed {
+.issue-team-modal-issue-status--completed {
   background: #ecfdf5;
   color: #0feb42;
 }
 
-.task-team-modal-task-status--in-progress {
+.issue-team-modal-issue-status--in-progress {
   background: #fffbeb;
   color: #fccf3a;
 }
 
-.task-team-modal-task-status--overdue {
+.issue-team-modal-issue-status--overdue {
   background: #fef2f2;
   color: #ef4444;
 }
 
-.task-team-modal-task-status--open {
+.issue-team-modal-issue-status--open {
   background: #e6fffa;
   color: #077af5;
 }
 
-.task-team-modal-task-status--approved {
+.issue-team-modal-issue-status--approved {
   background: #e6fffa;
   color: #61C0AA;
 }
 
-.task-team-modal-task-status--cancelled {
+.issue-team-modal-issue-status--cancelled {
   background: #fef2f2;
   color: #f10a1d;
 }
 
-.task-team-modal-task-status--pending-approval {
+.issue-team-modal-issue-status--pending-approval {
   background: #fef2f2;
   color: #a281c7;
 }
 
-.task-team-modal-task-status--closed {
+.issue-team-modal-issue-status--closed {
   background: #fef2f2;
   color: #6b7280;
 }
 
-.task-team-modal-task-status--rejected {
+.issue-team-modal-issue-status--rejected {
   background: #fef2f2;
   color: #f10a1d;
 }
 
-.task-team-modal-task-details {
+.issue-team-modal-issue-details {
   display: flex;
   gap: 2rem;
   font-size: 0.8rem;
   color: #64748b;
 }
 
-.task-team-modal-task-detail-item span {
+.issue-team-modal-issue-detail-item span {
   font-weight: 600;
   padding: 4px 12px;
   border-radius: 20px;
@@ -2084,19 +2084,19 @@ canvas[ref*="Canvas"]+div,
   white-space: nowrap;
 }
 
-.priority-high {
+.issue-priority-high {
   color: #ffffff;
 }
 
-.priority-medium {
+.issue-priority-medium {
   color: #ffffff;
 }
 
-.priority-low {
+.issue-priority-low {
   color: #ffffff;
 }
 
-.task-team-modal-empty {
+.issue-team-modal-empty {
   text-align: center;
   padding: 3rem;
   color: #94a3b8;
@@ -2106,7 +2106,7 @@ canvas[ref*="Canvas"]+div,
   border: 1px dashed #e2e8f0;
 }
 
-.task-team-modal-loading {
+.issue-team-modal-loading {
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -2116,16 +2116,16 @@ canvas[ref*="Canvas"]+div,
   color: #64748b;
 }
 
-.task-loading-spinner {
+.issue-loading-spinner {
   width: 40px;
   height: 40px;
   border: 3px solid #f1f5f9;
   border-top: 3px solid #6366f1;
   border-radius: 50%;
-  animation: spin 1s linear infinite;
+  animation: issue-report-spin 1s linear infinite;
 }
 
-@keyframes spin {
+@keyframes issue-report-spin {
   0% {
     transform: rotate(0deg);
   }
@@ -2143,15 +2143,15 @@ canvas[ref*="Canvas"]+div,
    1440px+ - Large Desktop
    ======================================== */
 @media (min-width: 1440px) {
-  .task-dashboard-cards {
+  .issue-dashboard-cards {
     grid-template-columns: repeat(5, minmax(0, 1fr));
   }
 
-  .task-team-summary {
+  .issue-team-summary {
     grid-template-columns: repeat(6, 1fr);
   }
 
-  .task-team-grid {
+  .issue-team-grid {
     grid-template-columns: repeat(auto-fill, minmax(380px, 1fr));
   }
 }
@@ -2160,59 +2160,59 @@ canvas[ref*="Canvas"]+div,
    1280px - Medium Desktop
    ======================================== */
 @media (max-width: 1280px) {
-  .task-report-container {
+  .issue-report-container {
     max-width: 1200px;
     margin-top: 1.5rem;
     padding: 0.75rem;
   }
 
-  .task-dashboard-shell {
+  .issue-dashboard-shell {
     max-width: 1000px;
     padding: 1rem;
   }
 
-  .task-dashboard-header-top {
+  .issue-dashboard-header-top {
     gap: 1.5rem;
   }
 
-  .task-dashboard-cards {
+  .issue-dashboard-cards {
     grid-template-columns: repeat(5, minmax(0, 1fr));
     gap: 0.75rem;
   }
 
-  .task-stat-card {
+  .issue-stat-card {
     padding: 0.75rem 0.85rem;
     min-height: 85px;
   }
 
-  .task-stat-value {
+  .issue-stat-value {
     font-size: 1.2rem;
   }
 
-  .task-dashboard-main {
+  .issue-dashboard-main {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     column-gap: 1rem;
   }
 
-  .task-team-grid {
+  .issue-team-grid {
     grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
   }
 
-  .task-team-modal-stats {
+  .issue-team-modal-stats {
     grid-template-columns: repeat(5, 1fr);
     gap: 0.75rem;
     padding: 1.25rem;
   }
 
-  .task-team-modal-stat-value {
+  .issue-team-modal-stat-value {
     font-size: 1.3rem;
   }
 
-  .task-team-modal-stat-label {
+  .issue-team-modal-stat-label {
     font-size: 0.65rem;
   }
 
-  .task-team-modal-task-details {
+  .issue-team-modal-issue-details {
     gap: 1.5rem;
   }
 }
@@ -2221,11 +2221,11 @@ canvas[ref*="Canvas"]+div,
    1025px - 1439px - Small Desktop / Landscape Tablet
    ======================================== */
 @media (max-width: 1439px) and (min-width: 1025px) {
-  .task-dashboard-cards {
+  .issue-dashboard-cards {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 
-  .task-team-summary {
+  .issue-team-summary {
     grid-template-columns: repeat(4, 1fr);
   }
 }
@@ -2234,224 +2234,224 @@ canvas[ref*="Canvas"]+div,
    1024px - Tablet Landscape
    ======================================== */
 @media (max-width: 1024px) {
-  .task-report-container {
+  .issue-report-container {
     max-width: 100%;
     margin-top: 1rem;
     padding: 0.5rem;
   }
 
-  .task-dashboard-shell {
+  .issue-dashboard-shell {
     max-width: 100%;
     margin: 1rem auto 1.5rem;
     width: calc(100% - 1rem);
   }
 
-  .task-dashboard-header {
+  .issue-dashboard-header {
     padding: 0.875rem 1rem 1rem;
     gap: 1rem;
     width: 100%;
   }
 
-  .task-dashboard-header-top {
+  .issue-dashboard-header-top {
     flex-direction: column;
     align-items: flex-start;
     gap: 1rem;
   }
 
-  .task-dashboard-header-bottom {
+  .issue-dashboard-header-bottom {
     flex-direction: column;
     align-items: stretch;
   }
 
-  .task-dashboard-welcome-card {
+  .issue-dashboard-welcome-card {
     width: 100%;
   }
 
-  .task-dashboard-title {
+  .issue-dashboard-title {
     font-size: clamp(1.1rem, 4vw, 1.5rem);
   }
 
-  .task-dashboard-main {
+  .issue-dashboard-main {
     grid-template-columns: 1fr;
     gap: 1.25rem;
   }
 
-  .task-dashboard-column {
+  .issue-dashboard-column {
     gap: 1.25rem;
   }
 
-  .task-dashboard-cards {
+  .issue-dashboard-cards {
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 0.75rem;
     width: 100%;
   }
 
-  .task-stat-card {
+  .issue-stat-card {
     padding: 0.7rem 0.8rem;
     min-height: 80px;
   }
 
-  .task-stat-label {
+  .issue-stat-label {
     font-size: 0.7rem;
   }
 
-  .task-stat-value {
+  .issue-stat-value {
     font-size: 1.15rem;
   }
 
-  .task-dashboard-bottom-left {
+  .issue-dashboard-bottom-left {
     display: flex;
     flex-direction: column;
     gap: 1rem;
   }
 
-  .task-report-card {
+  .issue-report-card {
     padding: 1.125rem;
     width: 100%;
   }
 
-  .task-report-card--status-overview,
-  .task-report-card--priority-overview,
-  .task-report-card--task-progress,
-  .task-report-card--project-report,
-  .task-report-card--user-report,
-  .task-report-card--department-report {
+  .issue-report-card--issue-status-overview,
+  .issue-report-card--issue-priority-overview,
+  .issue-report-card--issue-progress,
+  .issue-report-card--project-report,
+  .issue-report-card--user-report,
+  .issue-report-card--department-report {
     min-height: 420px;
   }
 
-  .task-report-card-title {
+  .issue-report-card-title {
     font-size: 1.05rem;
   }
 
-  .task-status-grid,
-  .task-priority-grid {
+  .issue-status-grid,
+  .issue-priority-grid {
     grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 0.75rem;
   }
 
-  .task-status-card {
+  .issue-status-card {
     padding: 0.85rem;
   }
 
-  .task-status-value {
+  .issue-status-value {
     font-size: 1.2rem;
   }
 
-  .task-filter-group {
+  .issue-filter-group {
     flex: 1;
     min-width: 150px;
   }
 
-  .task-filter-select {
+  .issue-filter-select {
     width: 100%;
     font-size: 0.65rem;
   }
 
-  .task-team-summary {
+  .issue-team-summary {
     grid-template-columns: repeat(3, 1fr);
     gap: 0.875rem;
     padding: 1.25rem;
   }
 
-  .task-team-summary-value {
+  .issue-team-summary-value {
     font-size: 1.5rem;
     padding: 0.7rem;
   }
 
-  .task-team-grid {
+  .issue-team-grid {
     grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
     gap: 1rem;
   }
 
-  .task-team-member-card {
+  .issue-team-member-card {
     padding: 1.125rem;
   }
 
-  .task-team-member-header {
+  .issue-team-member-header {
     gap: 0.875rem;
     margin-bottom: 0.875rem;
   }
 
-  .task-team-member-avatar {
+  .issue-team-member-avatar {
     width: 38px;
     height: 38px;
     font-size: 1rem;
   }
 
-  .task-team-member-name {
+  .issue-team-member-name {
     font-size: 0.85rem;
   }
 
-  .task-team-member-role {
+  .issue-team-member-role {
     font-size: 0.6rem;
     margin-top: 4px;
   }
 
-  .task-team-member-stats {
+  .issue-team-member-stats {
     gap: 0.5rem;
     margin-bottom: 0.875rem;
   }
 
-  .task-team-stat-item {
+  .issue-team-stat-item {
     padding: 0.5rem;
     min-width: 70px;
   }
 
-  .task-team-stat-value {
+  .issue-team-stat-value {
     font-size: 0.95rem;
   }
 
-  .task-team-stat-label {
+  .issue-team-stat-label {
     font-size: 0.7rem;
   }
 
-  .task-team-member-progress-group {
+  .issue-team-member-progress-group {
     margin-bottom: 1rem;
   }
 
-  .task-team-member-progress-label {
+  .issue-team-member-progress-label {
     font-size: 0.7rem;
     margin-bottom: 0.4rem;
   }
 
-  .task-team-member-progress-container {
+  .issue-team-member-progress-container {
     height: 7px;
   }
 
-  .task-team-member-footer-actions {
+  .issue-team-member-footer-actions {
     gap: 0.625rem;
   }
 
-  .task-team-view-details-btn,
-  .task-team-message-btn {
+  .issue-team-view-details-btn,
+  .issue-team-message-btn {
     padding: 0.55rem 0.875rem;
     font-size: 0.75rem;
   }
 
-  .task-team-modal-overlay {
+  .issue-team-modal-overlay {
     padding: 1.5rem;
   }
 
-  .task-team-modal-content {
+  .issue-team-modal-content {
     max-width: 95vw;
     max-height: 90vh;
   }
 
-  .task-team-modal-stats {
+  .issue-team-modal-stats {
     grid-template-columns: repeat(5, 1fr);
     gap: 0.75rem;
     padding: 1.25rem;
   }
 
-  .task-team-modal-stat-value {
+  .issue-team-modal-stat-value {
     font-size: 1.3rem;
   }
 
-  .task-team-modal-stat-label {
+  .issue-team-modal-stat-label {
     font-size: 0.65rem;
   }
 
-  .task-team-modal-task-details {
+  .issue-team-modal-issue-details {
     gap: 1.5rem;
   }
 }
@@ -2460,11 +2460,11 @@ canvas[ref*="Canvas"]+div,
    769px - 1024px - Small Tablet Landscape
    ======================================== */
 @media (max-width: 1024px) and (min-width: 769px) {
-  .task-dashboard-cards {
+  .issue-dashboard-cards {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 
-  .task-team-summary {
+  .issue-team-summary {
     grid-template-columns: repeat(3, 1fr);
   }
 }
@@ -2473,7 +2473,7 @@ canvas[ref*="Canvas"]+div,
    768px - Tablet Portrait
    ======================================== */
 @media (max-width: 768px) {
-  .task-report-container {
+  .issue-report-container {
     margin-top: 0.75rem;
     padding: 0.5rem;
     border-radius: var(--border-radius-md);
@@ -2481,149 +2481,149 @@ canvas[ref*="Canvas"]+div,
 
  
 
-  .task-dashboard-shell {
+  .issue-dashboard-shell {
     margin: 0.75rem auto 1rem;
     border-radius: 0.875rem;
     width: calc(100% - 0.75rem);
   }
 
-  .task-dashboard-layout {
+  .issue-dashboard-layout {
     gap: 1rem;
     padding-top: 0.75rem;
   }
 
-  .task-dashboard-header {
+  .issue-dashboard-header {
     padding: 0.75rem 0.875rem 0.875rem;
     gap: 1rem;
   }
 
-  .task-dashboard-header-bar {
+  .issue-dashboard-header-bar {
     font-size: 0.8rem;
   }
 
-  .task-dashboard-header-bar-time {
+  .issue-dashboard-header-bar-time {
     font-size: 0.75rem;
   }
 
-  .task-dashboard-title {
+  .issue-dashboard-title {
     font-size: 1.2rem;
   }
 
-  .task-dashboard-subtitle {
+  .issue-dashboard-subtitle {
     font-size: 0.85rem;
   }
 
-  .task-dashboard-tags {
+  .issue-dashboard-tags {
     gap: 0.4rem;
   }
 
-  .task-badge {
+  .issue-badge {
     padding: 0.2rem 0.5rem;
     font-size: 0.7rem;
   }
 
-  .task-dashboard-cards {
+  .issue-dashboard-cards {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 0.625rem;
   }
 
-  .task-stat-card {
+  .issue-stat-card {
     padding: 0.65rem 0.7rem;
     min-height: 75px;
     border-radius: 0.625rem;
   }
 
-  .task-stat-label {
+  .issue-stat-label {
     font-size: 0.65rem;
   }
 
-  .task-stat-value {
+  .issue-stat-value {
     font-size: 1.05rem;
   }
 
-  .task-dashboard-actions {
+  .issue-dashboard-actions {
     flex-direction: column;
     align-items: stretch;
     gap: 0.75rem;
   }
 
-  .task-dashboard-links {
+  .issue-dashboard-links {
     justify-content: flex-start;
     flex-wrap: wrap;
   }
 
-  .task-dashboard-filters {
+  .issue-dashboard-filters {
     display: flex;
     flex-wrap: wrap;
     gap: 0.5rem;
     justify-content: space-between;
   }
 
-  .task-filter-group {
+  .issue-filter-group {
     flex: 1;
     min-width: 140px;
   }
 
-  .task-filter-label {
+  .issue-filter-label {
     font-size: 0.6rem;
   }
 
-  .task-filter-select {
+  .issue-filter-select {
     font-size: 0.6rem;
     padding: 0.4rem 0.5rem;
     width: 100%;
     min-width: unset;
   }
 
-  .task-filter-toggle-btn {
+  .issue-filter-toggle-btn {
     font-size: 0.65rem;
     padding: 0.4rem 0.5rem;
   }
 
-  .task-dashboard-duration {
+  .issue-dashboard-duration {
     width: 100%;
     justify-content: flex-start;
   }
 
-  .task-duration-pill {
+  .issue-duration-pill {
     font-size: 0.75rem;
     padding: 0.25rem 0.75rem;
   }
 
-  .task-dashboard-main {
+  .issue-dashboard-main {
     grid-template-columns: 1fr;
     gap: 1rem;
   }
 
-  .task-dashboard-column {
+  .issue-dashboard-column {
     gap: 1rem;
   }
 
-  .task-dashboard-bottom-left {
+  .issue-dashboard-bottom-left {
     display: flex;
     flex-direction: column;
     gap: 1rem;
   }
 
-  .task-dashboard-bottom-left .task-report-card--project-report {
+  .issue-dashboard-bottom-left .issue-report-card--project-report {
     grid-column: auto;
   }
 
-  .task-report-card {
+  .issue-report-card {
     padding: 1rem;
     border-radius: 0.875rem;
   }
 
-  .task-report-card--status-overview,
-  .task-report-card--priority-overview,
-  .task-report-card--task-progress,
-  .task-report-card--project-report,
-  .task-report-card--user-report,
-  .task-report-card--department-report {
+  .issue-report-card--issue-status-overview,
+  .issue-report-card--issue-priority-overview,
+  .issue-report-card--issue-progress,
+  .issue-report-card--project-report,
+  .issue-report-card--user-report,
+  .issue-report-card--department-report {
     min-height: auto;
   }
 
-  .task-report-card-header {
+  .issue-report-card-header {
     margin-bottom: 0.625rem;
     /* flex-direction: column; */
     align-items: flex-start;
@@ -2631,22 +2631,22 @@ canvas[ref*="Canvas"]+div,
     padding: 1rem;
   }
 
-  .task-report-header-left {
+  .issue-report-header-left {
     /* flex-direction: column; */
     align-items: flex-start;
     gap: 0.75rem;
   }
 
-  .task-report-header-right {
+  .issue-report-header-right {
     width: 100%;
     justify-content: space-between;
   }
 
-  .task-report-filter-inline {
+  .issue-report-filter-inline {
     flex: 1;
   }
 
-  .task-report-card-title {
+  .issue-report-card-title {
     font-size: 1rem;
     display: -webkit-box;
     line-clamp: 2;
@@ -2654,93 +2654,93 @@ canvas[ref*="Canvas"]+div,
     -webkit-box-orient: vertical;
   }
 
-  .task-report-header-right {
+  .issue-report-header-right {
     display: none;
   }
   
-  .task-report-header-right--visible {
+  .issue-report-header-right--visible {
     display: flex;
     align-items: center;
     gap: 0.75rem;
   }
   
-  .task-report-header-menu-button {
+  .issue-report-header-menu-button {
     display: flex;
   }
 
-  .task-report-card-chip {
+  .issue-report-card-chip {
     font-size: 0.7rem;
     padding: 0.2rem 0.6rem;
   }
 
-  .task-status-grid,
-  .task-priority-grid {
+  .issue-status-grid,
+  .issue-priority-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 0.625rem;
     padding: 0 1rem 1rem;
   }
 
-  .task-status-card {
+  .issue-status-card {
     padding: 0.75rem;
     border-radius: 0.625rem;
     min-height: 85px;
   }
 
-  .task-status-label {
+  .issue-status-label {
     font-size: 0.72rem;
   }
 
-  .task-status-value {
+  .issue-status-value {
     font-size: 1.1rem;
   }
 
-  .task-report-card-chart {
+  .issue-report-card-chart {
     min-height: 300px !important;
   }
 
-  .task-report-card-chart--wide {
+  .issue-report-card-chart--wide {
     padding: 16px 12px;
     min-height: 500px;
   }
 
   /* Keep legends visible but compact on small screens */
-  .task-progress-legend--user-report,
-  .task-progress-legend--department-report,
-  .task-progress-legend--project-report {
+  .issue-progress-legend--user-report,
+  .issue-progress-legend--department-report,
+  .issue-progress-legend--project-report {
     padding: 0.5rem !important;
     gap: 0.3rem !important;
     font-size: 0.65rem !important;
   }
   
-  .task-progress-legend-item--user-report,
-  .task-progress-legend-item--department-report,
-  .task-progress-legend-item--project-report {
+  .issue-progress-legend-item--user-report,
+  .issue-progress-legend-item--department-report,
+  .issue-progress-legend-item--project-report {
     font-size: 0.65rem !important;
     padding: 0.25rem 0.35rem !important;
   }
 
   /* Scale down text for reports on small screens */
-  .task-report-card-title {
+  .issue-report-card-title {
     font-size: 0.95rem;
   }
 
-  .task-report-card-subtitle {
+  .issue-report-card-subtitle {
     font-size: 0.75rem;
   }
 
   /* Center donut chart on mobile */
-  .task-report-card--task-progress .task-report-card-chart {
+  .issue-report-card--issue-progress .issue-report-card-chart {
     justify-content: center;
     flex-direction: column;
     gap: 0.75rem;
   }
 
-  .task-report-card--task-progress .task-report-card-chart canvas {
+  .issue-report-card--issue-progress .issue-report-card-chart canvas {
     max-width: 250px !important;
   }
 
   /* Fix filter popover on small screens */
-  .task-filter-popover {
+  .issue-filter-popover {
     position: fixed;
     top: 50%;
     left: 50%;
@@ -2750,10 +2750,10 @@ canvas[ref*="Canvas"]+div,
     right: auto;
     margin: 0;
     padding: 0;
-    animation-name: popoverFadeInCentered;
+    animation-name: issue-report-popover-fade-in-centered;
   }
 
-@keyframes popoverFadeInCentered {
+@keyframes issue-report-popover-fade-in-centered {
   from {
     opacity: 0;
     transform: translate(-50%, -50%) translateY(-10px);
@@ -2764,219 +2764,219 @@ canvas[ref*="Canvas"]+div,
   }
 }
 
-  .task-progress-legend--task-progress,
-  .task-progress-legend--user-report,
-  .task-progress-legend--department-report {
+  .issue-progress-legend--issue-progress,
+  .issue-progress-legend--user-report,
+  .issue-progress-legend--department-report {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 0.5rem;
     margin-top: 0.875rem;
   }
 
-  .task-progress-legend-item--task-progress,
-  .task-progress-legend-item--user-report,
-  .task-progress-legend-item--department-report {
+  .issue-progress-legend-item--issue-progress,
+  .issue-progress-legend-item--user-report,
+  .issue-progress-legend-item--department-report {
     font-size: 0.7rem;
   }
 
-  .task-progress-dot {
+  .issue-progress-dot {
     width: 8px;
     height: 8px;
   }
 
-  .task-progress-legend-label--task-progress,
-  .task-progress-legend-label--user-report,
-  .task-progress-legend-label--department-report {
+  .issue-progress-legend-label--issue-progress,
+  .issue-progress-legend-label--user-report,
+  .issue-progress-legend-label--department-report {
     font-size: 0.7rem;
   }
 
-  .task-report-card--team-performance {
+  .issue-report-card--team-performance {
     padding: 1rem;
   }
 
-  .task-report-card-title-group {
+  .issue-report-card-title-group {
     gap: 0.5rem;
   }
 
-  .task-report-card-icon {
+  .issue-report-card-icon {
     font-size: 1.1rem;
   }
 
-  .task-team-header-actions {
+  .issue-team-header-actions {
     gap: 1rem;
     width: 100%;
     justify-content: space-between;
   }
 
-  .task-team-summary {
+  .issue-team-summary {
     grid-template-columns: repeat(2, 1fr);
     gap: 0.75rem;
     padding: 1rem;
     margin-top: 0.875rem;
   }
 
-  .task-team-summary-item {
+  .issue-team-summary-item {
     gap: 0.375rem;
   }
 
-  .stat-icon {
+  .issue-stat-icon {
     font-size: 1.75rem;
     margin-bottom: 12px;
   }
 
-  .task-team-summary-value {
+  .issue-team-summary-value {
     font-size: 1.3rem;
     padding: 0.6rem;
   }
 
-  .task-team-summary-label {
+  .issue-team-summary-label {
     font-size: 0.7rem;
     margin-top: 0.75rem;
   }
 
-  .task-team-grid {
+  .issue-team-grid {
     grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
     gap: 1rem;
     margin-top: 0.875rem;
   }
 
-  .task-team-member-card {
+  .issue-team-member-card {
     padding: 1rem;
     border-radius: 0.875rem;
   }
 
-  .task-team-member-header {
+  .issue-team-member-header {
     gap: 0.875rem;
     margin-bottom: 0.875rem;
   }
 
-  .task-team-member-avatar {
+  .issue-team-member-avatar {
     width: 36px;
     height: 36px;
     font-size: 1rem;
   }
 
-  .task-team-member-name {
+  .issue-team-member-name {
     font-size: 0.85rem;
   }
 
-  .task-team-member-role {
+  .issue-team-member-role {
     font-size: 0.62rem;
     margin-top: 4px;
   }
 
-  .task-team-member-stats {
+  .issue-team-member-stats {
     grid-template-columns: repeat(2, 1fr);
     gap: 0.5rem;
     margin-bottom: 0.875rem;
   }
 
-  .task-team-stat-item {
+  .issue-team-stat-item {
     padding: 0.5rem 0.4rem;
     min-width: 70px;
   }
 
-  .task-team-stat-value {
+  .issue-team-stat-value {
     font-size: 0.95rem;
   }
 
-  .task-team-stat-label {
+  .issue-team-stat-label {
     font-size: 0.68rem;
   }
 
-  .task-team-member-progress-group {
+  .issue-team-member-progress-group {
     margin-bottom: 1rem;
   }
 
-  .task-team-member-progress-label {
+  .issue-team-member-progress-label {
     font-size: 0.7rem;
     margin-bottom: 0.4rem;
   }
 
-  .task-team-member-progress-container {
+  .issue-team-member-progress-container {
     height: 7px;
   }
 
-  .task-team-member-footer-actions {
+  .issue-team-member-footer-actions {
     grid-template-columns: 1fr;
     gap: 0.5rem;
   }
 
-  .task-team-view-details-btn,
-  .task-team-message-btn {
+  .issue-team-view-details-btn,
+  .issue-team-message-btn {
     padding: 0.55rem 0.85rem;
     font-size: 0.75rem;
     width: 100%;
   }
 
-  .task-team-modal-overlay {
+  .issue-team-modal-overlay {
     padding: 1rem;
   }
 
-  .task-team-modal-content {
+  .issue-team-modal-content {
     max-width: 100%;
     max-height: 95vh;
     border-radius: 1.25rem;
   }
 
-  .task-team-modal-header {
+  .issue-team-modal-header {
     padding: 1.25rem 1.5rem;
   }
 
-  .task-team-modal-body {
+  .issue-team-modal-body {
     padding: 1.5rem;
   }
 
-  .task-team-modal-stats {
+  .issue-team-modal-stats {
     grid-template-columns: repeat(5, 1fr);
     gap: 0.5rem;
     padding: 1rem;
   }
 
-  .task-team-modal-stat-item {
+  .issue-team-modal-stat-item {
     padding: 0.5rem 0.25rem;
   }
 
-  .task-team-modal-stat-value {
+  .issue-team-modal-stat-value {
     font-size: 1.1rem;
   }
 
-  .task-team-modal-stat-label {
+  .issue-team-modal-stat-label {
     font-size: 0.6rem;
   }
 
-  .task-team-modal-section-title {
+  .issue-team-modal-section-title {
     font-size: 0.9rem;
   }
 
-  .task-team-modal-task-item {
+  .issue-team-modal-issue-item {
     padding: 1.25rem;
   }
 
-  .task-team-modal-task-title {
+  .issue-team-modal-issue-title {
     font-size: 1rem;
   }
 
-  .task-team-modal-task-status {
+  .issue-team-modal-issue-status {
     font-size: 0.7rem;
     padding: 0.3rem 0.75rem;
   }
 
-  .task-team-modal-task-details {
+  .issue-team-modal-issue-details {
     gap: 1.25rem;
     font-size: 0.75rem;
   }
 
-  .task-team-modal-task-detail-item {
+  .issue-team-modal-issue-detail-item {
     font-size: 0.75rem;
   }
 
-  .task-team-modal-task-detail-item span {
+  .issue-team-modal-issue-detail-item span {
     padding: 4px 12px;
     font-size: 0.7rem;
   }
 
-  .task-filter-popover {
+  .issue-filter-popover {
     position: fixed;
     top: 50%;
     left: 50%;
@@ -2986,10 +2986,10 @@ canvas[ref*="Canvas"]+div,
     right: auto;
     margin: 0;
     padding: 0;
-    animation-name: popoverFadeInCentered;
+    animation-name: issue-report-popover-fade-in-centered;
   }
 
-@keyframes popoverFadeInCentered {
+@keyframes issue-report-popover-fade-in-centered {
   from {
     opacity: 0;
     transform: translate(-50%, -50%) translateY(-10px);
@@ -3000,11 +3000,11 @@ canvas[ref*="Canvas"]+div,
   }
 }
 
-  .task-filter-popover-body {
+  .issue-filter-popover-body {
     max-height: 60vh;
   }
 
-  .task-filter-button-text {
+  .issue-filter-button-text {
     display: none;
   }
 }
@@ -3013,7 +3013,7 @@ canvas[ref*="Canvas"]+div,
    641px - 768px - Large Mobile / Small Tablet
    ======================================== */
 @media (max-width: 768px) and (min-width: 641px) {
-  .task-team-summary {
+  .issue-team-summary {
     grid-template-columns: repeat(2, 1fr);
   }
 }
@@ -3022,93 +3022,93 @@ canvas[ref*="Canvas"]+div,
    640px - Mobile Landscape
    ======================================== */
 @media (max-width: 640px) {
-  .task-report-container {
+  .issue-report-container {
     margin-top: 0.5rem;
     padding: 0.375rem;
   }
 
-  .task-dashboard-shell {
+  .issue-dashboard-shell {
     margin: 0.5rem auto 0.75rem;
     border-radius: 0.75rem;
     width: calc(100% - 0.5rem);
   }
 
-  .task-dashboard-layout {
+  .issue-dashboard-layout {
     gap: 0.75rem;
     padding-top: 0.5rem;
   }
 
-  .task-dashboard-header {
+  .issue-dashboard-header {
     padding: 0.625rem 0.75rem 0.75rem;
     gap: 0.875rem;
   }
 
-  .task-dashboard-header-bar {
+  .issue-dashboard-header-bar {
     flex-direction: column;
     align-items: flex-start;
     gap: 0.5rem;
     font-size: 0.75rem;
   }
 
-  .task-dashboard-header-bar-time {
+  .issue-dashboard-header-bar-time {
     font-size: 0.7rem;
   }
 
-  .task-dashboard-welcome-card {
+  .issue-dashboard-welcome-card {
     padding: 0.75rem 0.875rem;
   }
 
-  .task-dashboard-title {
+  .issue-dashboard-title {
     font-size: 1.1rem;
   }
 
-  .task-dashboard-cards {
+  .issue-dashboard-cards {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 0.5rem;
     min-width: 100%;
   }
 
-  .task-stat-card {
+  .issue-stat-card {
     padding: 0.6rem 0.65rem;
     min-height: 70px;
     border-radius: 0.5rem;
   }
 
-  .task-stat-label {
+  .issue-stat-label {
     font-size: 0.65rem;
   }
 
-  .task-stat-value {
+  .issue-stat-value {
     font-size: 0.95rem;
   }
 
-  .task-filter-group {
+  .issue-filter-group {
     flex: 1 1 calc(50% - 0.375rem);
     min-width: 120px;
   }
 
-  .task-filter-select {
+  .issue-filter-select {
     font-size: 0.6rem;
     padding: 0.35rem 0.45rem;
     width: 100%;
   }
 
-  .task-filter-toggle-btn {
+  .issue-filter-toggle-btn {
     font-size: 0.65rem;
     padding: 0.4rem 0.5rem;
     width: 100%;
   }
 
-  .task-report-card {
+  .issue-report-card {
     padding: 0.875rem;
     border-radius: 0.75rem;
   }
 
-  .task-report-card-header {
+  .issue-report-card-header {
     padding: 0.75rem;
   }
 
-  .task-report-card-title {
+  .issue-report-card-title {
     font-size: 0.95rem;
     display: -webkit-box;
     line-clamp: 2;
@@ -3116,262 +3116,262 @@ canvas[ref*="Canvas"]+div,
     -webkit-box-orient: vertical;
   }
 
-  .task-status-grid,
-  .task-priority-grid {
+  .issue-status-grid,
+  .issue-priority-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 0.5rem;
   }
 
-  .task-status-card {
+  .issue-status-card {
     padding: 0.65rem;
     border-radius: 0.5rem;
   }
 
-  .task-status-label {
+  .issue-status-label {
     font-size: 0.68rem;
   }
 
-  .task-status-value {
+  .issue-status-value {
     font-size: 1rem;
   }
 
-  .task-report-card-chart {
+  .issue-report-card-chart {
     min-height: 280px !important;
   }
 
-  .task-report-card-chart--wide {
+  .issue-report-card-chart--wide {
     padding: 0.75rem;
     min-height: 400px;
   }
 
-  .task-progress-legend--task-progress,
-  .task-progress-legend--user-report,
-  .task-progress-legend--department-report {
+  .issue-progress-legend--issue-progress,
+  .issue-progress-legend--user-report,
+  .issue-progress-legend--department-report {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 0.4rem;
   }
 
-  .task-progress-legend-item--task-progress {
+  .issue-progress-legend-item--issue-progress {
     grid-template-columns: repeat(1, minmax(0, 1fr));
     gap: 0.4rem;
   }
 
-  .task-progress-legend-item--task-progress,
-  .task-progress-legend-item--user-report,
-  .task-progress-legend-item--department-report {
+  .issue-progress-legend-item--issue-progress,
+  .issue-progress-legend-item--user-report,
+  .issue-progress-legend-item--department-report {
     font-size: 0.7rem;
   }
 
-  .task-progress-legend-label--task-progress,
-  .task-progress-legend-label--user-report,
-  .task-progress-legend-label--department-report {
+  .issue-progress-legend-label--issue-progress,
+  .issue-progress-legend-label--user-report,
+  .issue-progress-legend-label--department-report {
     font-size: 0.68rem;
   }
 
-  .task-team-summary {
+  .issue-team-summary {
     grid-template-columns: repeat(2, 1fr);
     gap: 0.625rem;
     padding: 0.875rem;
   }
 
-  .stat-icon {
+  .issue-stat-icon {
     font-size: 1.75rem;
     margin-bottom: 10px;
   }
-.task-report-card--task-progress .task-report-card-chart {
+.issue-report-card--issue-progress .issue-report-card-chart {
     flex-direction: column;
   }
 
-  .task-team-summary-value {
+  .issue-team-summary-value {
     font-size: 1.15rem;
     padding: 0.5rem;
   }
 
-  .task-team-summary-label {
+  .issue-team-summary-label {
     font-size: 0.65rem;
     margin-top: 0.625rem;
   }
 
-  .task-team-grid {
+  .issue-team-grid {
     grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
     gap: 0.75rem;
   }
 
-  .task-team-member-card {
+  .issue-team-member-card {
     padding: 0.875rem;
     border-radius: 0.75rem;
   }
 
-  .task-team-member-card:hover {
+  .issue-team-member-card:hover {
     transform: translateY(-2px);
   }
 
-  .task-team-member-header {
+  .issue-team-member-header {
     gap: 0.625rem;
     margin-bottom: 0.625rem;
   }
 
-  .task-team-member-avatar {
+  .issue-team-member-avatar {
     width: 34px;
     height: 34px;
     font-size: 0.9rem;
   }
 
-  .task-team-member-name {
+  .issue-team-member-name {
     font-size: 0.75rem;
   }
 
-  .task-team-member-role {
+  .issue-team-member-role {
     font-size: 0.55rem;
     margin-top: 2px;
   }
 
-  .task-team-member-stats {
+  .issue-team-member-stats {
     grid-template-columns: repeat(2, 1fr);
     gap: 0.375rem;
     margin-bottom: 0.625rem;
   }
 
-  .task-team-stat-item {
+  .issue-team-stat-item {
     padding: 0.375rem;
     min-width: 60px;
     border-radius: 0.375rem;
   }
 
-  .task-team-stat-value {
+  .issue-team-stat-value {
     font-size: 0.85rem;
   }
 
-  .task-team-stat-label {
+  .issue-team-stat-label {
     font-size: 0.6rem;
   }
 
-  .task-team-member-progress-group {
+  .issue-team-member-progress-group {
     margin-bottom: 0.75rem;
   }
 
-  .task-team-member-progress-label {
+  .issue-team-member-progress-label {
     font-size: 0.6rem;
     margin-bottom: 0.3rem;
   }
 
-  .task-team-member-progress-container {
+  .issue-team-member-progress-container {
     height: 6px;
   }
 
-  .task-team-member-footer-actions {
+  .issue-team-member-footer-actions {
     gap: 0.5rem;
     flex-direction: column;
     align-items: flex-start;
   }
 
-  .task-team-view-details-btn,
-  .task-team-message-btn {
+  .issue-team-view-details-btn,
+  .issue-team-message-btn {
     padding: 0.45rem 0.625rem;
     font-size: 0.65rem;
     border-radius: 0.375rem;
   }
 
-  .task-team-modal-overlay {
+  .issue-team-modal-overlay {
     padding: 0.75rem;
     align-items: flex-start;
     padding-top: 1.5rem;
   }
 
-  .task-team-modal-content {
+  .issue-team-modal-content {
     max-height: 95vh;
     border-radius: 1rem;
   }
 
-  .task-team-modal-header {
+  .issue-team-modal-header {
     padding: 1rem 1.25rem;
   }
 
-  .task-team-modal-header-left {
+  .issue-team-modal-header-left {
     gap: 0.75rem;
   }
 
-  .task-team-modal-avatar {
+  .issue-team-modal-avatar {
     width: 36px;
     height: 36px;
     font-size: 1rem;
   }
 
-  .task-team-modal-user-name {
+  .issue-team-modal-user-name {
     font-size: 1.1rem;
   }
 
-  .task-team-modal-user-role {
+  .issue-team-modal-user-role {
     font-size: 0.75rem;
   }
 
-  .task-team-modal-close {
+  .issue-team-modal-close {
     width: 28px;
     height: 28px;
     font-size: 1.25rem;
   }
 
-  .task-team-modal-body {
+  .issue-team-modal-body {
     padding: 1.25rem;
   }
 
-  .task-team-modal-stats {
+  .issue-team-modal-stats {
     grid-template-columns: repeat(5, 1fr);
     gap: 0.5rem;
     padding: 0.875rem;
     margin-bottom: 1.25rem;
   }
 
-  .task-team-modal-stat-value {
+  .issue-team-modal-stat-value {
     font-size: 1rem;
   }
 
-  .task-team-modal-stat-label {
+  .issue-team-modal-stat-label {
     font-size: 0.55rem;
   }
 
-  .task-team-modal-section-title {
+  .issue-team-modal-section-title {
     font-size: 0.85rem;
     margin-bottom: 0.75rem;
   }
 
-  .task-team-modal-task-item {
+  .issue-team-modal-issue-item {
     padding: 1rem;
   }
 
-  .task-team-modal-task-title {
+  .issue-team-modal-issue-title {
     font-size: 0.95rem;
   }
 
-  .task-team-modal-task-status {
+  .issue-team-modal-issue-status {
     font-size: 0.65rem;
     padding: 0.25rem 0.65rem;
   }
 
-  .task-team-modal-task-details {
+  .issue-team-modal-issue-details {
     gap: 1rem;
     font-size: 0.7rem;
   }
 
-  .task-team-modal-task-detail-item {
+  .issue-team-modal-issue-detail-item {
     font-size: 0.7rem;
   }
 
-  .task-team-modal-task-detail-item span {
+  .issue-team-modal-issue-detail-item span {
     padding: 2px 8px;
     font-size: 0.65rem;
   }
 
-  .task-team-modal-empty {
+  .issue-team-modal-empty {
     padding: 2rem 1rem;
     font-size: 0.85rem;
   }
 
-  .task-team-modal-loading {
+  .issue-team-modal-loading {
     padding: 2.5rem 1rem;
   }
 
-  .task-filter-popover {
+  .issue-filter-popover {
     position: fixed;
     top: 50%;
     left: 50%;
@@ -3381,10 +3381,10 @@ canvas[ref*="Canvas"]+div,
     right: auto;
     margin: 0;
     padding: 0;
-    animation-name: popoverFadeInCentered;
+    animation-name: issue-report-popover-fade-in-centered;
   }
 
-@keyframes popoverFadeInCentered {
+@keyframes issue-report-popover-fade-in-centered {
   from {
     opacity: 0;
     transform: translate(-50%, -50%) translateY(-10px);
@@ -3395,38 +3395,38 @@ canvas[ref*="Canvas"]+div,
   }
 }
 
-  .task-filter-popover-content {
+  .issue-filter-popover-content {
     width: calc(100vw - 2rem);
     max-width: 360px;
     border-radius: 16px;
   }
 
-  .task-filter-popover-header {
+  .issue-filter-popover-header {
     padding: 0.875rem 1rem;
   }
 
-  .task-filter-popover-body {
+  .issue-filter-popover-body {
     padding: 1rem;
     max-height: 65vh;
   }
 
-  .task-team-active-badge {
+  .issue-team-active-badge {
     display: none;
   }
 
-  .task-team-search-wrapper {
+  .issue-team-search-wrapper {
     min-width: 40px;
     width: 40px;
     justify-content: center;
     transition: all 0.3s ease;
   }
 
-  .task-team-search-wrapper--open {
+  .issue-team-search-wrapper--open {
     width: 200px;
     min-width: 200px;
   }
 
-  .task-team-search-icon {
+  .issue-team-search-icon {
     position: static;
     pointer-events: auto;
     cursor: pointer;
@@ -3434,7 +3434,7 @@ canvas[ref*="Canvas"]+div,
     padding: 5px;
   }
 
-  .task-team-search-input {
+  .issue-team-search-input {
     display: none;
     position: absolute;
     right: 0;
@@ -3442,23 +3442,23 @@ canvas[ref*="Canvas"]+div,
     padding-left: 1rem;
   }
 
-  .task-team-search-wrapper--open .task-team-search-input {
+  .issue-team-search-wrapper--open .issue-team-search-input {
     display: block;
   }
 
-  .task-team-search-wrapper--open .task-team-search-icon {
+  .issue-team-search-wrapper--open .issue-team-search-icon {
     position: absolute;
     left: 10px;
     font-size: 0.9rem;
   }
 
   /* Department-wise Task Report specific for 640px */
-  .task-report-card--department-report .task-report-card-chart--wide {
+  .issue-report-card--department-report .issue-report-card-chart--wide {
     padding: 0.75rem 0.5rem;
     min-height: 380px;
   }
   
-  .task-report-card--department-report .task-report-slider-wrapper {
+  .issue-report-card--department-report .issue-report-slider-wrapper {
     gap: 0.5rem;
   }
 }
@@ -3467,118 +3467,118 @@ canvas[ref*="Canvas"]+div,
    480px - Medium Mobile
    ======================================== */
 @media (max-width: 480px) {
-  .task-report-container {
+  .issue-report-container {
     margin-top: 0.375rem;
     padding: 0.25rem;
   }
 
-  .task-dashboard-shell {
+  .issue-dashboard-shell {
     margin: 0.375rem auto 0.5rem;
     border-radius: 0.625rem;
     width: calc(100% - 0.375rem);
   }
 
-  .task-dashboard-layout {
+  .issue-dashboard-layout {
     gap: 0.75rem;
     padding-top: 0.375rem;
   }
 
-  .task-dashboard-header {
+  .issue-dashboard-header {
     padding: 0.5rem 0.625rem 0.625rem;
     gap: 0.75rem;
   }
 
-  .task-dashboard-header-bar {
+  .issue-dashboard-header-bar {
     flex-direction: column;
     align-items: flex-start;
     gap: 0.5rem;
     font-size: 0.7rem;
   }
 
-  .task-dashboard-header-bar-time {
+  .issue-dashboard-header-bar-time {
     font-size: 0.65rem;
   }
 
-  .task-dashboard-welcome-card {
+  .issue-dashboard-welcome-card {
     padding: 0.625rem 0.75rem;
   }
 
-  .task-dashboard-title {
+  .issue-dashboard-title {
     font-size: 1rem !important;
   }
 
-  .task-dashboard-subtitle {
+  .issue-dashboard-subtitle {
     font-size: 0.78rem;
   }
 
-  .task-badge {
+  .issue-badge {
     padding: 0.15rem 0.4rem;
     font-size: 0.65rem;
   }
 
-  .task-dashboard-main {
+  .issue-dashboard-main {
     grid-template-columns: 1fr;
     gap: 0.875rem;
   }
 
-  .task-dashboard-column {
+  .issue-dashboard-column {
     gap: 0.875rem;
   }
 
-  .task-dashboard-cards {
+  .issue-dashboard-cards {
     grid-template-columns: 1fr 1fr;
     gap: 0.4rem;
   }
 
-  .task-stat-card {
+  .issue-stat-card {
     padding: 0.5rem 0.55rem;
     min-height: 65px;
     border-radius: 0.45rem;
   }
 
-  .task-stat-label {
+  .issue-stat-label {
     font-size: 0.62rem;
   }
 
-  .task-stat-value {
+  .issue-stat-value {
     font-size: 0.88rem;
   }
 
-  .task-filter-group {
+  .issue-filter-group {
     flex: 1 1 100%;
     min-width: 100%;
   }
 
-  .task-filter-label {
+  .issue-filter-label {
     font-size: 0.6rem;
   }
 
-  .task-filter-select {
+  .issue-filter-select {
     font-size: 0.6rem;
     padding: 0.3rem 0.4rem;
   }
 
-  .task-filter-toggle-btn {
+  .issue-filter-toggle-btn {
     width: 100%;
     font-size: 0.65rem;
     padding: 0.35rem 0.5rem;
   }
 
-  .task-duration-pill {
+  .issue-duration-pill {
     font-size: 0.7rem;
     padding: 0.2rem 0.6rem;
   }
 
-  .task-report-card {
+  .issue-report-card {
     padding: 0.75rem;
     border-radius: 0.625rem;
   }
 
-  .task-report-card-header {
+  .issue-report-card-header {
     margin-bottom: 0.5rem;
   }
 
-  .task-report-card-title {
+  .issue-report-card-title {
     font-size: 0.88rem;
     display: -webkit-box;
     line-clamp: 2;
@@ -3586,278 +3586,278 @@ canvas[ref*="Canvas"]+div,
     -webkit-box-orient: vertical;
   }
 
-  .task-report-card-chip {
+  .issue-report-card-chip {
     font-size: 0.65rem;
     padding: 0.15rem 0.5rem;
   }
 
-  .task-status-grid,
-  .task-priority-grid {
+  .issue-status-grid,
+  .issue-priority-grid {
     grid-template-columns: repeat(2, 1fr);
     gap: 0.4rem;
   }
-.task-report-card--task-progress .task-report-card-chart {
+.issue-report-card--issue-progress .issue-report-card-chart {
     flex-direction: column;
   }
-  .task-status-card {
+  .issue-status-card {
     padding: 0.55rem;
     border-radius: 0.45rem;
   }
 
-  .task-status-label {
+  .issue-status-label {
     font-size: 0.65rem;
   }
 
-  .task-status-value {
+  .issue-status-value {
     font-size: 0.92rem;
   }
 
-  .task-report-card-chart {
+  .issue-report-card-chart {
     min-height: 250px !important;
     height: 200px;
   }
 
-  .task-report-card-chart--wide {
+  .issue-report-card-chart--wide {
     min-height: 250px;
   }
 
-  .task-report-card-chart--compact {
+  .issue-report-card-chart--compact {
     height: 180px;
   }
 
-  .task-progress-legend--task-progress,
-  .task-progress-legend--user-report,
-  .task-progress-legend--department-report {
+  .issue-progress-legend--issue-progress,
+  .issue-progress-legend--user-report,
+  .issue-progress-legend--department-report {
     grid-template-columns: 1fr 1fr;
     gap: 0.35rem;
     margin-top: 0.75rem;
   }
 
-  .task-progress-legend-item--task-progress,
-  .task-progress-legend-item--user-report,
-  .task-progress-legend-item--department-report {
+  .issue-progress-legend-item--issue-progress,
+  .issue-progress-legend-item--user-report,
+  .issue-progress-legend-item--department-report {
     font-size: 0.65rem;
   }
 
-  .task-progress-dot {
+  .issue-progress-dot {
     width: 7px;
     height: 7px;
   }
 
-  .task-progress-legend-label--task-progress,
-  .task-progress-legend-label--user-report,
-  .task-progress-legend-label--department-report {
+  .issue-progress-legend-label--issue-progress,
+  .issue-progress-legend-label--user-report,
+  .issue-progress-legend-label--department-report {
     font-size: 0.62rem;
   }
 
-  .task-team-summary {
+  .issue-team-summary {
     grid-template-columns: 1fr 1fr;
     gap: 0.5rem;
     padding: 0.75rem;
     margin-top: 0.75rem;
   }
 
-  .stat-icon {
+  .issue-stat-icon {
     font-size: 1.75rem;
     margin-bottom: 8px;
   }
 
-  .task-team-summary-value {
+  .issue-team-summary-value {
     font-size: 1rem;
     padding: 0.45rem;
   }
 
-  .task-team-summary-label {
+  .issue-team-summary-label {
     font-size: 0.6rem;
     margin-top: 0.5rem;
   }
 
-  .task-team-grid {
+  .issue-team-grid {
     grid-template-columns: 1fr;
     gap: 0.75rem;
     margin-top: 0.75rem;
   }
 
-  .task-team-member-card {
+  .issue-team-member-card {
     padding: 0.75rem;
     border-radius: 0.625rem;
   }
 
-  .task-team-member-card:hover {
+  .issue-team-member-card:hover {
     transform: none;
   }
 
-  .task-team-member-header {
+  .issue-team-member-header {
     gap: 0.5rem;
     margin-bottom: 0.5rem;
   }
 
-  .task-team-member-avatar {
+  .issue-team-member-avatar {
     width: 32px;
     height: 32px;
     font-size: 0.85rem;
   }
 
-  .task-team-member-name {
+  .issue-team-member-name {
     font-size: 0.8rem;
   }
 
-  .task-team-member-role {
+  .issue-team-member-role {
     font-size: 0.58rem;
     margin-top: 3px;
   }
 
-  .task-team-member-stats {
+  .issue-team-member-stats {
     grid-template-columns: 1fr 1fr;
     gap: 0.35rem;
     margin-bottom: 0.75rem;
   }
 
-  .task-team-stat-item {
+  .issue-team-stat-item {
     padding: 0.3rem;
     min-width: 55px;
     border-radius: 0.3rem;
   }
 
-  .task-team-stat-value {
+  .issue-team-stat-value {
     font-size: 0.78rem;
   }
 
-  .task-team-stat-label {
+  .issue-team-stat-label {
     font-size: 0.58rem;
   }
 
-  .task-team-member-progress-group {
+  .issue-team-member-progress-group {
     margin-bottom: 0.875rem;
   }
 
-  .task-team-member-progress-label {
+  .issue-team-member-progress-label {
     font-size: 0.62rem;
     margin-bottom: 0.35rem;
   }
 
-  .task-team-member-progress-container {
+  .issue-team-member-progress-container {
     height: 5px;
   }
 
-  .task-team-view-details-btn,
-  .task-team-message-btn {
+  .issue-team-view-details-btn,
+  .issue-team-message-btn {
     padding: 0.5rem 0.75rem;
     font-size: 0.7rem;
   }
 
-  .task-team-modal-overlay {
+  .issue-team-modal-overlay {
     padding: 0.5rem;
     padding-top: 1rem;
   }
 
-  .task-team-modal-content {
+  .issue-team-modal-content {
     max-height: 98vh;
     border-radius: 0.875rem;
   }
 
-  .task-team-modal-header {
+  .issue-team-modal-header {
     padding: 0.875rem 1rem;
   }
 
-  .task-team-modal-avatar {
+  .issue-team-modal-avatar {
     width: 32px;
     height: 32px;
     font-size: 0.9rem;
   }
 
-  .task-team-modal-user-name {
+  .issue-team-modal-user-name {
     font-size: 1rem;
   }
 
-  .task-team-modal-user-role {
+  .issue-team-modal-user-role {
     font-size: 0.7rem;
   }
 
-  .task-team-modal-close {
+  .issue-team-modal-close {
     width: 26px;
     height: 26px;
     font-size: 1.1rem;
   }
 
-  .task-team-modal-body {
+  .issue-team-modal-body {
     padding: 1rem;
   }
 
-  .task-team-modal-stats {
+  .issue-team-modal-stats {
     grid-template-columns: 1fr;
     gap: 0.375rem;
     padding: 0.75rem;
     margin-bottom: 1rem;
   }
 
-  .task-team-modal-stat-item {
+  .issue-team-modal-stat-item {
     padding: 0.375rem 0.125rem;
   }
 
-  .task-team-modal-stat-value {
+  .issue-team-modal-stat-value {
     font-size: 0.9rem;
     margin-bottom: 0.125rem;
   }
 
-  .task-team-modal-stat-label {
+  .issue-team-modal-stat-label {
     font-size: 0.5rem;
     line-height: 1.2;
   }
 
-  .task-team-modal-section-title {
+  .issue-team-modal-section-title {
     font-size: 0.8rem;
     margin-bottom: 0.625rem;
   }
 
-  .task-team-modal-task-list {
+  .issue-team-modal-issue-list {
     gap: 0.75rem;
   }
 
-  .task-team-modal-task-item {
+  .issue-team-modal-issue-item {
     padding: 0.875rem;
     border-left-width: 4px;
   }
 
-  .task-team-modal-task-title {
+  .issue-team-modal-issue-title {
     font-size: 0.9rem;
   }
 
-  .task-team-modal-task-status {
+  .issue-team-modal-issue-status {
     font-size: 0.6rem;
     padding: 0.2rem 0.5rem;
   }
 
-  .task-team-modal-task-details {
+  .issue-team-modal-issue-details {
     flex-direction: column;
     gap: 0.75rem;
     font-size: 0.65rem;
   }
 
-  .task-team-modal-task-detail-item {
+  .issue-team-modal-issue-detail-item {
     font-size: 0.65rem;
   }
 
-  .task-team-modal-task-detail-item span {
+  .issue-team-modal-issue-detail-item span {
     padding: 2px 6px;
     font-size: 0.6rem;
   }
 
-  .task-team-modal-empty {
+  .issue-team-modal-empty {
     padding: 1.5rem 0.75rem;
     font-size: 0.8rem;
   }
 
-  .task-team-modal-loading {
+  .issue-team-modal-loading {
     padding: 2rem 0.75rem;
   }
 
-  .task-loading-spinner {
+  .issue-loading-spinner {
     width: 28px;
     height: 28px;
   }
 
-  .task-filter-popover {
+  .issue-filter-popover {
     position: fixed;
     top: 50%;
     left: 50%;
@@ -3867,10 +3867,10 @@ canvas[ref*="Canvas"]+div,
     right: auto;
     margin: 0;
     padding: 0;
-    animation-name: popoverFadeInCentered;
+    animation-name: issue-report-popover-fade-in-centered;
   }
 
-@keyframes popoverFadeInCentered {
+@keyframes issue-report-popover-fade-in-centered {
   from {
     opacity: 0;
     transform: translate(-50%, -50%) translateY(-10px);
@@ -3881,57 +3881,57 @@ canvas[ref*="Canvas"]+div,
   }
 }
 
-  .task-filter-popover-content {
+  .issue-filter-popover-content {
     width: 100%;
     max-width: none;
     border-radius: 12px;
   }
 
-  .task-filter-button {
+  .issue-filter-button {
     padding: 0.5rem 0.75rem;
   }
 
-  .task-filter-popover-header {
+  .issue-filter-popover-header {
     padding: 0.75rem 1rem;
   }
 
-  .task-filter-popover-body {
+  .issue-filter-popover-body {
     padding: 0.875rem;
     max-height: 70vh;
     gap: 0.875rem;
   }
 
-  .task-filter-popover-title {
+  .issue-filter-popover-title {
     font-size: 1rem;
     white-space: normal;
   }
 
-  .task-filter-group {
+  .issue-filter-group {
     gap: 0.4rem;
   }
 
-  .task-filter-label {
+  .issue-filter-label {
     font-size: 0.6rem;
   }
 
-  .task-filter-select,
-  .task-filter-toggle-btn {
+  .issue-filter-select,
+  .issue-filter-toggle-btn {
     font-size: 0.6rem;
     padding: 0.5rem 0.5rem;
     width: 100%;
   }
 
   /* Department-wise Task Report specific for 480px */
-  .task-report-card--department-report .task-report-card-chart--wide {
+  .issue-report-card--department-report .issue-report-card-chart--wide {
     padding: 0.5rem 0.375rem;
     min-height: 350px;
   }
   
-  .task-report-card--department-report .task-report-slider-wrapper {
+  .issue-report-card--department-report .issue-report-slider-wrapper {
     gap: 0.375rem;
   }
   
-  .task-report-card--department-report .task-report-slider-button {
+  .issue-report-card--department-report .issue-report-slider-button {
     width: 32px;
     height: 32px;
   }
@@ -3941,30 +3941,30 @@ canvas[ref*="Canvas"]+div,
    360px - Extra Small Mobile
    ======================================== */
 @media (max-width: 360px) {
-  .task-report-card--department-report .task-report-card-chart--wide {
+  .issue-report-card--department-report .issue-report-card-chart--wide {
     padding: 0.375rem;
     min-height: 320px;
   }
   
-  .task-report-card--department-report .task-report-slider-wrapper {
+  .issue-report-card--department-report .issue-report-slider-wrapper {
     gap: 0.25rem;
   }
   
-  .task-report-card--department-report .task-report-slider-button {
+  .issue-report-card--department-report .issue-report-slider-button {
     width: 28px;
     height: 28px;
     font-size: 0.8rem;
   }
   
-  .task-report-card--department-report .task-report-card-header {
+  .issue-report-card--department-report .issue-report-card-header {
     padding: 0.5rem;
   }
   
-  .task-report-card--department-report .task-report-card-title {
+  .issue-report-card--department-report .issue-report-card-title {
     font-size: 0.8rem;
   }
 
-  .task-report-card--task-progress .task-report-card-chart {
+  .issue-report-card--issue-progress .issue-report-card-chart {
     flex-direction: column;
   }
 
@@ -3974,97 +3974,97 @@ canvas[ref*="Canvas"]+div,
    400px - Small Mobile
    ======================================== */
 @media (max-width: 400px) {
-  .task-dashboard-cards {
+  .issue-dashboard-cards {
     grid-template-columns: 1fr;
   }
 
-  .task-status-grid,
-  .task-priority-grid {
+  .issue-status-grid,
+  .issue-priority-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .task-report-card-chart {
+  .issue-report-card-chart {
     height: 220px;
   }
 
-  .task-team-summary {
+  .issue-team-summary {
     grid-template-columns: 1fr;
   }
 
-  .task-team-grid {
+  .issue-team-grid {
     gap: 0.5rem;
   }
 
-  .task-team-member-card {
+  .issue-team-member-card {
     padding: 0.5rem;
     border-radius: 0.5rem;
   }
 
-  .task-team-member-header {
+  .issue-team-member-header {
     gap: 0.4rem;
     margin-bottom: 0.4rem;
   }
 
-  .task-team-member-avatar {
+  .issue-team-member-avatar {
     width: 28px;
     height: 28px;
     font-size: 0.75rem;
   }
 
-  .task-team-member-name {
+  .issue-team-member-name {
     font-size: 0.65rem;
   }
 
-  .task-team-member-role {
+  .issue-team-member-role {
     font-size: 0.45rem;
     margin-top: 1px;
   }
 
-  .task-team-member-stats {
+  .issue-team-member-stats {
     gap: 0.25rem;
     margin-bottom: 0.4rem;
   }
 
-  .task-team-stat-item {
+  .issue-team-stat-item {
     padding: 0.25rem;
     min-width: 50px;
     border-radius: 0.25rem;
   }
 
-  .task-team-stat-value {
+  .issue-team-stat-value {
     font-size: 0.75rem;
   }
 
-  .task-team-stat-label {
+  .issue-team-stat-label {
     font-size: 0.5rem;
   }
 
-  .task-team-member-progress-group {
+  .issue-team-member-progress-group {
     margin-bottom: 0.5rem;
   }
 
-  .task-team-member-progress-label {
+  .issue-team-member-progress-label {
     font-size: 0.5rem;
     margin-bottom: 0.2rem;
   }
 
-  .task-team-member-progress-container {
+  .issue-team-member-progress-container {
     height: 5px;
   }
 
-  .task-team-member-footer-actions {
+  .issue-team-member-footer-actions {
     gap: 0.25rem;
   }
 
-  .task-team-view-details-btn,
-  .task-team-message-btn {
+  .issue-team-view-details-btn,
+  .issue-team-message-btn {
     padding: 0.35rem 0.4rem;
     font-size: 0.55rem;
     border-radius: 0.25rem;
     gap: 0.25rem;
   }
 
-  .task-filter-popover {
+  .issue-filter-popover {
     position: fixed;
     top: 50%;
     left: 50%;
@@ -4074,10 +4074,10 @@ canvas[ref*="Canvas"]+div,
     right: auto;
     margin: 0;
     padding: 0;
-    animation-name: popoverFadeInCentered;
+    animation-name: issue-report-popover-fade-in-centered;
   }
 
-@keyframes popoverFadeInCentered {
+@keyframes issue-report-popover-fade-in-centered {
   from {
     opacity: 0;
     transform: translate(-50%, -50%) translateY(-10px);
@@ -4088,22 +4088,22 @@ canvas[ref*="Canvas"]+div,
   }
 }
 
-  .task-filter-button {
+  .issue-filter-button {
     padding: 0.5rem 0.875rem;
   }
 
-  .task-filter-popover-body {
+  .issue-filter-popover-body {
     padding: 0.75rem;
     max-height: 75vh;
     gap: 0.75rem;
   }
 
-  .task-filter-label {
+  .issue-filter-label {
     font-size: 0.6rem;
   }
 
-  .task-filter-select,
-  .task-filter-toggle-btn {
+  .issue-filter-select,
+  .issue-filter-toggle-btn {
     font-size: 0.6rem;
     padding: 0.5rem 0.5rem;
   }
@@ -4113,23 +4113,23 @@ canvas[ref*="Canvas"]+div,
    360px - Extra Small Mobile
    ======================================== */
 @media (max-width: 360px) {
-  .task-dashboard-cards {
+  .issue-dashboard-cards {
     grid-template-columns: 1fr;
   }
 
-  .task-dashboard-title {
+  .issue-dashboard-title {
     font-size: 1rem;
   }
 
-  .task-status-value {
+  .issue-status-value {
     font-size: 0.85rem;
   }
 
-  .task-stat-value {
+  .issue-stat-value {
     font-size: 0.9rem;
   }
 
-  .task-report-card-title {
+  .issue-report-card-title {
     font-size: 0.85rem;
     display: -webkit-box;
     line-clamp: 2;
@@ -4137,11 +4137,11 @@ canvas[ref*="Canvas"]+div,
     -webkit-box-orient: vertical;
   }
 
-  .task-team-member-card {
+  .issue-team-member-card {
     padding: 0.75rem;
   }
 
-  .task-team-member-stats {
+  .issue-team-member-stats {
     grid-template-columns: repeat(2, 1fr);
   }
 }
@@ -4150,16 +4150,16 @@ canvas[ref*="Canvas"]+div,
    Landscape Orientation (Mobile)
    ======================================== */
 @media (max-width: 896px) and (orientation: landscape) {
-  .task-dashboard-cards {
+  .issue-dashboard-cards {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 
-  .task-team-summary {
+  .issue-team-summary {
     grid-template-columns: repeat(3, 1fr);
   }
 
-  .task-status-grid,
-  .task-priority-grid {
+  .issue-status-grid,
+  .issue-priority-grid {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
@@ -4169,7 +4169,7 @@ canvas[ref*="Canvas"]+div,
    ======================================== */
 @media (-webkit-min-device-pixel-ratio: 2),
 (min-resolution: 192dpi) {
-  .task-report-card {
+  .issue-report-card {
     box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
   }
 }

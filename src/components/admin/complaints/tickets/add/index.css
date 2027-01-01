@@ -1,10 +1,10 @@
-.add-task-page.complaint-ticket-add {
+.issue-add-task-page.issue-ticket-add {
   display: flex;
   justify-content: center;
   padding: 1rem 1rem 2rem;
 }
 
-.complaint-ticket-add .add-task-card {
+.issue-ticket-add .issue-add-task-card {
   width: 100%;
   max-width: 1100px;
   background: var(--color-bg-primary);
@@ -14,14 +14,14 @@
   margin: 0 auto;
 }
 
-.complaint-ticket-add .add-task-card--modal {
+.issue-ticket-add .issue-add-task-card--modal {
   max-width: none;
   border-radius: 0;
   box-shadow: none;
   padding-top: 1.25rem;
 }
 
-.complaint-ticket-add .task-form-modal-header {
+.issue-ticket-add .issue-form-modal-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -29,14 +29,14 @@
   margin-bottom: 1rem;
 }
 
-.complaint-ticket-add .task-form-modal-title {
+.issue-ticket-add .issue-form-modal-title {
   margin: 0;
   font-size: 1.1rem;
   font-weight: 700;
   color: #0f172a;
 }
 
-.complaint-ticket-add .task-form-modal-close {
+.issue-ticket-add .issue-form-modal-close {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -51,17 +51,17 @@
   cursor: pointer;
 }
 
-.complaint-ticket-add .task-form-modal-close:hover {
+.issue-ticket-add .issue-form-modal-close:hover {
   background: #e2e8f0;
 }
 
-.complaint-ticket-add .add-task-header {
+.issue-ticket-add .issue-add-task-header {
   margin-bottom: 1.5rem;
   border-bottom: 1px solid var(--color-bg-secondary);
   padding-bottom: 0.75rem;
 }
 
-.complaint-ticket-add .add-task-section {
+.issue-ticket-add .issue-add-task-section {
   background: #ffffff;
   border: 1px solid #e5e7eb;
   border-radius: 10px;
@@ -70,11 +70,11 @@
   box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.04);
 }
 
-.complaint-ticket-add .add-task-section--compact {
+.issue-ticket-add .issue-add-task-section--compact {
   margin-bottom: 0;
 }
 
-.complaint-ticket-add .add-task-section-title {
+.issue-ticket-add .issue-add-task-section-title {
   font-size: 0.88rem;
   font-weight: 700;
   color: #111827;
@@ -88,7 +88,7 @@
   padding-bottom: 0;
 }
 
-.complaint-ticket-add .add-task-section-title::before {
+.issue-ticket-add .issue-add-task-section-title::before {
   content: "";
   display: inline-block;
   width: 3px;
@@ -98,40 +98,40 @@
   flex-shrink: 0;
 }
 
-.complaint-ticket-add .add-task-grid-2 {
+.issue-ticket-add .issue-add-task-grid-2 {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 0.85rem;
   margin-bottom: 0.65rem;
 }
 
-.complaint-ticket-add .add-task-grid-1 {
+.issue-ticket-add .issue-add-task-grid-1 {
   display: grid;
   grid-template-columns: 1fr;
   gap: 0.65rem;
   margin-bottom: 0;
 }
 
-.complaint-ticket-add .add-task-setup-grid {
+.issue-ticket-add .issue-add-task-setup-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 0.85rem;
 }
 
-.complaint-ticket-add .add-task-setup-grid--update {
+.issue-ticket-add .issue-add-task-setup-grid--update {
   grid-template-columns: 1fr 1fr;
 }
 
-.complaint-ticket-add .add-task-setup-assignees {
+.issue-ticket-add .issue-add-task-setup-assignees {
   min-width: 0;
 }
 
-.complaint-ticket-add .add-task-setup-assignees .form-group,
-.complaint-ticket-add .add-task-setup-assignees .searchable-multi-select {
+.issue-ticket-add .issue-add-task-setup-assignees .form-group,
+.issue-ticket-add .issue-add-task-setup-assignees .searchable-multi-select {
   margin-bottom: 0;
 }
 
-.complaint-ticket-add .add-task-split-row {
+.issue-ticket-add .issue-add-task-split-row {
   display: grid;
   grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.35fr);
   gap: 0.85rem;
@@ -139,22 +139,22 @@
   align-items: start;
 }
 
-.complaint-ticket-add .add-task-description-wrap {
+.issue-ticket-add .issue-add-task-description-wrap {
   position: relative;
 }
 
-.complaint-ticket-add .add-task-description-wrap .form-group {
+.issue-ticket-add .issue-add-task-description-wrap .form-group {
   margin-bottom: 0;
 }
 
-.complaint-ticket-add .add-task-char-count {
+.issue-ticket-add .issue-add-task-char-count {
   text-align: right;
   font-size: 0.72rem;
   color: #94a3b8;
   margin-top: 0.25rem;
 }
 
-.complaint-ticket-add .add-task-conditional-label {
+.issue-ticket-add .issue-add-task-conditional-label {
   font-weight: 700;
   margin-bottom: 0.5rem;
   font-size: 0.75rem;
@@ -163,11 +163,11 @@
   letter-spacing: 0.04em;
 }
 
-.complaint-ticket-add .add-task-assignees-summary-compact {
+.issue-ticket-add .issue-add-task-assignees-summary-compact {
   margin-top: 0.65rem;
 }
 
-.complaint-ticket-add .add-task-approval-group {
+.issue-ticket-add .issue-add-task-approval-group {
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
@@ -176,7 +176,7 @@
   color: var(--color-text);
 }
 
-.complaint-ticket-add .add-task-footer {
+.issue-ticket-add .issue-add-task-footer {
   margin-top: 1rem;
   padding-top: 0.85rem;
   border-top: 1px solid #e5e7eb;
@@ -186,11 +186,11 @@
   gap: 0.65rem;
 }
 
-.complaint-ticket-add .add-task-footer--actions {
+.issue-ticket-add .issue-add-task-footer--actions {
   justify-content: flex-end;
 }
 
-.complaint-ticket-add .add-task-cancel-btn {
+.issue-ticket-add .issue-add-task-cancel-btn {
   padding: 0.55rem 1.15rem;
   font-size: 0.88rem;
   font-weight: 600;
@@ -201,11 +201,11 @@
   cursor: pointer;
 }
 
-.complaint-ticket-add .add-task-cancel-btn:hover {
+.issue-ticket-add .issue-add-task-cancel-btn:hover {
   background: #f8fafc;
 }
 
-.complaint-ticket-add .add-task-submit {
+.issue-ticket-add .issue-add-task-submit {
   padding: 0.55rem 1.35rem;
   font-size: 0.88rem;
   font-weight: 600;
@@ -223,66 +223,66 @@
   gap: 0.35rem;
 }
 
-.complaint-ticket-add .add-task-submit:hover:enabled {
+.issue-ticket-add .issue-add-task-submit:hover:enabled {
   transform: translateY(-1px);
   box-shadow: 0 14px 30px rgba(37, 99, 235, 0.4);
   background: linear-gradient(135deg, #1d4ed8, #1e40af);
 }
 
-.complaint-ticket-add .add-task-submit:active:enabled {
+.issue-ticket-add .issue-add-task-submit:active:enabled {
   transform: translateY(0);
   box-shadow: 0 6px 16px rgba(37, 99, 235, 0.3);
 }
 
-.complaint-ticket-add .add-task-submit:disabled {
+.issue-ticket-add .issue-add-task-submit:disabled {
   opacity: 0.6;
   cursor: not-allowed;
   box-shadow: none;
 }
 
 @media (max-width: 1024px) {
-  .complaint-ticket-add .add-task-card {
+  .issue-ticket-add .issue-add-task-card {
     padding: 1.5rem 1.75rem 2rem;
   }
 }
 
 @media (max-width: 768px) {
-  .add-task-page.complaint-ticket-add {
+  .issue-add-task-page.issue-ticket-add {
     padding: 1rem 0.5rem 2rem;
   }
   
-  .complaint-ticket-add .add-task-card {
+  .issue-ticket-add .issue-add-task-card {
     padding: 1rem 0.85rem 1.25rem;
     border-radius: var(--border-radius);
   }
 
-  .complaint-ticket-add .add-task-section {
+  .issue-ticket-add .issue-add-task-section {
     padding: 0.85rem;
   }
 
-  .complaint-ticket-add .add-task-grid-2,
-  .complaint-ticket-add .add-task-setup-grid,
-  .complaint-ticket-add .add-task-split-row {
+  .issue-ticket-add .issue-add-task-grid-2,
+  .issue-ticket-add .issue-add-task-setup-grid,
+  .issue-ticket-add .issue-add-task-split-row {
     grid-template-columns: 1fr;
   }
   
-  .complaint-ticket-add .assign-users-row {
+  .issue-ticket-add .assign-users-row {
     grid-template-columns: 1fr;
   }
 
-  .complaint-ticket-add .add-task-footer {
+  .issue-ticket-add .issue-add-task-footer {
     justify-content: stretch;
   }
 
-  .complaint-ticket-add .add-task-submit {
+  .issue-ticket-add .issue-add-task-submit {
     width: 100%;
   }
 
-  .complaint-ticket-add .mov-item-row {
+  .issue-ticket-add .mov-item-row {
     flex-wrap: wrap;
   }
 
-  .complaint-ticket-add .mov-item-remove-button {
+  .issue-ticket-add .mov-item-remove-button {
     width: 100%;
     text-align: right;
     padding: 0.5rem 0;
@@ -290,16 +290,16 @@
 }
 
 @media (max-width: 480px) {
-  .complaint-ticket-add .add-task-section-title {
+  .issue-ticket-add .issue-add-task-section-title {
     font-size: 0.9rem;
   }
   
-  .complaint-ticket-add .add-task-submit {
+  .issue-ticket-add .issue-add-task-submit {
     padding: 0.6rem 1.25rem;
   }
 }
 
-.complaint-ticket-add .add-task-submitting-overlay {
+.issue-ticket-add .issue-add-task-submitting-overlay {
   position: fixed;
   top: 0;
   left: 0;
@@ -315,27 +315,27 @@
   font-weight: 400;
 }
 
-.complaint-ticket-add .assign-user-option {
+.issue-ticket-add .assign-user-option {
   padding: 8px;
 }
 
-.complaint-ticket-add .assign-user-name {
+.issue-ticket-add .assign-user-name {
   font-weight: 500;
   margin-bottom: 4px;
 }
 
-.complaint-ticket-add .assign-user-email {
+.issue-ticket-add .assign-user-email {
   font-size: 12px;
   color: #666666;
 }
 
-.complaint-ticket-add .assign-user-meta {
+.issue-ticket-add .assign-user-meta {
   font-size: 11px;
   color: #999999;
   margin-top: 2px;
 }
 
-.complaint-ticket-add .assign-users-summary {
+.issue-ticket-add .assign-users-summary {
   background: #f9fafb;
   border: 1px solid #f3f4f6;
   border-radius: 8px;
@@ -343,7 +343,7 @@
   margin-top: 0.65rem;
 }
 
-.complaint-ticket-add .assign-users-summary-label {
+.issue-ticket-add .assign-users-summary-label {
   font-size: 0.85rem;
   font-weight: 700;
   color: #4b5563;
@@ -352,18 +352,18 @@
   letter-spacing: 0.025em;
 }
 
-.complaint-ticket-add .assign-users-row {
+.issue-ticket-add .assign-users-row {
   display: grid;
   grid-template-columns: 1.5fr 1fr;
   gap: 1rem;
   margin-bottom: 0.5rem;
 }
 
-.complaint-ticket-add .assign-users-row-col .form-group {
+.issue-ticket-add .assign-users-row-col .form-group {
   margin-bottom: 0;
 }
 
-.complaint-ticket-add .assign-users-row-col .form-input {
+.issue-ticket-add .assign-users-row-col .form-input {
   background-color: #ffffff;
   font-weight: 600;
   font-size: 0.75rem;
@@ -371,7 +371,7 @@
   text-transform: uppercase;
 }
 
-.complaint-ticket-add .assign-users-hint {
+.issue-ticket-add .assign-users-hint {
   color: #059669;
   font-weight: 600;
   font-size: 0.85rem;
@@ -382,42 +382,42 @@
 }
 
 @media (max-width: 480px) {
-  .complaint-ticket-add .assign-users-row {
+  .issue-ticket-add .assign-users-row {
     flex-direction: column;
     align-items: stretch;
   }
 }
 
-.complaint-ticket-add .assign-users-row-col {
+.issue-ticket-add .assign-users-row-col {
   flex: 1;
 }
 
-.complaint-ticket-add .recurrence-rule-full {
+.issue-ticket-add .recurrence-rule-full {
   grid-column: 1 / -1;
 }
 
-.complaint-ticket-add .mov-item-row .form-input {
+.issue-ticket-add .mov-item-row .form-input {
   flex: 1;
   width: 100%;
 }
 
-.complaint-ticket-add .mov-item-row {
+.issue-ticket-add .mov-item-row {
   display: flex;
   align-items: flex-end;
   gap: 0.65rem;
   margin-bottom: 0.5rem;
 }
-.complaint-ticket-add .mov-item-row .mov-assignment-button {
+.issue-ticket-add .mov-item-row .mov-assignment-button {
   flex: 0 0 auto;
   margin-bottom: 4px;
 }
 
-.complaint-ticket-add .mov-item-row .form-group {
+.issue-ticket-add .mov-item-row .form-group {
   flex: 1;
   margin-bottom: 0;
 }
 
-.complaint-ticket-add .mov-item-remove-button {
+.issue-ticket-add .mov-item-remove-button {
   background: #fef2f2;
   color: #dc2626;
   border: 1px solid #fee2e2;
@@ -431,11 +431,11 @@
   margin-bottom: 4px;
 }
 
-.complaint-ticket-add .mov-item-remove-button:hover {
+.issue-ticket-add .mov-item-remove-button:hover {
   background: #fee2e2;
 }
 
-.complaint-ticket-add .mov-item-add-button {
+.issue-ticket-add .mov-item-add-button {
   background: transparent;
   color: #2563eb;
   border: 0;
@@ -450,23 +450,23 @@
   gap: 0.35rem;
 }
 
-.complaint-ticket-add .mov-item-add-button:hover {
+.issue-ticket-add .mov-item-add-button:hover {
   color: #1d4ed8;
   background: transparent;
 }
 
-.complaint-ticket-add .mov-hint {
+.issue-ticket-add .mov-hint {
   font-size: 0.85rem;
   color: #6b7280;
   margin: 0.5rem 0 1rem 0;
   font-style: italic;
 }
 
-.complaint-ticket-add .add-task-attachment-toggle {
+.issue-ticket-add .issue-add-task-attachment-toggle {
   margin: 0.5rem 0 1.5rem;
 }
 
-.complaint-ticket-add .attachment-prompt-wrapper {
+.issue-ticket-add .attachment-prompt-wrapper {
   background: #f8fafc;
   border: 2px dashed #e2e8f0;
   border-radius: 12px;
@@ -476,30 +476,30 @@
   transition: all 0.2s;
 }
 
-.complaint-ticket-add .attachment-prompt-wrapper:hover {
+.issue-ticket-add .attachment-prompt-wrapper:hover {
   background: #f1f5f9;
   border-color: #cbd5e1;
 }
 
-.complaint-ticket-add .attachment-prompt-icon {
+.issue-ticket-add .attachment-prompt-icon {
   font-size: 1.5rem;
   display: block;
   margin-bottom: 0.5rem;
 }
 
-.complaint-ticket-add .attachment-prompt-text {
+.issue-ticket-add .attachment-prompt-text {
   font-size: 0.95rem;
   font-weight: 500;
   color: #475569;
 }
 
 /* Custom Dropdown Styles */
-.complaint-ticket-add .task-custom-select-container {
+.issue-ticket-add .issue-custom-select-container {
   position: relative;
   width: 100%;
 }
 
-.complaint-ticket-add .task-custom-select-display {
+.issue-ticket-add .issue-custom-select-display {
   width: 100%;
   padding: 0.5rem 0.75rem;
   background-color: #ffffff;
@@ -518,7 +518,7 @@
   gap: 0.45rem;
 }
 
-.complaint-ticket-add .task-custom-select-leading {
+.issue-ticket-add .issue-custom-select-leading {
   display: inline-flex;
   align-items: center;
   gap: 0.45rem;
@@ -526,87 +526,87 @@
   flex: 1;
 }
 
-.complaint-ticket-add .task-custom-select-field-icon {
+.issue-ticket-add .issue-custom-select-field-icon {
   width: 15px;
   height: 15px;
   flex-shrink: 0;
 }
 
-.complaint-ticket-add .task-custom-select-field-icon--priority {
+.issue-ticket-add .issue-custom-select-field-icon--priority {
   color: #ea580c;
 }
 
-.complaint-ticket-add .task-custom-select-field-icon--workflow {
+.issue-ticket-add .issue-custom-select-field-icon--workflow {
   color: #2563eb;
 }
 
-.complaint-ticket-add .task-custom-select-field-icon--task-type {
+.issue-ticket-add .issue-custom-select-field-icon--issue-type {
   color: #7c3aed;
 }
 
-.complaint-ticket-add .task-custom-select-field-icon--status {
+.issue-ticket-add .issue-custom-select-field-icon--status {
   color: #64748b;
 }
 
-.complaint-ticket-add .add-task-setup-assignees .searchable-multi-select__input-wrap {
+.issue-ticket-add .issue-add-task-setup-assignees .searchable-multi-select__input-wrap {
   min-height: 38px;
 }
 
-.complaint-ticket-add .add-task-card .form-group {
+.issue-ticket-add .issue-add-task-card .form-group {
   margin-bottom: 0;
 }
 
-.complaint-ticket-add .add-task-card .form-label {
+.issue-ticket-add .issue-add-task-card .form-label {
   font-size: 0.8rem;
   margin-bottom: 0.35rem;
   color: #374151;
 }
 
-.complaint-ticket-add .add-task-card .form-input {
+.issue-ticket-add .issue-add-task-card .form-input {
   min-height: 38px;
   padding: 0.5rem 0.7rem;
   font-size: 0.88rem;
 }
 
-.complaint-ticket-add .add-task-card textarea.form-input {
+.issue-ticket-add .issue-add-task-card textarea.form-input {
   min-height: auto;
   resize: vertical;
 }
 
-.complaint-ticket-add .task-custom-select-display:hover:not(.is-disabled) {
+.issue-ticket-add .issue-custom-select-display:hover:not(.is-disabled) {
   border-color: #3b82f6;
 }
 
-.complaint-ticket-add .task-custom-select-display.is-open {
+.issue-ticket-add .issue-custom-select-display.is-open {
   border-color: #3b82f6;
   box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15);
 }
 
-.complaint-ticket-add .task-custom-select-display.has-error {
+.issue-ticket-add .issue-custom-select-display.has-error {
   border-color: #ef4444;
 }
 
-.complaint-ticket-add .task-custom-select-display.is-disabled {
+.issue-ticket-add .issue-custom-select-display.is-disabled {
   background-color: #f3f4f6;
   cursor: not-allowed;
   color: #9ca3af;
 }
 
-.complaint-ticket-add .task-custom-select-value.is-placeholder {
+.issue-ticket-add .issue-custom-select-value.is-placeholder {
   color: #9ca3af;
 }
 
-.complaint-ticket-add .task-custom-select-arrow {
+.issue-ticket-add .issue-custom-select-arrow {
   color: #6b7280;
   font-size: 0.75rem;
   transition: transform 0.2s ease;
 }
 
-.complaint-ticket-add .is-open .task-custom-select-arrow {
+.issue-ticket-add .is-open .issue-custom-select-arrow {
   transform: rotate(180deg);
 }
 
-.complaint-ticket-add .task-custom-select-dropdown {
+.issue-ticket-add .issue-custom-select-dropdown {
   position: absolute;
   top: calc(100% + 4px);
   left: 0;
@@ -626,7 +626,7 @@
   to { opacity: 1; transform: translateY(0); }
 }
 
-.complaint-ticket-add .task-custom-select-dropdown-header {
+.issue-ticket-add .issue-custom-select-dropdown-header {
   padding: 0.5rem 0.75rem;
   background: #f9fafb;
   border-bottom: 1px solid #f3f4f6;
@@ -638,7 +638,7 @@
   z-index: 10;
 }
 
-.complaint-ticket-add .task-custom-select-dropdown-title {
+.issue-ticket-add .issue-custom-select-dropdown-title {
   font-size: 0.75rem;
   font-weight: 600;
   color: #6b7280;
@@ -646,7 +646,7 @@
   letter-spacing: 0.025em;
 }
 
-.complaint-ticket-add .task-custom-select-back-link {
+.issue-ticket-add .issue-custom-select-back-link {
   font-size: 0.75rem;
   font-weight: 600;
   color: #3b82f6;
@@ -657,12 +657,12 @@
   border-radius: 4px;
 }
 
-.complaint-ticket-add .task-custom-select-back-link:hover {
+.issue-ticket-add .issue-custom-select-back-link:hover {
   background: rgba(59, 130, 246, 0.05);
   text-decoration: underline;
 }
 
-.complaint-ticket-add .task-custom-select-option {
+.issue-ticket-add .issue-custom-select-option {
   width: 100%;
   padding: 0.625rem 0.875rem;
   text-align: left;
@@ -677,17 +677,17 @@
   transition: background 0.15s ease;
 }
 
-.complaint-ticket-add .task-custom-select-option:hover {
+.issue-ticket-add .issue-custom-select-option:hover {
   background: #f3f4f6;
 }
 
-.complaint-ticket-add .task-custom-select-option.is-selected {
+.issue-ticket-add .issue-custom-select-option.is-selected {
   background: #eff6ff;
   color: #2563eb;
   font-weight: 600;
 }
 
-.complaint-ticket-add .task-custom-select-clear-btn {
+.issue-ticket-add .issue-custom-select-clear-btn {
   position: absolute;
   right: 2.25rem;
   top: 50%;
@@ -704,17 +704,17 @@
   z-index: 5;
 }
 
-.complaint-ticket-add .task-custom-select-clear-btn:hover {
+.issue-ticket-add .issue-custom-select-clear-btn:hover {
   background: #f3f4f6;
   color: #ef4444;
 }
 
-.complaint-ticket-add .task-custom-select-option-icon {
+.issue-ticket-add .issue-custom-select-option-icon {
   font-size: 1rem;
   margin-right: 0.5rem;
 }
 
-.complaint-ticket-add .task-custom-select-option-arrow {
+.issue-ticket-add .issue-custom-select-option-arrow {
   color: #d1d5db;
   font-size: 0.75rem;
 }

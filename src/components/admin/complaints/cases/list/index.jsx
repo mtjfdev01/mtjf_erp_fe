@@ -152,7 +152,7 @@ export default function ComplaintsCaseList() {
   return (
     <>
       <Navbar />
-      <div className="list-wrapper cc-shell complaints-requests-list-page">
+      <div className="complaint-shell complaint-requests-list-page">
         <PageHeader
           title="Requests"
           showBackButton={false}
@@ -161,7 +161,7 @@ export default function ComplaintsCaseList() {
           addLabel="Submit Complaint"
         />
         <div className="complaints-requests-list__content">
-          <div className="cc-toolbar">
+          <div className="complaint-toolbar">
             <div className="complaints-requests-list__toolbar-top">
               <div className="complaints-requests-list__filter-actions">
                 <SecondaryButton
@@ -177,7 +177,7 @@ export default function ComplaintsCaseList() {
                 <SecondaryButton onClick={clearFilters}>Clear</SecondaryButton>
                 <SecondaryButton onClick={refresh}>Refresh</SecondaryButton>
               </div>
-              <div className="cc-toolbar__views">
+              <div className="complaint-toolbar__views">
                 <SecondaryButton onClick={() => navigate('/complaints/track')}>
                   <FiSearch style={{ marginRight: 4 }} />
                   Track
@@ -186,9 +186,9 @@ export default function ComplaintsCaseList() {
             </div>
             <CollapsibleFilters
               open={filtersOpen}
-              className="cc-toolbar__collapsible"
+              className="complaint-toolbar__collapsible"
             >
-              <div className="cc-toolbar__filters" id="complaint-case-filters">
+              <div className="complaint-toolbar__filters" id="complaint-case-filters">
                 <SearchFilter
                   filterKey="search"
                   filters={filters}
@@ -237,30 +237,30 @@ export default function ComplaintsCaseList() {
               </div>
             </CollapsibleFilters>
           </div>
-          <div className="cc-stats">
-            <div className="cc-stat cc-stat--total">
-              <div className="cc-stat__label">Total complaints</div>
-              <div className="cc-stat__value">{totals.complaints}</div>
+          <div className="complaint-stats">
+            <div className="complaint-stat complaint-stat--total">
+              <div className="complaint-stat__label">Total complaints</div>
+              <div className="complaint-stat__value">{totals.complaints}</div>
             </div>
-            <div className="cc-stat cc-stat--active">
-              <div className="cc-stat__label">Active complaints</div>
-              <div className="cc-stat__value">{totals.active}</div>
+            <div className="complaint-stat complaint-stat--active">
+              <div className="complaint-stat__label">Active complaints</div>
+              <div className="complaint-stat__value">{totals.active}</div>
             </div>
-            <div className="cc-stat cc-stat--resolved">
-              <div className="cc-stat__label">Resolved complaints</div>
-              <div className="cc-stat__value">{totals.resolved}</div>
+            <div className="complaint-stat complaint-stat--resolved">
+              <div className="complaint-stat__label">Resolved complaints</div>
+              <div className="complaint-stat__value">{totals.resolved}</div>
             </div>
-            <div className="cc-stat cc-stat--closed">
-              <div className="cc-stat__label">Closed / rejected complaints</div>
-              <div className="cc-stat__value">{totals.closedRejected}</div>
+            <div className="complaint-stat complaint-stat--closed">
+              <div className="complaint-stat__label">Closed / rejected complaints</div>
+              <div className="complaint-stat__value">{totals.closedRejected}</div>
             </div>
           </div>
 
-          {error && <div className="cc-list-error" role="alert">{error}</div>}
+          {error && <div className="complaint-list-error" role="alert">{error}</div>}
           {loading ? (
             <Loader />
           ) : (
-            <div className="complaint-case-table-wrap cc-surface">
+            <div className="complaint-case-table-wrap complaint-surface">
               <table className="complaint-case-table">
                 <thead>
                   <tr>
@@ -278,7 +278,7 @@ export default function ComplaintsCaseList() {
                   {data.length === 0 ? (
                     <tr>
                       <td colSpan={8} className="complaint-case-table__empty">
-                        <div className="cc-empty">
+                        <div className="complaint-empty">
                           <strong>No requests found</strong>
                           <span>Try adjusting filters or submit a request.</span>
                         </div>
@@ -291,38 +291,38 @@ export default function ComplaintsCaseList() {
                         className="complaint-case-table__row"
                       >
                         <td>
-                          <span className="cc-code">
+                          <span className="complaint-code">
                             {getRequestDisplayNumber(row)}
                           </span>
                           {row.request_type === 'complaint' && row.hide_complainer_identity && (
-                            <span className="cc-row-confidential">Confidential</span>
+                            <span className="complaint-row-confidential">Confidential</span>
                           )}
                         </td>
                         <td>
-                          <div className="cc-subject">{row.title}</div>
+                          <div className="complaint-subject">{row.title}</div>
                         </td>
                         <td>
-                          <span className={`cc-request-type cc-request-type--${row.request_type}`}>
+                          <span className={`complaint-request-type complaint-request-type--${row.request_type}`}>
                             {row.request_type === 'help' ? 'Issue' : 'Complaint'}
                           </span>
                         </td>
                         <td>
-                          <span className="cc-category">{getRequestCategoryLabel(row)}</span>
+                          <span className="complaint-category">{getRequestCategoryLabel(row)}</span>
                         </td>
                         <td>
                           {row.request_type === 'help'
                             ? row.department
-                              ? <span className="cc-pill">{getDepartmentLabel(row.department)}</span>
+                              ? <span className="complaint-pill">{getDepartmentLabel(row.department)}</span>
                               : '—'
                             : (row.nominated_departments || []).length
                               ? row.nominated_departments.map((dept) => (
-                                <span key={dept} className="cc-pill">
+                                <span key={dept} className="complaint-pill">
                                   {getDepartmentLabel(dept)}
                                 </span>
                               ))
                               : '—'}
                         </td>
-                        <td className="cc-date">
+                        <td className="complaint-date">
                           {row.created_at
                             ? new Date(row.created_at).toLocaleDateString(undefined, {
                                 day: '2-digit',
@@ -335,11 +335,11 @@ export default function ComplaintsCaseList() {
                           <span
                             className={
                               row.request_type === 'help'
-                                ? `cc-status cc-status--ticket-${String(row.status || '')
+                                ? `complaint-status complaint-status--ticket-${String(row.status || '')
                                     .toLowerCase()
                                     .replace(/_/g, '-')
                                     .replace(/\s+/g, '-')}`
-                                : `cc-status cc-status--${row.complaint_workflow_status}`
+                                : `complaint-status complaint-status--${row.complaint_workflow_status}`
                             }
                           >
                             {row.request_type === 'help'
@@ -352,7 +352,7 @@ export default function ComplaintsCaseList() {
                         <td className="complaint-case-table__actions-col">
                           <ActionMenu
                             actions={getActionMenuItems(row)}
-                            trigger={<FiMoreHorizontal className="cc-more-icon" />}
+                            trigger={<FiMoreHorizontal className="complaint-more-icon" />}
                           />
                         </td>
                       </tr>

@@ -9,9 +9,9 @@ import { getComplaintPermissions } from '../../../../../utils/permissions';
 import TicketViewModal from '../view/TicketViewModal';
 import AddTicketForm from '../add';
 import UpdateTicketForm from '../update';
-import TicketFormModal from '../../../tasks/board/TaskFormModal';
 import TicketCardMenu from './TicketCardMenu';
-import BoardColumnPicker from '../../../tasks/board/BoardColumnPicker';
+import IssueBoardColumnPicker from './IssueBoardColumnPicker';
+import IssueTicketFormModal from './IssueTicketFormModal';
 import TicketViewModeSwitch from '../shared/TicketViewModeSwitch';
 import TicketAssigneeFilter from '../shared/TicketAssigneeFilter';
 import {
@@ -25,17 +25,17 @@ import {
 import useFiltersPanel from '../../../../../hooks/useFiltersPanel';
 import useTicketsServerQuery from '../shared/useTicketsServerQuery';
 import {
-  TASK_DEPARTMENT_OPTIONS as TICKET_DEPARTMENT_OPTIONS,
-  TASK_PROJECT_PROGRAM_OPTIONS as TICKET_PROJECT_PROGRAM_OPTIONS,
-} from '../../../tasks/shared/taskFilterOptions';
+  ISSUE_DEPARTMENT_OPTIONS as TICKET_DEPARTMENT_OPTIONS,
+  ISSUE_PROJECT_PROGRAM_OPTIONS as TICKET_PROJECT_PROGRAM_OPTIONS,
+} from '../shared/issueFilterOptions';
 import {
-  BOARD_COLUMNS,
-  BOARD_COLUMN_IDS,
-  CARD_COLOR_OPTIONS,
-  CARD_COLORS_STORAGE_KEY,
-  loadVisibleColumnIds,
-  saveVisibleColumnIds,
-} from '../../../tasks/board/taskBoardConfig';
+  ISSUE_BOARD_COLUMNS as BOARD_COLUMNS,
+  ISSUE_BOARD_COLUMN_IDS as BOARD_COLUMN_IDS,
+  ISSUE_CARD_COLOR_OPTIONS as CARD_COLOR_OPTIONS,
+  ISSUE_CARD_COLORS_STORAGE_KEY as CARD_COLORS_STORAGE_KEY,
+  loadIssueVisibleColumnIds as loadVisibleColumnIds,
+  saveIssueVisibleColumnIds as saveVisibleColumnIds,
+} from '../shared/issueBoardConfig';
 import './index.css';
 
 const TicketsBoard = ({ viewMode = 'kanban', onViewModeChange, refreshNonce = 0 }) => {
@@ -60,7 +60,7 @@ const TicketsBoard = ({ viewMode = 'kanban', onViewModeChange, refreshNonce = 0 
     }
   });
   const [columnPickerOpen, setColumnPickerOpen] = useState(false);
-  const [visibleColumnIds, setVisibleColumnIds] = useState(() => loadVisibleColumnIds(null));
+  const [visibleColumnIds, setVisibleColumnIds] = useState(() => loadVisibleColumnIds());
   const pendingRollbackRef = useRef(new Map());
   const statusRequestRef = useRef(0);
   const complaintsRef = useRef([]);
@@ -257,7 +257,7 @@ const TicketsBoard = ({ viewMode = 'kanban', onViewModeChange, refreshNonce = 0 
   );
 
   const handleStatusChange = async (task, nextStatus) => {
-    if (!complaint?.id) return;
+    if (!task?.id) return;
     const taskId = Number(task.id);
     const current = String(task.status || 'open').toLowerCase();
     const normalizedNext = String(nextStatus || '').toLowerCase();
@@ -291,7 +291,7 @@ const TicketsBoard = ({ viewMode = 'kanban', onViewModeChange, refreshNonce = 0 
     setDraggingTaskId(null);
 
     try {
-      const res = await axiosInstance.post(`/tickets/${taskId}/status-transition`, {
+      const res = await axiosInstance.post(`/tickets/${taskId}/issue-status-transition`, {
         status: normalizedNext,
         notes: '',
       });
@@ -365,7 +365,7 @@ const TicketsBoard = ({ viewMode = 'kanban', onViewModeChange, refreshNonce = 0 
 
   const handleTaskFormSaved = async (savedTask) => {
     closeTicketFormModal();
-    if (!savedComplaint?.id) {
+    if (!savedTask?.id) {
       refresh();
       return;
     }
@@ -443,7 +443,7 @@ const TicketsBoard = ({ viewMode = 'kanban', onViewModeChange, refreshNonce = 0 
   };
 
   const isOverdue = (task) => {
-    if (!complaint?.due_date) return false;
+    if (!task?.due_date) return false;
     const status = String(task.status || '').toLowerCase();
     if (['completed', 'closed', 'cancelled'].includes(status)) return false;
     const dueNoon = new Date(task.due_date);
@@ -458,53 +458,53 @@ const TicketsBoard = ({ viewMode = 'kanban', onViewModeChange, refreshNonce = 0 
     <>
       <Navbar />
       <Loader loading={loading} />
-      <div className="trello-board-wrapper">
+      <div className="issue-board-wrapper">
         {/* <PageHeader title="Tasks Board" showBackButton={false} showAdd={false} /> */}
-        <div className="trello-board-content">
-          <div className="trello-board-toolbar">
-            <div className="trello-board-toolbar-top">
-              <div className="tl-scope-switch" role="tablist" aria-label="Ticket scope">
+        <div className="issue-board-content">
+          <div className="issue-board-toolbar">
+            <div className="issue-board-toolbar-top">
+              <div className="issue-list-scope-switch" role="tablist" aria-label="Ticket scope">
                 <button
                   type="button"
                   role="tab"
                   aria-selected={activeTab === 'assigned_to_me'}
-                  className={`tl-scope-switch__btn ${activeTab === 'assigned_to_me' ? 'is-active is-mine' : ''}`}
+                  className={`issue-list-scope-switch__btn ${activeTab === 'assigned_to_me' ? 'is-active is-mine' : ''}`}
                   onClick={() => handleTabChange('assigned_to_me')}
                   title="Assigned to me"
                 >
                   <FiUserCheck />
-                  <span className="tl-scope-switch__label">Me</span>
-                  <span className="tl-scope-switch__count">{tabCounts.assigned_to_me}</span>
+                  <span className="issue-list-scope-switch__label">Me</span>
+                  <span className="issue-list-scope-switch__count">{tabCounts.assigned_to_me}</span>
                 </button>
                 <button
                   type="button"
                   role="tab"
                   aria-selected={activeTab === 'other_tasks'}
-                  className={`tl-scope-switch__btn ${activeTab === 'other_tasks' ? 'is-active is-other' : ''}`}
+                  className={`issue-list-scope-switch__btn ${activeTab === 'other_tasks' ? 'is-active is-other' : ''}`}
                   onClick={() => handleTabChange('other_tasks')}
                   title="Assigned by me"
                 >
                   <FiList />
-                  <span className="tl-scope-switch__label">Others</span>
-                  <span className="tl-scope-switch__count">{tabCounts.other_tasks}</span>
+                  <span className="issue-list-scope-switch__label">Others</span>
+                  <span className="issue-list-scope-switch__count">{tabCounts.other_tasks}</span>
                 </button>
                 {isManager && (
                   <button
                     type="button"
                     role="tab"
                     aria-selected={activeTab === 'assigned_to_team'}
-                    className={`tl-scope-switch__btn ${activeTab === 'assigned_to_team' ? 'is-active is-team' : ''}`}
+                    className={`issue-list-scope-switch__btn ${activeTab === 'assigned_to_team' ? 'is-active is-team' : ''}`}
                     onClick={() => handleTabChange('assigned_to_team')}
                     title="Assigned to team"
                   >
                     <FiUsers />
-                    <span className="tl-scope-switch__label">Team</span>
-                    <span className="tl-scope-switch__count">{tabCounts.assigned_to_team}</span>
+                    <span className="issue-list-scope-switch__label">Team</span>
+                    <span className="issue-list-scope-switch__count">{tabCounts.assigned_to_team}</span>
                   </button>
                 )}
               </div>
 
-              <div className="trello-board-toolbar-assignee">
+              <div className="issue-board-toolbar-assignee">
                 <TicketAssigneeFilter
                   value={assignedUser}
                   onSelect={setAssignedUser}
@@ -513,15 +513,15 @@ const TicketsBoard = ({ viewMode = 'kanban', onViewModeChange, refreshNonce = 0 
                 />
               </div>
 
-              <div className="trello-board-toolbar-right">
+              <div className="issue-board-toolbar-right">
                 <button
                   type="button"
-                  className="tl-filter-clear-btn"
+                  className="issue-list-filter-clear-btn"
                   onClick={toggleFilters}
                 >
                   {filtersOpen ? 'Hide filters' : 'Show filters'}
                 </button>
-                <BoardColumnPicker
+                <IssueBoardColumnPicker
                   open={columnPickerOpen}
                   onToggle={() => setColumnPickerOpen((prev) => !prev)}
                   onClose={() => setColumnPickerOpen(false)}
@@ -536,7 +536,7 @@ const TicketsBoard = ({ viewMode = 'kanban', onViewModeChange, refreshNonce = 0 
 
                 <button
                   type="button"
-                  className="trello-board-add-btn"
+                  className="issue-board-add-btn"
                   title="Add task"
                   disabled={!taskPerms.canCreate}
                   onClick={
@@ -551,7 +551,7 @@ const TicketsBoard = ({ viewMode = 'kanban', onViewModeChange, refreshNonce = 0 
             </div>
 
             <CollapsibleFilters open={filtersOpen}>
-            <div className="trello-board-toolbar-filters filters-section">
+            <div className="issue-board-toolbar-filters filters-section">
               <SearchFilter
                 filterKey="search"
                 label="Search"
@@ -623,46 +623,46 @@ const TicketsBoard = ({ viewMode = 'kanban', onViewModeChange, refreshNonce = 0 
             </CollapsibleFilters>
           </div>
 
-          {/* <p className="trello-board-hint">
+          {/* <p className="issue-board-hint">
             Drag cards or use ⋮ menu to move status. Click a card to open details.
           </p> */}
 
-          {error && <div className="tl-status-message tl-status-message--error">{error}</div>}
+          {error && <div className="issue-list-issue-status-message issue-list-issue-status-message--error">{error}</div>}
 
           {!loading && visibleBoardColumns.length === 0 && (
-            <div className="trello-board-empty">
+            <div className="issue-board-empty">
               No columns selected. Open Show/hide columns and pick at least one.
             </div>
           )}
 
           {!loading && visibleBoardColumns.length > 0 && visibleTasks.length === 0 && (
-            <div className="trello-board-empty">No tickets in this view.</div>
+            <div className="issue-board-empty">No tickets in this view.</div>
           )}
 
           {(loading || visibleTasks.length > 0) && visibleBoardColumns.length > 0 && (
-          <div className="trello-board-scroll">
-            <div className="trello-board-columns">
+          <div className="issue-board-scroll">
+            <div className="issue-board-columns">
               {visibleBoardColumns.map((column) => (
                 <section
                   key={column.id}
-                  className={`trello-board-column ${dropColumnId === column.id ? 'trello-board-column--drag-over' : ''}`}
+                  className={`issue-board-column ${dropColumnId === column.id ? 'issue-board-column--drag-over' : ''}`}
                   onDragOver={(e) => handleColumnDragOver(e, column.id)}
                   onDragLeave={() => setDropColumnId(null)}
                   onDrop={(e) => handleColumnDrop(e, column.id)}
                 >
-                  <header className="trello-board-column-header">
-                    <div className="trello-board-column-title">
+                  <header className="issue-board-column-header">
+                    <div className="issue-board-column-title">
                       <span
-                        className="trello-board-column-dot"
+                        className="issue-board-column-dot"
                         style={{ backgroundColor: column.color }}
                       />
                       {column.label}
                     </div>
-                    <span className="trello-board-column-count">
+                    <span className="issue-board-column-count">
                       {(tasksByColumn[column.id] || []).length}
                     </span>
                   </header>
-                  <div className="trello-board-column-cards">
+                  <div className="issue-board-column-cards">
                     {(tasksByColumn[column.id] || []).map((task) => {
                       const due = formatDate(task.due_date);
                       const overdue = isOverdue(task);
@@ -671,7 +671,7 @@ const TicketsBoard = ({ viewMode = 'kanban', onViewModeChange, refreshNonce = 0 
                       return (
                         <article
                           key={task.id}
-                          className={`trello-board-card${draggingTaskId === task.id ? ' trello-board-card--dragging' : ''}${isUpdating ? ' trello-board-card--updating' : ''}`}
+                          className={`issue-board-card${draggingTaskId === task.id ? ' issue-board-card--dragging' : ''}${isUpdating ? ' issue-board-card--updating' : ''}`}
                           style={getCardColorStyle(task.id)}
                           draggable={draggable}
                           onDragStart={(e) => handleDragStart(e, task)}
@@ -689,13 +689,13 @@ const TicketsBoard = ({ viewMode = 'kanban', onViewModeChange, refreshNonce = 0 
                             }
                           }}
                         >
-                          <div className="trello-board-card-header">
+                          <div className="issue-board-card-header">
                             <span
-                              className={`trello-board-priority trello-board-priority--${task.priority || 'medium'}`}
+                              className={`issue-board-priority issue-board-priority--${task.priority || 'medium'}`}
                             >
                               {capitalize(task.priority || 'medium')}
                             </span>
-                            <span className="trello-board-card-dept" title={capitalize(task.department)}>
+                            <span className="issue-board-card-dept" title={capitalize(task.department)}>
                               {capitalize(task.department)}
                             </span>
                             <TicketCardMenu
@@ -723,11 +723,11 @@ const TicketsBoard = ({ viewMode = 'kanban', onViewModeChange, refreshNonce = 0 
                               canMove={canChangeStatus(task)}
                             />
                           </div>
-                          <h4 className="trello-board-card-title">{task.title}</h4>
+                          <h4 className="issue-board-card-title">{task.title}</h4>
                           {due && (
-                            <div className="trello-board-card-meta">
+                            <div className="issue-board-card-meta">
                               <span
-                                className={`trello-board-card-due ${overdue ? 'trello-board-card-due--overdue' : ''}`}
+                                className={`issue-board-card-due ${overdue ? 'issue-board-card-due--overdue' : ''}`}
                               >
                                 {overdue ? 'Overdue · ' : ''}
                                 {due}
@@ -753,9 +753,9 @@ const TicketsBoard = ({ viewMode = 'kanban', onViewModeChange, refreshNonce = 0 
         onOpenTask={setSelectedTaskId}
       />
 
-      <TicketFormModal
+      <IssueTicketFormModal
         mode={ticketFormModal.mode}
-        taskId={ticketFormModal.taskId}
+        ticketId={ticketFormModal.taskId}
         defaultDepartment={user?.department}
         onClose={closeTicketFormModal}
         onSaved={handleTaskFormSaved}

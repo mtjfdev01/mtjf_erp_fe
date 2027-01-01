@@ -53,7 +53,7 @@ export default function TrackComplaintCase() {
   return (
     <>
       <Navbar />
-      <div className="list-wrapper cc-shell">
+      <div className="complaint-shell">
         <PageHeader
           title="Track Complaint or Ticket"
           showBackButton
@@ -61,7 +61,7 @@ export default function TrackComplaintCase() {
           showAdd={false}
         />
         <div className="list-content complaint-case-track">
-          <div className="complaint-case-track__card cc-surface">
+          <div className="complaint-case-track__card complaint-surface">
             <div className="complaint-case-track__intro">
               <div className="complaint-case-track__icon">
                 <FiSearch />
@@ -95,8 +95,8 @@ export default function TrackComplaintCase() {
             {result?.record_type === 'ticket' ? (
               <section className="complaint-case-track__result">
                 <div className="complaint-case-track__result-head">
-                  <span className="cc-code">{result.ticket_tracking_code}</span>
-                  <span className={`cc-status cc-status--${result.status}`}>
+                  <span className="complaint-code">{result.ticket_tracking_code}</span>
+                  <span className={`complaint-status complaint-status--${result.status}`}>
                     {formatTicketStatus(result.status)}
                   </span>
                 </div>
@@ -119,8 +119,8 @@ export default function TrackComplaintCase() {
             ) : result ? (
               <section className="complaint-case-track__result">
                 <div className="complaint-case-track__result-head">
-                  <span className="cc-code">{result.complaint_code}</span>
-                  <span className={`cc-status cc-status--${result.status}`}>
+                  <span className="complaint-code">{result.complaint_code}</span>
+                  <span className={`complaint-status complaint-status--${result.status}`}>
                     {getStatusLabel(result.status)}
                   </span>
                 </div>

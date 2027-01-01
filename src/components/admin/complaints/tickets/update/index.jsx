@@ -19,7 +19,7 @@ import SearchableMultiSelect from '../../../../common/SearchableMultiSelect';
 import RequestPendingAttachments, {
   uploadPendingRequestAttachments,
 } from '../../shared/RequestPendingAttachments';
-import MovAssignmentPicker from '../../../tasks/shared/MovAssignmentPicker';
+import MovAssignmentPicker from '../shared/IssueMovAssignmentPicker';
 import { getRequestDisplayNumber } from '../../cases/shared/complaintCaseConfig';
 import {
   REQUEST_QUEUES,
@@ -37,7 +37,6 @@ import {
   DEPARTMENT_OPTIONS,
   getDepartmentLabel,
 } from '../../cases/shared/complaintCaseConfig';
-import '../../cases/shared/complaintCase.css';
 import '../../../../../styles/variables.css';
 import './index.css';
 
@@ -95,28 +94,28 @@ const TaskFormSelect = ({
         {label}
         {required && <span className="required-mark">*</span>}
       </label>
-      <div className="task-custom-select-container">
+      <div className="issue-custom-select-container">
         <div
-          className={`task-custom-select-display ${isOpen ? 'is-open' : ''} ${error ? 'has-error' : ''} ${disabled ? 'is-disabled' : ''}`}
+          className={`issue-custom-select-display ${isOpen ? 'is-open' : ''} ${error ? 'has-error' : ''} ${disabled ? 'is-disabled' : ''}`}
           onClick={handleToggle}
         >
-          <span className="task-custom-select-leading">
+          <span className="issue-custom-select-leading">
             {Icon && (
-              <Icon className={`task-custom-select-field-icon ${iconClassName}`} />
+              <Icon className={`issue-custom-select-field-icon ${iconClassName}`} />
             )}
-            <span className={`task-custom-select-value ${!value ? 'is-placeholder' : ''}`}>
+            <span className={`issue-custom-select-value ${!value ? 'is-placeholder' : ''}`}>
               {getDisplayLabel()}
             </span>
           </span>
-          <span className="task-custom-select-arrow">▼</span>
+          <span className="issue-custom-select-arrow">▼</span>
         </div>
 
         {isOpen && (
-          <div className="task-custom-select-dropdown">
+          <div className="issue-custom-select-dropdown">
             {showDefaultOption && (
               <button
                 type="button"
-                className={`task-custom-select-option ${!value ? 'is-selected' : ''}`}
+                className={`issue-custom-select-option ${!value ? 'is-selected' : ''}`}
                 onClick={() => handleSelect('')}
               >
                 {defaultOptionText || `Select ${label}`}
@@ -129,7 +128,7 @@ const TaskFormSelect = ({
                 <button
                   key={optValue}
                   type="button"
-                  className={`task-custom-select-option ${value === optValue ? 'is-selected' : ''}`}
+                  className={`issue-custom-select-option ${value === optValue ? 'is-selected' : ''}`}
                   onClick={() => handleSelect(optValue)}
                 >
                   {optLabel}
@@ -238,46 +237,46 @@ const ProjectProgramSelect = ({ value, onChange, error }) => {
       <label className="form-label">
         Project/Program <span className="required-mark">*</span>
       </label>
-      <div className="task-custom-select-container">
+      <div className="issue-custom-select-container">
         <div
-          className={`task-custom-select-display ${isOpen ? 'is-open' : ''} ${error ? 'has-error' : ''}`}
+          className={`issue-custom-select-display ${isOpen ? 'is-open' : ''} ${error ? 'has-error' : ''}`}
           onClick={handleToggle}
         >
           {value ? (
-            <span className="task-custom-select-value">{getDisplayValue()}</span>
+            <span className="issue-custom-select-value">{getDisplayValue()}</span>
           ) : (
-            <span className="task-custom-select-placeholder">Select Project or Program</span>
+            <span className="issue-custom-select-placeholder">Select Project or Program</span>
           )}
-          <span className="task-custom-select-arrow">▼</span>
+          <span className="issue-custom-select-arrow">▼</span>
         </div>
 
         {value && (
-          <button type="button" className="task-custom-select-clear-btn" onClick={handleClear}>❌</button>
+          <button type="button" className="issue-custom-select-clear-btn" onClick={handleClear}>❌</button>
         )}
 
         {isOpen && (
-          <div className="task-custom-select-dropdown">
-            <div className="task-custom-select-dropdown-header">
-              <span className="task-custom-select-dropdown-title">
+          <div className="issue-custom-select-dropdown">
+            <div className="issue-custom-select-dropdown-header">
+              <span className="issue-custom-select-dropdown-title">
                 {selectionStep === 'category' ? 'Select Category' : projectCategory}
               </span>
               {selectionStep === 'item' && (
-                <button type="button" className="task-custom-select-back-link" onClick={handleBack}>
+                <button type="button" className="issue-custom-select-back-link" onClick={handleBack}>
                   ◀ Back
                 </button>
               )}
             </div>
 
-            <div className="task-custom-select-options-list">
+            <div className="issue-custom-select-options-list">
               {selectionStep === 'category' ? (
                 <>
-                  <button type="button" className="task-custom-select-option" onClick={() => handleCategorySelect('Projects')}>
-                    <span><span className="task-custom-select-option-icon">📁</span> Projects</span>
-                    <span className="task-custom-select-option-arrow">›</span>
+                  <button type="button" className="issue-custom-select-option" onClick={() => handleCategorySelect('Projects')}>
+                    <span><span className="issue-custom-select-option-icon">📁</span> Projects</span>
+                    <span className="issue-custom-select-option-arrow">›</span>
                   </button>
-                  <button type="button" className="task-custom-select-option" onClick={() => handleCategorySelect('Programs')}>
-                    <span><span className="task-custom-select-option-icon">📋</span> Programs</span>
-                    <span className="task-custom-select-option-arrow">›</span>
+                  <button type="button" className="issue-custom-select-option" onClick={() => handleCategorySelect('Programs')}>
+                    <span><span className="issue-custom-select-option-icon">📋</span> Programs</span>
+                    <span className="issue-custom-select-option-arrow">›</span>
                   </button>
                 </>
               ) : (
@@ -285,7 +284,7 @@ const ProjectProgramSelect = ({ value, onChange, error }) => {
                   <button
                     key={item}
                     type="button"
-                    className={`task-custom-select-option ${value === item ? 'is-selected' : ''}`}
+                    className={`issue-custom-select-option ${value === item ? 'is-selected' : ''}`}
                     onClick={() => handleItemSelect(item)}
                   >
                     {item}
@@ -313,21 +312,21 @@ const HelpRequestUpdateFields = ({
 
   return (
     <>
-      <section className="cc-surface complaint-ticket-update__section">
-        <h3 className="cc-section-title"><span /> Request type</h3>
-        <div className="complaint-ticket-update__fixed-request-type">
+      <section className="issue-ticket-update__surface issue-ticket-update__section">
+        <h3 className="issue-ticket-update__section-title"><span /> Request type</h3>
+        <div className="issue-ticket-update__fixed-request-type">
           <strong>Get help</strong>
           <small>Update the request details while keeping this request type unchanged.</small>
         </div>
       </section>
 
-      <section className="cc-surface complaint-ticket-update__section">
-        <h3 className="cc-section-title"><span /> Request details</h3>
-        <p className="complaint-ticket-update__hint">
+      <section className="issue-ticket-update__surface issue-ticket-update__section">
+        <h3 className="issue-ticket-update__section-title"><span /> Request details</h3>
+        <p className="issue-ticket-update__hint">
           Choose the team and issue details so your request reaches the right people.
         </p>
-        <p className="complaint-ticket-update__field-heading">Who should handle it?</p>
-        <div className="complaint-ticket-update__queues">
+        <p className="issue-ticket-update__field-heading">Who should handle it?</p>
+        <div className="issue-ticket-update__queues">
           {Object.entries(REQUEST_QUEUES).map(([value, queue]) => (
             <label
               key={value}
@@ -355,7 +354,7 @@ const HelpRequestUpdateFields = ({
           ))}
         </div>
 
-        <div className="complaint-ticket-update__request-grid">
+        <div className="issue-ticket-update__request-grid">
           <label className="form-label">
             Category <span className="required-mark">*</span>
             <select
@@ -419,9 +418,9 @@ const HelpRequestUpdateFields = ({
               ))}
             </select>
           </label>
-          <fieldset className="complaint-ticket-update__impact">
+          <fieldset className="issue-ticket-update__impact">
             <legend>Who is affected?</legend>
-            <div className="complaint-ticket-update__impact-choices">
+            <div className="issue-ticket-update__impact-choices">
               {REQUEST_IMPACT.map((item) => (
                 <label key={item.value}>
                   <input
@@ -444,9 +443,9 @@ const HelpRequestUpdateFields = ({
         </div>
       </section>
 
-      <section className="cc-surface complaint-ticket-update__section">
-        <h3 className="cc-section-title"><span /> Describe the request</h3>
-        <div className="complaint-ticket-update__request-grid">
+      <section className="issue-ticket-update__surface issue-ticket-update__section">
+        <h3 className="issue-ticket-update__section-title"><span /> Describe the request</h3>
+        <div className="issue-ticket-update__request-grid">
           <FormInput
             label="Subject"
             name="helpTitle"
@@ -481,12 +480,12 @@ const HelpRequestUpdateFields = ({
             {attachmentsContent}
           </div>
         </div>
-        <div className="complaint-ticket-update__sla" aria-live="polite">
+        <div className="issue-ticket-update__sla" aria-live="polite">
           {!sla ? (
             <span>Choose a category to see the priority and expected time.</span>
           ) : (
             <>
-              <span className={`complaint-ticket-update__priority complaint-ticket-update__priority--${priority}`}>
+              <span className={`issue-ticket-update__priority issue-ticket-update__issue-priority--${priority}`}>
                 {priority} priority
               </span>
               <span>
@@ -541,17 +540,17 @@ const ComplaintCaseUpdateFields = ({
 
   return (
     <>
-      <section className="cc-surface complaint-ticket-update__case-section complaint-ticket-update__case-mode">
-        <h3 className="cc-section-title"><span /> What do you need?</h3>
-        <div className="complaint-ticket-update__case-mode-choice is-selected">
+      <section className="issue-ticket-update__surface issue-ticket-update__case-section issue-ticket-update__case-mode">
+        <h3 className="issue-ticket-update__section-title"><span /> What do you need?</h3>
+        <div className="issue-ticket-update__case-mode-choice is-selected">
           <strong>Make a complaint</strong>
           <small>About behaviour or negligence. Kept confidential.</small>
         </div>
       </section>
 
-      <section className="cc-surface complaint-ticket-update__case-section">
-        <h3 className="cc-section-title"><span /> Complaint details</h3>
-        <div className="complaint-ticket-update__case-grid">
+      <section className="issue-ticket-update__surface issue-ticket-update__case-section">
+        <h3 className="issue-ticket-update__section-title"><span /> Complaint details</h3>
+        <div className="issue-ticket-update__case-grid">
           <label className="form-label">
             Complaint type <span className="required-mark">*</span>
             <select
@@ -585,7 +584,7 @@ const ComplaintCaseUpdateFields = ({
               </select>
             </label>
           ) : (
-            <p className="complaint-ticket-update__case-department">
+            <p className="issue-ticket-update__case-department">
               Department it is about: {getDepartmentLabel(targetDepartment)}
             </p>
           )}
@@ -599,7 +598,7 @@ const ComplaintCaseUpdateFields = ({
               placeholder="Describe the complaint type"
             />
           )}
-          <div className="complaint-ticket-update__case-involved-person">
+          <div className="issue-ticket-update__case-involved-person">
             <SearchableDropdown
               label="Person involved"
               name="accused_person_search"
@@ -621,7 +620,7 @@ const ComplaintCaseUpdateFields = ({
                 setComplaintForm((previous) => ({ ...previous, accused_person_name: '' }));
               }}
               renderOption={(person) => (
-                <div className="complaint-ticket-update__case-person-option">
+                <div className="issue-ticket-update__case-person-option">
                   <strong>{getUserDisplayName(person)}</strong>
                   {person.email && <span>{person.email}</span>}
                   <span>Department: {getDepartmentLabel(person.department)}</span>
@@ -631,7 +630,7 @@ const ComplaintCaseUpdateFields = ({
               minSearchLength={2}
             />
           </div>
-          <div className="form-group complaint-ticket-update__case-grid-full">
+          <div className="form-group issue-ticket-update__case-grid-full">
             <SearchableMultiSelect
               label="Related ticket (optional)"
               value={complaintForm.related_issue_id
@@ -660,7 +659,7 @@ const ComplaintCaseUpdateFields = ({
             placeholder="Brief summary of the complaint"
           />
           {complaintForm.department ? (
-            <p className="complaint-ticket-update__case-department">
+            <p className="issue-ticket-update__case-department">
               Submitted from your department: {getDepartmentLabel(complaintForm.department)}
             </p>
           ) : (
@@ -683,7 +682,7 @@ const ComplaintCaseUpdateFields = ({
               </select>
             </label>
           )}
-          <div className="form-group complaint-ticket-update__case-grid-full">
+          <div className="form-group issue-ticket-update__case-grid-full">
             <FormTextarea
               label="What happened?"
               name="complainer_narrative"
@@ -702,7 +701,7 @@ const ComplaintCaseUpdateFields = ({
             />
           </div>
         </div>
-        <div className="complaint-ticket-update__case-privacy">
+        <div className="issue-ticket-update__case-privacy">
           <label>
             <input
               type="checkbox"
@@ -721,9 +720,9 @@ const ComplaintCaseUpdateFields = ({
         </div>
       </section>
 
-      <details className="cc-surface complaint-ticket-update__case-extra">
+      <details className="issue-ticket-update__surface issue-ticket-update__case-extra">
         <summary>Additional complaint details (optional)</summary>
-        <div className="complaint-ticket-update__case-grid">
+        <div className="issue-ticket-update__case-grid">
           <label className="form-label">
             Your department
             <select
@@ -750,7 +749,7 @@ const ComplaintCaseUpdateFields = ({
           />
           {canEditNominees && (
             <>
-              <div className="form-group complaint-ticket-update__case-grid-full">
+              <div className="form-group issue-ticket-update__case-grid-full">
                 <SearchableMultiSelect
                   label="Additional departments involved (optional)"
                   value={nominatedDepartments}
@@ -762,7 +761,7 @@ const ComplaintCaseUpdateFields = ({
                   placeholder="Add another department"
                 />
               </div>
-              <div className="form-group complaint-ticket-update__case-grid-full">
+              <div className="form-group issue-ticket-update__case-grid-full">
                 <SearchableMultiSelect
                   label="Specific users involved (optional)"
                   value={nominatedUsers}
@@ -1485,7 +1484,7 @@ const UpdateTask = ({
         if (toUpload.length > 0) {
           const { uploaded, failed } = await uploadPendingRequestAttachments({
             axiosInstance,
-            taskId: id,
+            ticketId: id,
             items: toUpload,
             isInitial: true,
           });
@@ -1585,7 +1584,7 @@ const UpdateTask = ({
         if (toUpload.length > 0) {
           const { uploaded, failed } = await uploadPendingRequestAttachments({
             axiosInstance,
-            taskId: id,
+            ticketId: id,
             items: toUpload,
             isInitial: true,
           });
@@ -1696,7 +1695,7 @@ const UpdateTask = ({
       if (toUpload.length > 0) {
         const { uploaded, failed } = await uploadPendingRequestAttachments({
           axiosInstance,
-          taskId: id,
+          ticketId: id,
           items: toUpload,
           isInitial: true,
         });
@@ -1733,14 +1732,14 @@ const UpdateTask = ({
   const attachmentFields = (
     <>
       {existingAttachments.length > 0 && (
-        <div className="task-existing-attachments complaint-ticket-update__existing-attachments">
-          <div className="complaint-ticket-update__subheading">Current attachments</div>
-          <ul className="task-pending-attachments__list">
+        <div className="issue-existing-attachments issue-ticket-update__existing-attachments">
+          <div className="issue-ticket-update__subheading">Current attachments</div>
+          <ul className="request-pending-attachments__list">
             {existingAttachments.map((attachment) => {
               const displayName = attachment.description || attachment.file_name;
               return (
-                <li key={attachment.id} className="task-pending-attachments__item">
-                  <div className="task-pending-attachments__item-main">
+                <li key={attachment.id} className="request-pending-attachments__item">
+                  <div className="request-pending-attachments__item-main">
                     <strong>{displayName}</strong>
                     {attachment.description &&
                       attachment.file_name &&
@@ -1748,7 +1747,7 @@ const UpdateTask = ({
                         <span>{attachment.file_name}</span>
                       )}
                   </div>
-                  <div className="complaint-ticket-update__attachment-actions">
+                  <div className="issue-ticket-update__attachment-actions">
                     <a
                       href={getAttachmentHref(attachment.file_url)}
                       target="_blank"
@@ -1758,7 +1757,7 @@ const UpdateTask = ({
                     </a>
                     <button
                       type="button"
-                      className="task-pending-attachments__remove"
+                      className="request-pending-attachments__remove"
                       onClick={() => handleRemoveExistingAttachment(attachment.id)}
                       disabled={
                         removingAttachmentId === attachment.id ||
@@ -1778,6 +1777,8 @@ const UpdateTask = ({
       )}
       <RequestPendingAttachments
         ref={attachmentsRef}
+        classPrefix="issue"
+        titleClassName="issue-add-task-section-title"
         items={pendingAttachments}
         onChange={setPendingAttachments}
         fileInputId="ticket-update-attachment-file"
@@ -1792,16 +1793,16 @@ const UpdateTask = ({
       <>
         {!isModal && <Navbar />}
         <div
-          className={`complaint-ticket-update ${
-            isModal ? 'complaint-ticket-update--modal' : 'list-wrapper cc-shell'
+          className={`issue-ticket-update ${
+            isModal ? 'issue-ticket-update--modal' : 'issue-ticket-update__wrapper'
           }`}
         >
           {isModal ? (
-            <div className="complaint-ticket-update__modal-header">
-              <h2 className="complaint-ticket-update__modal-title">{updateTitle}</h2>
+            <div className="issue-ticket-update__modal-header">
+              <h2 className="issue-ticket-update__modal-title">{updateTitle}</h2>
                 <button
                   type="button"
-                  className="complaint-ticket-update__modal-close"
+                  className="issue-ticket-update__modal-close"
                   onClick={handleBack}
                   aria-label="Close"
                 >
@@ -1814,11 +1815,11 @@ const UpdateTask = ({
           <div
             className={
               isModal
-                ? 'complaint-ticket-update__content complaint-ticket-update__content--modal'
-                : 'list-content complaint-ticket-update__content'
+                ? 'issue-ticket-update__content issue-ticket-update__content--modal'
+                : 'list-content issue-ticket-update__content'
             }
           >
-            <div className="status-message">Loading {kindLower}...</div>
+            <div className="issue-status-message">Loading {kindLower}...</div>
           </div>
         </div>
       </>
@@ -1829,16 +1830,16 @@ const UpdateTask = ({
     <>
       {!isModal && <Navbar />}
       <div
-        className={`complaint-ticket-update ${
-          isModal ? 'complaint-ticket-update--modal' : 'list-wrapper cc-shell'
+        className={`issue-ticket-update ${
+          isModal ? 'issue-ticket-update--modal' : 'issue-ticket-update__wrapper'
         }`}
       >
         {isModal ? (
-          <div className="complaint-ticket-update__modal-header">
-            <h2 className="complaint-ticket-update__modal-title">{updateTitle}</h2>
+          <div className="issue-ticket-update__modal-header">
+            <h2 className="issue-ticket-update__modal-title">{updateTitle}</h2>
               <button
                 type="button"
-                className="complaint-ticket-update__modal-close"
+                className="issue-ticket-update__modal-close"
                 onClick={handleBack}
                 aria-label="Close"
               >
@@ -1851,12 +1852,12 @@ const UpdateTask = ({
         <div
           className={
             isModal
-              ? 'complaint-ticket-update__content complaint-ticket-update__content--modal'
-              : 'list-content complaint-ticket-update__content'
+              ? 'issue-ticket-update__content issue-ticket-update__content--modal'
+              : 'list-content issue-ticket-update__content'
           }
         >
-          {error && <div className="status-message status-message--error">{error}</div>}
-          <form className="complaint-ticket-update__form" onSubmit={handleSubmit}>
+          {error && <div className="issue-status-message issue-status-message--error">{error}</div>}
+          <form className="issue-ticket-update__form" onSubmit={handleSubmit}>
             {isComplaintCase ? (
               <ComplaintCaseUpdateFields
                 complaintForm={complaintForm}
@@ -1883,14 +1884,14 @@ const UpdateTask = ({
               />
             ) : (
               <>
-            <section className="cc-surface complaint-ticket-update__section complaint-ticket-update__mode">
-              <h3 className="cc-section-title">
+            <section className="issue-ticket-update__surface issue-ticket-update__section issue-ticket-update__mode">
+              <h3 className="issue-ticket-update__section-title">
                 <span />
                 What do you need?
               </h3>
-              <div className="complaint-ticket-update__mode-choices">
+              <div className="issue-ticket-update__mode-choices">
                 <label
-                  className={`complaint-ticket-update__mode-choice ${
+                  className={`issue-ticket-update__mode-choice ${
                     form.type === 'issue' ? 'is-selected' : ''
                   }`}
                 >
@@ -1909,7 +1910,7 @@ const UpdateTask = ({
                   </span>
                 </label>
                 <label
-                  className={`complaint-ticket-update__mode-choice ${
+                  className={`issue-ticket-update__mode-choice ${
                     form.type === 'complaint' ? 'is-selected' : ''
                   }`}
                 >
@@ -1930,19 +1931,19 @@ const UpdateTask = ({
               </div>
             </section>
 
-            <section className="cc-surface complaint-ticket-update__section">
-              <h3 className="cc-section-title">
+            <section className="issue-ticket-update__surface issue-ticket-update__section">
+              <h3 className="issue-ticket-update__section-title">
                 <span />
                 Request details
               </h3>
-              <div className="add-task-grid-2">
+              <div className="issue-add-task-grid-2">
                 <TaskFormSelect
                   name="scope"
                   label="Scope"
                   value={form.scope}
                   onChange={handleChange}
                   icon={FiClipboard}
-                  iconClassName="task-custom-select-field-icon--task-type"
+                  iconClassName="issue-custom-select-field-icon--issue-type"
                   options={[
                     { value: 'internal', label: 'Internal' },
                     { value: 'external', label: 'External' },
@@ -1957,12 +1958,12 @@ const UpdateTask = ({
               </div>
             </section>
 
-            <section className="cc-surface complaint-ticket-update__section">
-              <h3 className="cc-section-title">
+            <section className="issue-ticket-update__surface issue-ticket-update__section">
+              <h3 className="issue-ticket-update__section-title">
                 <span />
                 Describe the request
               </h3>
-              <div className="complaint-ticket-update__field-full">
+              <div className="issue-ticket-update__field-full">
                 <FormInput
                   name="title"
                   label="Subject"
@@ -1971,7 +1972,7 @@ const UpdateTask = ({
                   placeholder="Enter a brief subject"
                 />
               </div>
-              <div className="add-task-description-wrap complaint-ticket-update__field-full">
+              <div className="issue-add-task-description-wrap issue-ticket-update__field-full">
                 <FormTextarea
                   name="description"
                   label="Description"
@@ -1981,28 +1982,28 @@ const UpdateTask = ({
                   rows={3}
                   maxLength={500}
                 />
-                <div className="add-task-char-count">
+                <div className="issue-add-task-char-count">
                   {(form.description || '').length}/500
                 </div>
               </div>
             </section>
 
-            <section className="cc-surface complaint-ticket-update__section">
-              <h3 className="cc-section-title">
+            <section className="issue-ticket-update__surface issue-ticket-update__section">
+              <h3 className="issue-ticket-update__section-title">
                 <span />
                 Ticket management
               </h3>
-              <div className="add-task-setup-grid add-task-setup-grid--update">
+              <div className="issue-add-task-setup-grid issue-add-task-setup-grid--update">
                 <TaskFormSelect
                   name="status"
                   label="Status"
                   value={form.status}
                   onChange={handleChange}
                   icon={FiFlag}
-                  iconClassName="task-custom-select-field-icon--status"
+                  iconClassName="issue-custom-select-field-icon--status"
                   options={statusOptions}
                 />
-                <div className="add-task-setup-assignees">
+                <div className="issue-add-task-setup-assignees">
                   <SearchableMultiSelect
                     label="Assigned Users"
                     onSearch={searchAssignees}
@@ -2036,7 +2037,7 @@ const UpdateTask = ({
                   value={form.workflow_type}
                   onChange={handleChange}
                   icon={FiGitBranch}
-                  iconClassName="task-custom-select-field-icon--workflow"
+                  iconClassName="issue-custom-select-field-icon--workflow"
                   options={['standard', 'approval_required'].map((w) => ({
                     value: w,
                     label: w
@@ -2046,7 +2047,7 @@ const UpdateTask = ({
                   }))}
                 />
                 {form.workflow_type === 'approval_required' && (
-                  <div className="add-task-conditional-block">
+                  <div className="issue-add-task-conditional-block">
                     <SearchableMultiSelect
                       label="Approvers"
                       apiEndpoint="/users/options"
@@ -2083,7 +2084,7 @@ const UpdateTask = ({
                   value={form.priority}
                   onChange={handleChange}
                   icon={FiAlignJustify}
-                  iconClassName="task-custom-select-field-icon--priority"
+                  iconClassName="issue-custom-select-field-icon--priority"
                   options={['low', 'medium', 'high', 'critical'].map((p) => ({
                     value: p,
                     label: p[0].toUpperCase() + p.slice(1)
@@ -2095,7 +2096,7 @@ const UpdateTask = ({
                   value={form.task_type}
                   onChange={handleChange}
                   icon={FiClipboard}
-                  iconClassName="task-custom-select-field-icon--task-type"
+                  iconClassName="issue-custom-select-field-icon--issue-type"
                   options={[
                     { value: 'one_time', label: `One-time ${kindLower}` },
                     { value: 'recurring', label: `Recurring ${kindLower}` },
@@ -2104,8 +2105,8 @@ const UpdateTask = ({
                 />
               </div>
               {form.task_type === 'recurring' && (
-                <div className="add-task-conditional-block">
-                  <div className="add-task-grid-2">
+                <div className="issue-add-task-conditional-block">
+                  <div className="issue-add-task-grid-2">
                     <TaskFormSelect
                       name="recurrence_frequency"
                       label="Recurring Frequency"
@@ -2133,8 +2134,8 @@ const UpdateTask = ({
                     )}
                   </div>
                   <div className="recurrence-end-section" style={{ marginTop: '0.75rem' }}>
-                    <div className="add-task-conditional-label">End Condition</div>
-                    <div className="add-task-grid-2">
+                    <div className="issue-add-task-conditional-label">End Condition</div>
+                    <div className="issue-add-task-grid-2">
                       <TaskFormSelect
                         name="recurrence_end_type"
                         label="End After"
@@ -2173,7 +2174,7 @@ const UpdateTask = ({
               )}
 
               {assignedUsers.length > 0 && (
-                <div className="add-task-assignees-summary-compact">
+                <div className="issue-add-task-assignees-summary-compact">
                   <div className="assign-users-hint">
                     {'\u2713'} {assignedUsers.length}{' '}
                     {assignedUsers.length === 1 ? 'user selected' : 'users selected'}
@@ -2221,10 +2222,10 @@ const UpdateTask = ({
               )}
             </section>
 
-            <div className="add-task-split-row">
-              <section className="cc-surface complaint-ticket-update__section add-task-section--schedule">
-                <h3 className="cc-section-title"><span /> Schedule</h3>
-                <div className="add-task-grid-1">
+            <div className="issue-add-task-split-row">
+              <section className="issue-ticket-update__surface issue-ticket-update__section issue-add-task-section--schedule">
+                <h3 className="issue-ticket-update__section-title"><span /> Schedule</h3>
+                <div className="issue-add-task-grid-1">
                   <FormInput
                     name="start_date"
                     label="Start Date"
@@ -2244,8 +2245,8 @@ const UpdateTask = ({
                 </div>
               </section>
 
-              <section className="cc-surface complaint-ticket-update__section add-task-section--mov">
-                <h3 className="cc-section-title"><span /> Means of Verification (MOV)</h3>
+              <section className="issue-ticket-update__surface issue-ticket-update__section issue-add-task-section--mov">
+                <h3 className="issue-ticket-update__section-title"><span /> Means of Verification (MOV)</h3>
                 {movItems.map((item, index) => (
                   <div key={index} className="mov-item-row">
                     <FormInput
@@ -2293,22 +2294,22 @@ const UpdateTask = ({
             )}
 
             {!isHelpRequest && (
-              <section className="cc-surface complaint-ticket-update__section">
-                <h3 className="cc-section-title"><span /> Attachments</h3>
+              <section className="issue-ticket-update__surface issue-ticket-update__section">
+                <h3 className="issue-ticket-update__section-title"><span /> Attachments</h3>
                 {attachmentFields}
               </section>
             )}
 
-            <div className="complaint-ticket-update__actions">
+            <div className="issue-ticket-update__actions">
               <button
                 type="button"
-                className="complaint-ticket-update__cancel"
+                className="issue-ticket-update__cancel"
                 onClick={handleBack}
               >
                 Cancel
               </button>
               <button
-                className="complaint-ticket-update__submit"
+                className="issue-ticket-update__submit"
                 type="submit"
                 disabled={saving || isLockedCompleted}
                 title={editTitle}

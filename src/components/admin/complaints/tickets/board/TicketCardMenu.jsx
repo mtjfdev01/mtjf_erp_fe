@@ -9,7 +9,10 @@ import {
   FiMoreVertical,
   FiTrash2,
 } from 'react-icons/fi';
-import { BOARD_COLUMNS, CARD_COLOR_OPTIONS } from '../../../tasks/board/taskBoardConfig';
+import {
+  ISSUE_BOARD_COLUMNS as BOARD_COLUMNS,
+  ISSUE_CARD_COLOR_OPTIONS as CARD_COLOR_OPTIONS,
+} from '../shared/issueBoardConfig';
 
 const VIEWPORT_PADDING = 8;
 const MENU_GAP = 4;
@@ -101,13 +104,13 @@ export default function TicketCardMenu({
     };
   }, [open, onClose, updateDropdownPosition]);
 
-  const currentStatus = String(complaint?.status || 'open').toLowerCase();
+  const currentStatus = String(task?.status || 'open').toLowerCase();
   const moveTargets = BOARD_COLUMNS.filter((col) => col.id !== currentStatus);
 
   const dropdown = open ? (
     <div
       ref={dropdownRef}
-      className="trello-card-menu-dropdown trello-card-menu-dropdown--portal"
+      className="issue-board-menu-dropdown issue-board-menu-dropdown--portal"
       style={
         dropdownStyle
           ? { top: `${dropdownStyle.top}px`, left: `${dropdownStyle.left}px` }
@@ -117,27 +120,27 @@ export default function TicketCardMenu({
     >
       <button
         type="button"
-        className={`trello-card-menu-item ${submenu === 'color' ? 'trello-card-menu-item--active' : ''}`}
+        className={`issue-board-menu-item ${submenu === 'color' ? 'issue-board-menu-item--active' : ''}`}
         onClick={() => onSubmenu(submenu === 'color' ? null : 'color')}
       >
         <FiDroplet />
         <span>Change Color</span>
-        <FiChevronRight className="trello-card-menu-chevron" />
+        <FiChevronRight className="issue-board-menu-chevron" />
       </button>
       {submenu === 'color' && (
-        <div className="trello-card-menu-submenu">
+        <div className="issue-board-menu-submenu">
           {CARD_COLOR_OPTIONS.map((opt) => (
             <button
               key={opt.id}
               type="button"
-              className="trello-card-menu-subitem"
+              className="issue-board-menu-subitem"
               onClick={() => {
                 onColorChange(opt.id);
                 onClose();
               }}
             >
               <span
-                className="trello-card-menu-color-swatch"
+                className="issue-board-menu-color-swatch"
                 style={{ background: opt.value, borderColor: opt.border }}
               />
               {opt.label}
@@ -148,21 +151,21 @@ export default function TicketCardMenu({
 
       <button
         type="button"
-        className={`trello-card-menu-item ${submenu === 'move' ? 'trello-card-menu-item--active' : ''}`}
+        className={`issue-board-menu-item ${submenu === 'move' ? 'issue-board-menu-item--active' : ''}`}
         onClick={() => onSubmenu(submenu === 'move' ? null : 'move')}
         disabled={!canMove}
       >
         <FiCornerDownRight />
         <span>Move To</span>
-        <FiChevronRight className="trello-card-menu-chevron" />
+        <FiChevronRight className="issue-board-menu-chevron" />
       </button>
       {submenu === 'move' && (
-        <div className="trello-card-menu-submenu trello-card-menu-submenu--scroll">
+        <div className="issue-board-menu-submenu issue-board-menu-submenu--scroll">
           {moveTargets.map((col) => (
             <button
               key={col.id}
               type="button"
-              className="trello-card-menu-subitem"
+              className="issue-board-menu-subitem"
               disabled={!canMove}
               onClick={() => {
                 onMoveTo(col.id);
@@ -170,7 +173,7 @@ export default function TicketCardMenu({
               }}
             >
               <span
-                className="trello-board-column-dot"
+                className="issue-board-column-dot"
                 style={{ backgroundColor: col.color }}
               />
               {col.label}
@@ -179,11 +182,11 @@ export default function TicketCardMenu({
         </div>
       )}
 
-      <div className="trello-card-menu-divider" />
+      <div className="issue-board-menu-divider" />
 
       <button
         type="button"
-        className="trello-card-menu-item"
+        className="issue-board-menu-item"
         disabled={!canView}
         onClick={() => {
           onView();
@@ -196,7 +199,7 @@ export default function TicketCardMenu({
 
       <button
         type="button"
-        className="trello-card-menu-item"
+        className="issue-board-menu-item"
         disabled={!canEdit}
         onClick={() => {
           onEdit();
@@ -207,11 +210,11 @@ export default function TicketCardMenu({
         <span>Edit Ticket</span>
       </button>
 
-      <div className="trello-card-menu-divider" />
+      <div className="issue-board-menu-divider" />
 
       <button
         type="button"
-        className="trello-card-menu-item trello-card-menu-item--danger"
+        className="issue-board-menu-item issue-board-menu-item--danger"
         disabled={!canDelete}
         onClick={() => {
           onDelete();
@@ -225,11 +228,11 @@ export default function TicketCardMenu({
   ) : null;
 
   return (
-    <div className="trello-card-menu" ref={menuRef} onClick={(e) => e.stopPropagation()}>
+    <div className="issue-board-menu" ref={menuRef} onClick={(e) => e.stopPropagation()}>
       <button
         ref={triggerRef}
         type="button"
-        className="trello-card-menu-trigger"
+        className="issue-board-menu-trigger"
         aria-label="Ticket actions"
         aria-expanded={open}
         onClick={(e) => {

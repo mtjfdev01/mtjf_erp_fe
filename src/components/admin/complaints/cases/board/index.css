@@ -8,8 +8,8 @@
 }
 
 .complaint-case-board__column {
-  background: var(--cc-muted, #f8fafc);
-  border: 1px solid var(--cc-border, #e2e8f0);
+  background: var(--complaint-muted, #f8fafc);
+  border: 1px solid var(--complaint-border, #e2e8f0);
   border-radius: 14px;
   min-height: 460px;
   overflow: hidden;
@@ -50,14 +50,14 @@
   align-items: center;
   padding: 14px 16px;
   background: rgba(255, 255, 255, 0.7);
-  border-bottom: 1px solid var(--cc-border, #e2e8f0);
+  border-bottom: 1px solid var(--complaint-border, #e2e8f0);
 }
 
 .complaint-case-board__header h3 {
   margin: 0;
   font-size: 13px;
   font-weight: 700;
-  color: var(--cc-text, #1f2937);
+  color: var(--complaint-text, #1f2937);
   line-height: 1.3;
 }
 
@@ -67,13 +67,13 @@
   padding: 0 8px;
   border-radius: 999px;
   background: #fff;
-  border: 1px solid var(--cc-border, #e2e8f0);
+  border: 1px solid var(--complaint-border, #e2e8f0);
   display: inline-flex;
   align-items: center;
   justify-content: center;
   font-size: 12px;
   font-weight: 700;
-  color: var(--cc-text-soft, #475569);
+  color: var(--complaint-text-soft, #475569);
 }
 
 .complaint-case-board__cards {
@@ -93,7 +93,7 @@
 .complaint-case-card {
   text-align: left;
   background: #fff;
-  border: 1px solid var(--cc-border, #e2e8f0);
+  border: 1px solid var(--complaint-border, #e2e8f0);
   border-radius: 12px;
   padding: 12px 14px;
   cursor: pointer;
@@ -117,14 +117,14 @@
 .complaint-case-card__title {
   font-weight: 700;
   font-size: 14px;
-  color: var(--cc-text, #1f2937);
+  color: var(--complaint-text, #1f2937);
   margin-bottom: 6px;
   line-height: 1.35;
 }
 
 .complaint-case-card__meta {
   font-size: 12px;
-  color: var(--cc-text-soft, #64748b);
+  color: var(--complaint-text-soft, #64748b);
   margin-bottom: 8px;
 }
 

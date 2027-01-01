@@ -174,7 +174,7 @@ const AddComplaintCase = () => {
         if (pendingAttachments.length) {
           const { uploaded, failed } = await uploadPendingRequestAttachments({
             axiosInstance,
-            taskId: created.id,
+            ticketId: created.id,
             items: pendingAttachments,
             isInitial: true,
           });
@@ -261,7 +261,7 @@ const AddComplaintCase = () => {
   return (
     <>
       <Navbar />
-      <div className="list-wrapper cc-shell">
+      <div className="complaint-shell">
         <PageHeader
           title="New request"
           showBackButton
@@ -269,10 +269,10 @@ const AddComplaintCase = () => {
           showAdd={false}
         />
         <div className="list-content complaint-case-add">
-          <form onSubmit={handleSubmit} className="complaint-case-form cc-request-form">
-            <section className="cc-surface cc-request-mode">
-              <h3 className="cc-section-title"><span /> What do you need?</h3>
-              <div className="cc-request-mode__choices">
+          <form onSubmit={handleSubmit} className="complaint-case-form complaint-request-form">
+            <section className="complaint-surface complaint-request-mode">
+              <h3 className="complaint-section-title"><span /> What do you need?</h3>
+              <div className="complaint-request-mode__choices">
                 <label className={requestMode === 'help' ? 'is-selected' : ''}>
                   <input
                     type="radio"
@@ -300,20 +300,20 @@ const AddComplaintCase = () => {
                   </span>
                 </label>
               </div>
-              <p className="cc-request-sending-as">
+              <p className="complaint-request-sending-as">
                 Sending as {user?.full_name || user?.name || user?.email || 'your account'}
               </p>
             </section>
 
             {requestMode === 'help' ? (
               <>
-                <section className="cc-surface complaint-case-form__section">
-                  <h3 className="cc-section-title"><span /> Request details</h3>
+                <section className="complaint-surface complaint-case-form__section">
+                  <h3 className="complaint-section-title"><span /> Request details</h3>
                   <p className="complaint-case-form__hint">
                     Choose the team and issue details so your request reaches the right people.
                   </p>
-                  <p className="cc-request-field-heading">Who should handle it?</p>
-                  <div className="cc-request-queues">
+                  <p className="complaint-request-field-heading">Who should handle it?</p>
+                  <div className="complaint-request-queues">
                     {Object.entries(REQUEST_QUEUES).map(([value, queue]) => (
                       <label
                         key={value}
@@ -395,9 +395,9 @@ const AddComplaintCase = () => {
                         ))}
                       </select>
                     </label>
-                    <fieldset className="cc-request-impact">
+                    <fieldset className="complaint-request-impact">
                       <legend>Who is affected?</legend>
-                      <div className="cc-request-impact__choices">
+                      <div className="complaint-request-impact__choices">
                         {REQUEST_IMPACT.map((item) => (
                           <label key={item.value}>
                             <input
@@ -417,8 +417,8 @@ const AddComplaintCase = () => {
                   </div>
                 </section>
 
-                <section className="cc-surface complaint-case-form__section">
-                  <h3 className="cc-section-title"><span /> Describe the request</h3>
+                <section className="complaint-surface complaint-case-form__section">
+                  <h3 className="complaint-section-title"><span /> Describe the request</h3>
                   <div className="complaint-case-form__grid">
                     <div className="complaint-case-form__full-field">
                       <FormInput
@@ -457,7 +457,7 @@ const AddComplaintCase = () => {
                       />
                     </div>
                   </div>
-                  <div className="cc-sla-summary" aria-live="polite">
+                  <div className="complaint-sla-summary" aria-live="polite">
                     {!helpForm.category ? (
                       <span>Choose a category to see the priority and expected time.</span>
                     ) : (() => {
@@ -465,7 +465,7 @@ const AddComplaintCase = () => {
                       const sla = REQUEST_SLA_MINUTES[priority];
                       return (
                         <>
-                          <span className={`cc-sla-summary__priority cc-sla-summary__priority--${priority}`}>
+                          <span className={`complaint-sla-summary__priority complaint-sla-summary__priority--${priority}`}>
                             {priority} priority
                           </span>
                           <span>
@@ -485,8 +485,8 @@ const AddComplaintCase = () => {
               </>
             ) : (
               <>
-                <section className="cc-surface complaint-case-form__section">
-                  <h3 className="cc-section-title"><span /> Complaint details</h3>
+                <section className="complaint-surface complaint-case-form__section">
+                  <h3 className="complaint-section-title"><span /> Complaint details</h3>
                   <div className="complaint-case-form__grid">
                     <label className="form-label">
                       Complaint type <span className="required-mark">*</span>
@@ -551,7 +551,7 @@ const AddComplaintCase = () => {
                         renderOption={(person) => {
                           const displayName = getUserDisplayName(person);
                           return (
-                            <div className="cc-involved-person-option">
+                            <div className="complaint-involved-person-option">
                               <strong>{displayName}</strong>
                               {person.email && person.email !== displayName && (
                                 <span>{person.email}</span>
