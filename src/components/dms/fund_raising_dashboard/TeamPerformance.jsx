@@ -70,6 +70,11 @@ const TeamPerformance = () => {
     start_date: '',
     end_date: '',
   });
+  const [regionDates, setRegionDates] = useState({
+    date: '',
+    start_date: '',
+    end_date: '',
+  });
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [data, setData] = useState(null);
@@ -80,12 +85,11 @@ const TeamPerformance = () => {
     setError('');
     const params = { period };
     if (regionId) params.region_id = regionId;
-    if (view === 'staff') {
-      if (staffDates.date) params.date = staffDates.date;
-      else {
-        if (staffDates.start_date) params.start_date = staffDates.start_date;
-        if (staffDates.end_date) params.end_date = staffDates.end_date;
-      }
+    const dateFilters = view === 'staff' ? staffDates : regionDates;
+    if (dateFilters.date) params.date = dateFilters.date;
+    else {
+      if (dateFilters.start_date) params.start_date = dateFilters.start_date;
+      if (dateFilters.end_date) params.end_date = dateFilters.end_date;
     }
     axiosInstance
       .get('/dashboard/fundraising-team-performance', { params })
@@ -108,10 +112,10 @@ const TeamPerformance = () => {
     return () => {
       cancelled = true;
     };
-  }, [period, regionId, view, staffDates]);
+  }, [period, regionId, view, staffDates, regionDates]);
 
-  const handleStaffDateChange = (key, value) => {
-    setStaffDates((prev) => {
+  const applyDateChange = (setter) => (key, value) => {
+    setter((prev) => {
       const next = { ...prev, [key]: value };
       if (key === 'date' && value) {
         next.start_date = '';
@@ -124,9 +128,21 @@ const TeamPerformance = () => {
     });
   };
 
+  const handleStaffDateChange = applyDateChange(setStaffDates);
+  const handleRegionDateChange = applyDateChange(setRegionDates);
+
   const clearStaffDates = () => {
     setStaffDates({ date: '', start_date: '', end_date: '' });
   };
+
+  const clearRegionDates = () => {
+    setRegionDates({ date: '', start_date: '', end_date: '' });
+  };
+
+  const activeDates = view === 'staff' ? staffDates : regionDates;
+  const hasCustomDates = Boolean(
+    activeDates.date || activeDates.start_date || activeDates.end_date,
+  );
 
   const staffRows = useMemo(() => {
     const rows = Array.isArray(data?.staff) ? data.staff : [];
@@ -245,44 +261,46 @@ const TeamPerformance = () => {
               ))}
             </select>
           </label>
+          <div className="tp-date-filter">
+            <DateFilter
+              filterKey="date"
+              label="Specific Date"
+              filters={activeDates}
+              onFilterChange={
+                view === 'staff' ? handleStaffDateChange : handleRegionDateChange
+              }
+            />
+          </div>
+          <div className="tp-date-filter tp-date-filter--range">
+            <DateRangeFilter
+              startKey="start_date"
+              endKey="end_date"
+              label="Date Range"
+              filters={activeDates}
+              onFilterChange={
+                view === 'staff' ? handleStaffDateChange : handleRegionDateChange
+              }
+            />
+          </div>
           {view === 'staff' ? (
-            <>
-              <div className="tp-date-filter">
-                <DateFilter
-                  filterKey="date"
-                  label="Specific Date"
-                  filters={staffDates}
-                  onFilterChange={handleStaffDateChange}
-                />
-              </div>
-              <div className="tp-date-filter tp-date-filter--range">
-                <DateRangeFilter
-                  startKey="start_date"
-                  endKey="end_date"
-                  label="Date Range"
-                  filters={staffDates}
-                  onFilterChange={handleStaffDateChange}
-                />
-              </div>
-              <label className="tp-field tp-field--search">
-                <span>Find staff</span>
-                <input
-                  type="search"
-                  placeholder="Name or region"
-                  value={search}
-                  onChange={(e) => setSearch(e.target.value)}
-                />
-              </label>
-              {staffDates.date || staffDates.start_date || staffDates.end_date ? (
-                <button
-                  type="button"
-                  className="tp-clear-dates"
-                  onClick={clearStaffDates}
-                >
-                  Clear dates
-                </button>
-              ) : null}
-            </>
+            <label className="tp-field tp-field--search">
+              <span>Find staff</span>
+              <input
+                type="search"
+                placeholder="Name or region"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+              />
+            </label>
+          ) : null}
+          {hasCustomDates ? (
+            <button
+              type="button"
+              className="tp-clear-dates"
+              onClick={view === 'staff' ? clearStaffDates : clearRegionDates}
+            >
+              Clear dates
+            </button>
           ) : null}
         </div>
       </div>
@@ -291,9 +309,7 @@ const TeamPerformance = () => {
         <p className="tp-period">
           Showing{' '}
           <strong>
-            {view === 'staff'
-              ? data.period.staff_label || data.period.label
-              : data.period.label}
+            {data.period.staff_label || data.period.label}
           </strong>
           {view === 'regions' && data.period.previous_label
             ? ` · compared with ${data.period.previous_label}`
@@ -393,7 +409,7 @@ const TeamPerformance = () => {
                     <th>Region</th>
                     <th className="is-num">Collected</th>
                     <th>Achieved</th>
-                    <th>Vs last month</th>
+                    <th>{hasCustomDates ? 'Vs previous period' : 'Vs last month'}</th>
                     <th className="is-num">Active staff</th>
                     <th className="is-num">Donation boxes</th>
                     <th className="is-num">Offline collections</th>
@@ -428,7 +444,7 @@ const TeamPerformance = () => {
                   ) : (
                     <tr>
                       <td colSpan={8} className="tp-empty">
-                        No region collections for this month.
+                        No region collections for this period.
                       </td>
                     </tr>
                   )}
