@@ -10,7 +10,6 @@ import {
   getComplaintPermissions,
   isSuperAdmin,
 } from '../../../../../utils/permissions';
-import { complaintsBasePath } from '../../../../../utils/admin';
 import { splitDescriptionAndMov } from '../../../../../utils/movEncoding';
 import {
   calculateWorkingMinutes,
@@ -33,14 +32,21 @@ const TASK_PROGRESS_STEPS = [
   { label: 'Closed', statuses: ['closed', 'cancelled'] },
 ];
 
+const TASK_STATUS_GROUPS = [
+  ...TASK_PROGRESS_STEPS.slice(0, -1),
+  { label: 'Closed', statuses: ['closed'] },
+  { label: 'Cancelled', statuses: ['cancelled'] },
+];
+
 const TASK_STATUS_TRANSITIONS = {
   standard: {
     draft: ['open'],
     open: ['in_progress', 'cancelled'],
     in_progress: ['completed', 'blocked', 'cancelled'],
-    blocked: ['in_progress', 'cancelled'],
+    blocked: ['in_progress', 'completed', 'cancelled'],
+    pending: ['in_progress', 'completed', 'cancelled'],
     completed: ['closed', 'in_progress'],
-    closed: ['in_progress', 'open'],
+    closed: [],
     cancelled: [],
   },
   approval: {
@@ -48,11 +54,12 @@ const TASK_STATUS_TRANSITIONS = {
     open: ['in_progress', 'cancelled'],
     in_progress: ['pending_approval', 'blocked', 'cancelled'],
     blocked: ['in_progress', 'cancelled'],
-    pending_approval: ['approved', 'rejected', 'in_progress'],
+    pending: ['in_progress', 'cancelled'],
+    pending_approval: ['approved', 'rejected', 'closed', 'in_progress'],
     rejected: ['in_progress', 'cancelled'],
-    approved: ['completed', 'cancelled'],
-    completed: ['closed', 'in_progress'],
-    closed: ['in_progress', 'open'],
+    approved: ['closed'],
+    completed: ['pending_approval', 'in_progress'],
+    closed: [],
     cancelled: [],
   },
 };
@@ -68,7 +75,7 @@ const getTicketProgressLabel = (status, hasAssignee = false) => {
     item.statuses.includes(progressStatus),
   );
   return (
-    step?.label ||
+    (progressStatus === 'cancelled' ? 'Cancelled' : step?.label) ||
     String(status || '')
       .split('_')
       .map((word) => (word ? word[0].toUpperCase() + word.slice(1) : ''))
@@ -363,8 +370,6 @@ const ViewTask = ({
   };
   const formatDate = (d) => d ? new Date(d).toLocaleString() : '-';
 
-  const taskRouteBase = useMemo(() => complaintsBasePath(), []);
-
   const taskPerms = useMemo(
     () => getComplaintPermissions(permissions || {}, user?.department, user?.role),
     [permissions, user?.department, user?.role],
@@ -456,6 +461,14 @@ const ViewTask = ({
   const isCurrentUserApprover =
     currentUserId > 0 && approvalRequiredIds.includes(currentUserId);
   const isApproverView = isApprovalWorkflow && isCurrentUserApprover;
+  const canCloseTicket =
+    isSuperAdmin(permissions) ||
+    currentUserRole === 'admin' ||
+    currentUserRole === 'super_admin' ||
+    taskPerms.canUpdate === true ||
+    taskPerms.canApprove === true ||
+    isCurrentUserTicketReporter ||
+    isCurrentUserApprover;
 
   const approvalRows = approvalRequiredIds.map((idVal) => {
     const meta = approvalsMeta.find(
@@ -534,21 +547,36 @@ const ViewTask = ({
     taskPerms.canComplete === true ||
     isCurrentUserAssignee;
   const canManageTicketStatus =
-    (isTicketManager || isCurrentUserAssignee) &&
+    (
+      isTicketManager ||
+      isCurrentUserAssignee ||
+      isCurrentUserApprover ||
+      taskPerms.canUpdate === true ||
+      taskPerms.canApprove === true
+    ) &&
     !isCurrentUserTicketReporter;
   const taskStatusTransitions =
     isApprovalWorkflow
       ? TASK_STATUS_TRANSITIONS.approval
       : TASK_STATUS_TRANSITIONS.standard;
+  const allowedNextStatuses = (taskStatusTransitions[statusLower] || []).filter(
+    (nextStatus) =>
+      (nextStatus !== 'closed' || canCloseTicket) &&
+      (nextStatus !== 'in_progress' || hasTicketAssignee),
+  );
   const inlineStatusOptions = Array.from(
-    new Set([statusLower, ...(taskStatusTransitions[statusLower] || [])].filter(Boolean)),
+    new Set([statusLower, ...allowedNextStatuses].filter(Boolean)),
   ).map((status) => ({
     value: status,
     label: getTicketProgressLabel(status, hasTicketAssignee),
   }));
-  const inlineStatusGroups = TASK_PROGRESS_STEPS.map((step) => ({
+  const inlineStatusGroups = TASK_STATUS_GROUPS.map((step) => ({
     ...step,
-    options: inlineStatusOptions.filter((option) => option.label === step.label),
+    options: inlineStatusOptions.filter((option) =>
+      step.statuses.includes(
+        getTicketProgressStatus(option.value, hasTicketAssignee),
+      ),
+    ),
   }));
 
   const handleInlineStatusChange = async (nextStatus) => {
@@ -558,7 +586,7 @@ const ViewTask = ({
 
     setStatusUpdating(true);
     try {
-      const response = await axiosInstance.post(`/tickets/${task.id}/issue-status-transition`, {
+      const response = await axiosInstance.post(`/tickets/${task.id}/status-transition`, {
         status: nextStatus,
         notes: '',
       });
@@ -981,7 +1009,9 @@ const ViewTask = ({
                   <button
                     type="button"
                     className="issue-view-btn issue-view-edit"
-                    onClick={() => navigate(`${taskRouteBase}/update/${task.id}`)}
+                    onClick={() =>
+                      navigate(`/complaints/update/${task.id}?request=help`)
+                    }
                   >
                     Edit ticket
                   </button>
@@ -989,22 +1019,36 @@ const ViewTask = ({
               </div>
             </div>
 
-            <ol className="issue-view-steps" aria-label="Ticket progress">
-              {TASK_PROGRESS_STEPS.map((step, index) => (
-                <li
-                  key={step.label}
-                  className={
-                    index < currentProgressStep
-                      ? 'issue-view-step--done'
-                      : index === currentProgressStep
-                        ? 'issue-view-step--now'
-                        : ''
-                  }
-                  aria-current={index === currentProgressStep ? 'step' : undefined}
-                >
-                  {step.label}
-                </li>
-              ))}
+            <ol
+              className="issue-view-steps"
+              aria-label={`Ticket progress: ${ticketStatusLabel}`}
+            >
+              {TASK_PROGRESS_STEPS.map((step, index) => {
+                const stepLabel =
+                  progressStatus === 'cancelled' &&
+                  step.statuses.includes('cancelled')
+                    ? 'Cancelled'
+                    : step.label;
+                const isCurrent = index === currentProgressStep;
+                const isComplete = index < currentProgressStep;
+                return (
+                  <li
+                    key={step.label}
+                    className={
+                      isComplete
+                        ? 'issue-view-step--done'
+                        : isCurrent
+                          ? 'issue-view-step--now'
+                          : ''
+                    }
+                    aria-label={`${stepLabel}${isCurrent ? ' (current status)' : ''}`}
+                    aria-current={isCurrent ? 'step' : undefined}
+                    title={`${stepLabel}${isCurrent ? ' — Current status' : ''}`}
+                  >
+                    {(isComplete || isCurrent) && <span>{stepLabel}</span>}
+                  </li>
+                );
+              })}
             </ol>
 
             <div className="issue-view-det">
@@ -1126,47 +1170,59 @@ const ViewTask = ({
                 </section>
 
                 <section className="issue-view-card">
-                  <h2>Activity log</h2>
+                  <h2 className="issue-view-activity-title">
+                    Activity log
+                    <span className="issue-view-activity-count">
+                      {Array.isArray(task.activities) ? task.activities.length : 0}
+                    </span>
+                  </h2>
                   {Array.isArray(task.activities) && task.activities.length > 0 ? (
-                    <ul className="issue-view-log">
-                      {[...task.activities]
-                        .sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime())
-                        .map((activity, idx) => {
-                          const details = activity?.details && typeof activity.details === 'object'
-                            ? activity.details
-                            : {};
-                          const action = String(activity?.action || '').toLowerCase();
-                          let title = capitalize(action.replace(/_/g, ' ')) || 'Activity';
-                          if (action.includes('status') || details.status || details.to_status || details.new_status) {
-                            const next = details.status || details.to_status || details.new_status;
-                            title = next ? `Status updated to ${capitalize(String(next))}` : 'Status updated';
-                          } else if (action === 'created' || action === 'ticket_created') {
-                            title = 'Ticket created';
-                          } else if (action === 'reassigned') {
-                            title = 'Ticket reassigned';
-                          } else if (action.includes('comment') || action === 'note_added') {
-                            title = details.is_internal ? 'Internal note added' : 'Reply added';
-                          }
-                          const body = typeof details.notes === 'string' && details.notes.trim()
-                            ? details.notes.trim()
-                            : typeof activity?.notes === 'string' && activity.notes.trim()
-                              ? activity.notes.trim()
-                              : '';
-                          const performer = activity?.performed_by
-                            ? getUserDisplayName(activity.performed_by)
-                            : 'System';
-                          return (
-                            <li key={activity.id || `${action}-${idx}`} className="issue-view-log-item">
-                              <div className="issue-view-log-head">
-                                <b>{title}</b>
-                                <span className="issue-view-muted issue-view-sm">{formatDate(activity.created_at)}</span>
-                              </div>
-                              {body && <p className="issue-view-log-body">{body}</p>}
-                              <div className="issue-view-muted issue-view-sm">{performer}</div>
-                            </li>
-                          );
-                        })}
-                    </ul>
+                    <div
+                      className="issue-view-activity-scroll"
+                      role="region"
+                      aria-label="Activity history"
+                      tabIndex={0}
+                    >
+                      <ul className="issue-view-log">
+                        {[...task.activities]
+                          .sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime())
+                          .map((activity, idx) => {
+                            const details = activity?.details && typeof activity.details === 'object'
+                              ? activity.details
+                              : {};
+                            const action = String(activity?.action || '').toLowerCase();
+                            let title = capitalize(action.replace(/_/g, ' ')) || 'Activity';
+                            if (action.includes('status') || details.status || details.to_status || details.new_status) {
+                              const next = details.status || details.to_status || details.new_status;
+                              title = next ? `Status updated to ${capitalize(String(next))}` : 'Status updated';
+                            } else if (action === 'created' || action === 'ticket_created') {
+                              title = 'Ticket created';
+                            } else if (action === 'reassigned') {
+                              title = 'Ticket reassigned';
+                            } else if (action.includes('comment') || action === 'note_added') {
+                              title = details.is_internal ? 'Internal note added' : 'Reply added';
+                            }
+                            const body = typeof details.notes === 'string' && details.notes.trim()
+                              ? details.notes.trim()
+                              : typeof activity?.notes === 'string' && activity.notes.trim()
+                                ? activity.notes.trim()
+                                : '';
+                            const performer = activity?.performed_by
+                              ? getUserDisplayName(activity.performed_by)
+                              : 'System';
+                            return (
+                              <li key={activity.id || `${action}-${idx}`} className="issue-view-log-item">
+                                <div className="issue-view-log-head">
+                                  <b>{title}</b>
+                                  <span className="issue-view-muted issue-view-sm">{formatDate(activity.created_at)}</span>
+                                </div>
+                                {body && <p className="issue-view-log-body">{body}</p>}
+                                <div className="issue-view-muted issue-view-sm">{performer}</div>
+                              </li>
+                            );
+                          })}
+                      </ul>
+                    </div>
                   ) : (
                     <p className="issue-view-muted">No activity yet.</p>
                   )}
@@ -1281,7 +1337,7 @@ const ViewTask = ({
                           <button
                             type="button"
                             className="issue-view-btn issue-view-btn--pri issue-view-assignee-save"
-                            onClick={handleSaveAssignment}
+                            onClick={() => handleSaveAssignment()}
                             disabled={assignmentSaving}
                           >
                             {assignmentSaving
@@ -1418,7 +1474,7 @@ const ViewTask = ({
                               className="issue-view-link"
                               onClick={() => {
                                 if (isModal && onOpenRelatedTask) { onOpenRelatedTask(t.id); return; }
-                                navigate(`${taskRouteBase}/view/${t.id}`);
+                                navigate(`/complaints/view/${t.id}?request=help`);
                               }}
                             >
                               {t.title}

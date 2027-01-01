@@ -36,7 +36,17 @@ const COMPLAINT_CASE_STEPS = [
   },
   { label: 'Decision Made', statuses: ['decision_made'] },
   { label: 'Resolved', statuses: ['resolved'] },
-  { label: 'Closed', statuses: ['closed', 'closed_rejected', 'dismissed'] },
+  {
+    label: 'Closed',
+    statuses: ['closed', 'closed_rejected', 'dismissed', 'cancelled'],
+  },
+];
+
+const COMPLAINT_STATUS_GROUPS = [
+  ...COMPLAINT_CASE_STEPS.slice(0, -1),
+  { label: 'Closed', statuses: ['closed'] },
+  { label: 'Rejected', statuses: ['closed_rejected', 'dismissed'] },
+  { label: 'Cancelled', statuses: ['cancelled'] },
 ];
 
 const getStepStatuses = (step, currentStatus) => {
@@ -238,15 +248,19 @@ export default function ViewComplaintCase() {
     );
   }, [complaint, perms.canInvestigate]);
   const isResolved = complaint?.complaint_workflow_status === 'resolved';
-  const isClosed = ['closed', 'closed_rejected', 'dismissed'].includes(
+  const isClosed = ['closed', 'closed_rejected', 'dismissed', 'cancelled'].includes(
     complaint?.complaint_workflow_status,
   );
+  const isCancelled = complaint?.complaint_workflow_status === 'cancelled';
   const isTerminal = isResolved || isClosed;
   const currentStep = Math.max(
     0,
     COMPLAINT_CASE_STEPS.findIndex((step) =>
       step.statuses.includes(complaint?.complaint_workflow_status),
     ),
+  );
+  const currentStatusLabel = getStatusLabel(
+    complaint?.complaint_workflow_status,
   );
 
   const updateStatus = async (status) => {
@@ -369,22 +383,32 @@ export default function ViewComplaintCase() {
             </div>
           </section>
 
-          <ol className="complaint-case-progress" aria-label="Complaint progress">
-            {COMPLAINT_CASE_STEPS.map((step, index) => (
-              <li
-                key={step.label}
-                className={
-                  index < currentStep
-                    ? 'is-complete'
-                    : index === currentStep
-                      ? 'is-current'
-                      : ''
-                }
-                aria-current={index === currentStep ? 'step' : undefined}
-              >
-                {step.label}
-              </li>
-            ))}
+          <ol
+            className="complaint-case-progress"
+            aria-label={`Complaint progress: ${currentStatusLabel}`}
+          >
+            {COMPLAINT_CASE_STEPS.map((step, index) => {
+              const isCurrent = index === currentStep;
+              const isComplete = index < currentStep;
+              const stepLabel = isCurrent ? currentStatusLabel : step.label;
+              return (
+                <li
+                  key={step.label}
+                  className={
+                    isComplete
+                      ? 'is-complete'
+                      : isCurrent
+                        ? 'is-current'
+                        : ''
+                  }
+                  aria-label={`${stepLabel}${isCurrent ? ' (current status)' : ''}`}
+                  aria-current={isCurrent ? 'step' : undefined}
+                  title={`${stepLabel}${isCurrent ? ' — Current status' : ''}`}
+                >
+                  {(isComplete || isCurrent) && <span>{stepLabel}</span>}
+                </li>
+              );
+            })}
           </ol>
 
           <div className="complaint-case-detail-layout">
@@ -433,7 +457,9 @@ export default function ViewComplaintCase() {
                     <p className="complaint-case-closed-note">
                       {isResolved
                         ? 'This complaint is resolved.'
-                        : 'This complaint is closed.'}
+                        : isCancelled
+                          ? 'This complaint was cancelled.'
+                          : 'This complaint is closed.'}
                     </p>
                   ) : (
                     <>
@@ -479,20 +505,32 @@ export default function ViewComplaintCase() {
               )}
 
               <section className="complaint-panel complaint-case-activity">
-                <h2>Activity log</h2>
+                <h2>
+                  Activity log
+                  <span className="complaint-case-activity__count">
+                    {activityItems.length}
+                  </span>
+                </h2>
                 {activityItems.length ? (
-                  <ul className="complaint-log-list">
-                    {activityItems.map((item) => (
-                      <li key={item.id}>
-                        <strong>{item.label}</strong>
-                        <time>
-                          {item.created_at
-                            ? new Date(item.created_at).toLocaleString()
-                            : ''}
-                        </time>
-                      </li>
-                    ))}
-                  </ul>
+                  <div
+                    className="complaint-case-activity__scroll"
+                    role="region"
+                    aria-label="Activity history"
+                    tabIndex={0}
+                  >
+                    <ul className="complaint-log-list">
+                      {activityItems.map((item) => (
+                        <li key={item.id}>
+                          <strong>{item.label}</strong>
+                          <time>
+                            {item.created_at
+                              ? new Date(item.created_at).toLocaleString()
+                              : ''}
+                          </time>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
                 ) : (
                   <p>No activity recorded yet.</p>
                 )}
@@ -516,7 +554,7 @@ export default function ViewComplaintCase() {
                           updateStatus(status);
                         }}
                       >
-                        {COMPLAINT_CASE_STEPS.map((step) => {
+                        {COMPLAINT_STATUS_GROUPS.map((step) => {
                           const statuses = getStepStatuses(
                             step,
                             complaint.complaint_workflow_status,
@@ -607,7 +645,7 @@ export default function ViewComplaintCase() {
                           type="button"
                           className="complaint-link-btn"
                           onClick={() =>
-                            navigate(`/tickets/view/${complaint.related_issue.id}`)
+                            navigate(`/complaints/view/${complaint.related_issue.id}?request=help`)
                           }
                         >
                           #{complaint.related_issue.id}

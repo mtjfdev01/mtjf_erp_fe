@@ -12,6 +12,7 @@ export const EMPTY_TICKET_FILTERS = {
 };
 
 export function mapActiveTabToViewType(activeTab) {
+  if (activeTab === 'all') return undefined;
   const map = {
     assigned_to_me: 'assigned',
     assigned_to_team: 'assigned_to_team',
@@ -37,8 +38,9 @@ export function buildTicketsSearchPayload({
     status: appliedFilters.status || undefined,
     priority: appliedFilters.priority || undefined,
     type: appliedFilters.type || undefined,
-    view_type: mapActiveTabToViewType(activeTab),
   };
+  const viewType = mapActiveTabToViewType(activeTab);
+  if (viewType) filters.view_type = viewType;
 
   if (assigneeId) {
     filters.assignee_id = assigneeId;

@@ -1018,7 +1018,7 @@ const TicketsList = ({ viewMode = 'kanban', onViewModeChange, refreshNonce = 0 }
     try {
       const payload = { status: nextStatus, notes: '' };
       const res = await axiosInstance.post(
-        `/tickets/${task.id}/issue-status-transition`,
+        `/tickets/${task.id}/status-transition`,
         payload
       );
       const updated = res.data?.data || null;
@@ -1060,7 +1060,7 @@ const TicketsList = ({ viewMode = 'kanban', onViewModeChange, refreshNonce = 0 }
       await Promise.all(
         selectedTaskIds.map((id) =>
           axiosInstance
-            .post(`/tickets/${id}/issue-status-transition`, { status: nextStatus, notes: '' })
+            .post(`/tickets/${id}/status-transition`, { status: nextStatus, notes: '' })
             .catch(() => null)
         )
       );

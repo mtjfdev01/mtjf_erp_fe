@@ -81,6 +81,10 @@
   margin-bottom: 16px;
 }
 
+.complaint-stats--split-statuses {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+}
+
 .complaint-stat {
   background: var(--complaint-surface);
   border: 1px solid var(--complaint-border);
@@ -108,6 +112,8 @@
 .complaint-stat--active { border-top: 3px solid #2563eb; }
 .complaint-stat--resolved { border-top: 3px solid #16a34a; }
 .complaint-stat--closed { border-top: 3px solid #64748b; }
+.complaint-stat--rejected { border-top: 3px solid #dc2626; }
+.complaint-stat--cancelled { border-top: 3px solid #94a3b8; }
 .complaint-stat--total { border-top: 3px solid var(--complaint-accent); }
 
 .complaint-code {
@@ -168,6 +174,7 @@
 
 .complaint-status--closed_rejected,
 .complaint-status--closed,
+.complaint-status--cancelled,
 .complaint-status--dismissed {
   background: #e2e8f0;
   color: #334155;
@@ -234,6 +241,12 @@
   .complaint-shell {
     margin: 0.5rem;
     padding-top: 0.5rem;
+  }
+}
+
+@media (max-width: 1200px) {
+  .complaint-stats--split-statuses {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
 

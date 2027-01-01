@@ -4,6 +4,8 @@ import {
   canAccessFundraisingDashboard,
   canAccessReconciliationWorkbench,
   canViewModule,
+  getComplaintCasePermissions,
+  getComplaintPermissions,
   hasPermission,
   isSuperAdmin,
 } from '../../../utils/permissions';
@@ -74,9 +76,8 @@ const TASKS_DASHBOARD_PATH = '/tasks/dashboard';
 const INITIATIVES_PATH = '/initiatives';
 const TIMESHEETS_PATH = '/timesheets';
 const TIMESHEETS_DASHBOARD_PATH = '/timesheets/dashboard';
-const COMPLAINTS_LIST_PATH = '/tickets/list';
-const COMPLAINTS_DASHBOARD_PATH = '/tickets/dashboard';
 const GRIEVANCE_LIST_PATH = '/complaints/list';
+const ISSUES_LIST_PATH = '/complaints/issues';
 const GRIEVANCE_ADD_PATH = '/complaints/add';
 const GRIEVANCE_TRACK_PATH = '/complaints/track';
 
@@ -89,21 +90,6 @@ const hasGlobalTaskingAccess = (permissions) => (
   permissions?.tasking?.dashboard?.list_view === true
 );
 
-const hasGlobalComplaintsAccess = (permissions) => (
-  permissions?.tickets?.view === true ||
-  permissions?.complaints?.view === true ||
-  permissions?.tickets?.list_view === true ||
-  permissions?.complaints?.list_view === true ||
-  permissions?.tickets?.tickets?.view === true ||
-  permissions?.complaints?.complaints?.view === true ||
-  permissions?.tickets?.tickets?.list_view === true ||
-  permissions?.complaints?.complaints?.list_view === true ||
-  permissions?.tickets?.dashboard?.view === true ||
-  permissions?.complaints?.dashboard?.view === true ||
-  permissions?.tickets?.dashboard?.list_view === true ||
-  permissions?.complaints?.dashboard?.list_view === true
-);
-
 const hasAnyDepartmentTaskAccess = (permissions) => {
   if (!permissions) return false;
   return departments.some(
@@ -113,71 +99,78 @@ const hasAnyDepartmentTaskAccess = (permissions) => {
   );
 };
 
-const hasAnyDepartmentComplaintAccess = (permissions) => {
-  if (!permissions) return false;
-  return departments.some(
-    (dept) => canViewModule(permissions, dept, 'tickets') || canViewModule(permissions, dept, 'complaints'),
-  );
-};
-
 const shouldShowUnifiedTasking = (permissions) =>
   hasGlobalTaskingAccess(permissions) || hasAnyDepartmentTaskAccess(permissions);
 
-const shouldShowUnifiedComplaints = (permissions) =>
-  hasGlobalComplaintsAccess(permissions) || hasAnyDepartmentComplaintAccess(permissions);
-
-const hasGlobalComplaintCaseAccess = (permissions) => (
-  permissions?.tickets?.complaints_case?.view === true ||
-  permissions?.tickets?.complaints_case?.list_view === true ||
-  permissions?.tickets?.complaints_case?.create === true ||
-  permissions?.complaints_case?.view === true ||
-  permissions?.complaints_case?.list_view === true ||
-  permissions?.complaints_case?.create === true
-);
-
-const hasAnyDepartmentComplaintCaseAccess = (permissions) => {
-  if (!permissions) return false;
-  return departments.some((dept) => {
-    const mod = permissions?.[dept]?.tickets?.complaints_case;
-    return mod?.view === true || mod?.list_view === true || mod?.create === true;
-  });
-};
-
-const shouldShowComplaintCase = (permissions) =>
-  hasGlobalComplaintCaseAccess(permissions) || hasAnyDepartmentComplaintCaseAccess(permissions);
-
 const buildComplaintCaseGroup = (user, permissions) => {
   if (!user || !permissions) return null;
-  if (!shouldShowComplaintCase(permissions) && !isSuperAdmin(permissions) && user.role !== 'super_admin') {
+  const ticketPerms = getComplaintPermissions(
+    permissions,
+    user.department,
+    user.role,
+  );
+  const casePerms = getComplaintCasePermissions(
+    permissions,
+    user.department,
+    user.role,
+  );
+  const canViewComplaints = casePerms.canView || casePerms.canList;
+  const canViewIssues = ticketPerms.canView;
+  const canCreateRequests = ticketPerms.canCreate || casePerms.canCreate;
+  const canTrackComplaints =
+    casePerms.canView || casePerms.canList || casePerms.canCreate;
+  if (
+    !canViewComplaints &&
+    !canViewIssues &&
+    !canCreateRequests &&
+    !canTrackComplaints
+  ) {
     return null;
   }
+
+  const items = [];
+  if (canViewIssues) {
+    items.push({
+      label: 'Issues List',
+      path: ISSUES_LIST_PATH,
+      type: 'list',
+      module: 'tickets',
+      icon: FiList,
+    });
+  }
+  if (canViewComplaints) {
+    items.push({
+      label: 'Complaints List',
+      path: GRIEVANCE_LIST_PATH,
+      type: 'list',
+      module: 'tickets',
+      icon: FiList,
+    });
+  }
+  if (canCreateRequests) {
+    items.push({
+      label: 'New Request',
+      path: GRIEVANCE_ADD_PATH,
+      type: 'list',
+      module: 'tickets',
+      icon: FiAlertCircle,
+    });
+  }
+  if (canTrackComplaints) {
+    items.push({
+      label: 'Track by Code',
+      path: GRIEVANCE_TRACK_PATH,
+      type: 'list',
+      module: 'tickets',
+      icon: FiSearch,
+    });
+  }
+
   return {
     id: 'complaints_case_global',
     label: 'Complaints',
     icon: FiAlertCircle,
-    items: [
-      {
-        label: 'Complaints List',
-        path: GRIEVANCE_LIST_PATH,
-        type: 'list',
-        module: 'tickets',
-        icon: FiList,
-      },
-      {
-        label: 'Submit Complaint',
-        path: GRIEVANCE_ADD_PATH,
-        type: 'list',
-        module: 'tickets',
-        icon: FiAlertCircle,
-      },
-      {
-        label: 'Track by Code',
-        path: GRIEVANCE_TRACK_PATH,
-        type: 'list',
-        module: 'tickets',
-        icon: FiSearch,
-      },
-    ],
+    items,
   };
 };
 
@@ -229,33 +222,6 @@ const buildUnifiedTaskingGroup = (user, permissions) => {
   };
 };
 
-const buildUnifiedComplaintsGroup = (user, permissions) => {
-  if (!user || !permissions || !shouldShowUnifiedComplaints(permissions)) {
-    return null;
-  }
-  return {
-    id: 'tickets_global',
-    label: 'Issues',
-    icon: FiAlertCircle,
-    items: [
-      {
-        label: 'Issues List',
-        path: COMPLAINTS_LIST_PATH,
-        type: 'list',
-        module: 'tickets',
-        icon: FiList,
-      },
-      {
-        label: 'Issues Dashboard',
-        path: COMPLAINTS_DASHBOARD_PATH,
-        type: 'list',
-        module: 'tickets',
-        icon: FiBarChart2,
-      },
-    ],
-  };
-};
-
 /** Super admin: single Tasks section (flat `/tasks/...` routes). */
 const buildSuperAdminTaskingGroup = () => ({
   id: 'tasking_global',
@@ -295,29 +261,6 @@ const buildSuperAdminTaskingGroup = () => ({
       path: TIMESHEETS_DASHBOARD_PATH,
       type: 'list',
       module: 'tasks',
-      icon: FiBarChart2,
-    },
-  ],
-});
-
-/** Super admin: single Tickets section (flat `/complaints/...` routes). */
-const buildSuperAdminComplaintsGroup = () => ({
-  id: 'tickets_global',
-  label: 'Issues',
-  icon: FiAlertCircle,
-  items: [
-    {
-      label: 'Issues List',
-      path: COMPLAINTS_LIST_PATH,
-      type: 'list',
-      module: 'tickets',
-      icon: FiList,
-    },
-    {
-      label: 'Issues Dashboard',
-      path: COMPLAINTS_DASHBOARD_PATH,
-      type: 'list',
-      module: 'tickets',
       icon: FiBarChart2,
     },
   ],
@@ -387,17 +330,6 @@ const programDepartmentItems = (isUser = false) => [
     module: 'aid_people',
     permissionDepartment: 'program',
     icon: FiUsers
-  },
-  {
-    label: 'Tasking',
-    path: '/tasks/list',
-    type: 'list',
-    module: 'tasks',
-    icon: FiCheckSquare,
-    subItems: [
-      { label: 'Tasking List', path: '/tasks/list', type: 'list', icon: FiList },
-      { label: 'Tasking Dashboard', path: '/tasks/dashboard', type: 'list', icon: FiBarChart2 }
-    ]
   },
   {
     label: 'Applications Reports',
@@ -1197,23 +1129,6 @@ const taskingItems = (isUser = false) => [
   },
 ];
 
-const complaintsItems = (isUser = false) => [
-  {
-    label: 'Tickets List',
-    path: COMPLAINTS_LIST_PATH,
-    type: 'list',
-    module: 'tickets',
-    icon: FiList
-  },
-  {
-    label: 'Tickets Dashboard',
-    path: COMPLAINTS_DASHBOARD_PATH,
-    type: 'list',
-    module: 'tickets',
-    icon: FiBarChart2
-  },
-];
-
 // IT department menu
 const itDepartmentItems = () => [
   {
@@ -1423,12 +1338,6 @@ const allDepartmentItems = (isUser = false) => [
     items: taskingItems(isUser)
   },
   {
-    id: 'tickets',
-    label: 'Tickets',
-    icon: FiAlertCircle,
-    items: complaintsItems(isUser)
-  },
-  {
     id: 'it',
     label: 'IT',
     icon: FiCpu,
@@ -1533,12 +1442,6 @@ ceo_office: (isUser = false) => ({
     label: 'Tasking',
     icon: FiCheckSquare,
     items: taskingItems(isUser)
-  }),
-  complaints: (isUser = false) => ({
-    id: 'tickets',
-    label: 'Tickets',
-    icon: FiAlertCircle,
-    items: complaintsItems(isUser)
   }),
   it: (isUser = false) => ({
     id: 'it',
@@ -1705,7 +1608,6 @@ export const getSidebarConfig = (user, permissions = null) => {
       departmentConfigs.ceo_office(false),
     ];
     sections.push(buildSuperAdminTaskingGroup());
-    sections.push(buildSuperAdminComplaintsGroup());
     const superAdminComplaintCaseGroup = buildComplaintCaseGroup(user, permissions);
     if (superAdminComplaintCaseGroup) sections.push(superAdminComplaintCaseGroup);
     sections.push(departmentConfigs.email_templates());
@@ -1739,11 +1641,6 @@ export const getSidebarConfig = (user, permissions = null) => {
       sections.push(unifiedTaskingGroup);
     }
 
-    const unifiedComplaintsGroup = buildUnifiedComplaintsGroup(user, permissions);
-    if (unifiedComplaintsGroup) {
-      sections.push(unifiedComplaintsGroup);
-    }
-
     const complaintCaseGroup = buildComplaintCaseGroup(user, permissions);
     if (complaintCaseGroup) {
       sections.push(complaintCaseGroup);
@@ -1773,11 +1670,6 @@ export const getSidebarConfig = (user, permissions = null) => {
   const unifiedTaskingGroup = buildUnifiedTaskingGroup(user, permissions);
   if (unifiedTaskingGroup) {
     sections.push(unifiedTaskingGroup);
-  }
-
-  const unifiedComplaintsGroup = buildUnifiedComplaintsGroup(user, permissions);
-  if (unifiedComplaintsGroup) {
-    sections.push(unifiedComplaintsGroup);
   }
 
   const complaintCaseGroup = buildComplaintCaseGroup(user, permissions);

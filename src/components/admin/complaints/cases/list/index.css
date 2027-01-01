@@ -168,6 +168,12 @@
   margin-bottom: 16px;
 }
 
+.complaint-requests-list-page .complaint-list-ownership-tabs {
+  align-self: center;
+  flex-wrap: wrap;
+  margin: 0;
+}
+
 .complaint-requests-list-page .complaint-stat {
   position: relative;
   overflow: hidden;
@@ -210,6 +216,11 @@
   align-items: end;
 }
 
+.complaint-requests-list-page .complaint-toolbar__filter-clear {
+  display: flex;
+  justify-content: flex-end;
+}
+
 .complaint-requests-list-page .complaints-requests-list__toolbar-top {
   display: flex;
   justify-content: space-between;
@@ -230,6 +241,7 @@
 }
 
 .complaint-requests-list-page .complaints-requests-list__filter-actions .secondary_btn,
+.complaint-requests-list-page .complaint-toolbar__filter-clear .secondary_btn,
 .complaint-requests-list-page .complaint-toolbar__views > .secondary_btn {
   box-sizing: border-box;
   display: inline-flex;
@@ -252,7 +264,14 @@
     box-shadow 140ms ease, color 140ms ease, transform 140ms ease;
 }
 
+.complaint-requests-list-page .complaint-toolbar__filter-clear .secondary_btn {
+  border-color: #bfdbfe;
+  background: #eff6ff;
+  color: #1d4ed8;
+}
+
 .complaint-requests-list-page .complaints-requests-list__filter-actions .secondary_btn:hover,
+.complaint-requests-list-page .complaint-toolbar__filter-clear .secondary_btn:hover,
 .complaint-requests-list-page .complaint-toolbar__views > .secondary_btn:hover {
   transform: translateY(-1px);
   border-color: #93c5fd;
@@ -261,14 +280,22 @@
   box-shadow: 0 3px 8px rgb(37 99 235 / 0.12);
 }
 
+.complaint-requests-list-page .complaint-toolbar__filter-clear .secondary_btn:hover {
+  border-color: #93c5fd;
+  background: #dbeafe;
+  color: #1d4ed8;
+}
+
 .complaint-requests-list-page .complaints-requests-list__filter-actions .secondary_btn:focus-visible,
+.complaint-requests-list-page .complaint-toolbar__filter-clear .secondary_btn:focus-visible,
 .complaint-requests-list-page .complaint-toolbar__views > .secondary_btn:focus-visible,
 .complaint-requests-list-page .complaint-view-toggle button:focus-visible {
   outline: 2px solid #2563eb;
   outline-offset: 2px;
 }
 
-.complaint-requests-list-page .complaints-requests-list__filter-actions .complaints-requests-list__filter-toggle {
+.complaint-requests-list-page .complaints-requests-list__filter-actions .complaints-requests-list__filter-toggle,
+.complaint-requests-list-page .complaint-toolbar__views .complaints-requests-list__filter-toggle {
   min-width: 126px;
   border-color: #2563eb;
   background: #2563eb;
@@ -276,7 +303,8 @@
   box-shadow: 0 2px 6px rgb(37 99 235 / 0.2);
 }
 
-.complaint-requests-list-page .complaints-requests-list__filter-actions .complaints-requests-list__filter-toggle:hover {
+.complaint-requests-list-page .complaints-requests-list__filter-actions .complaints-requests-list__filter-toggle:hover,
+.complaint-requests-list-page .complaint-toolbar__views .complaints-requests-list__filter-toggle:hover {
   border-color: #1d4ed8;
   background: #1d4ed8;
   color: #fff;

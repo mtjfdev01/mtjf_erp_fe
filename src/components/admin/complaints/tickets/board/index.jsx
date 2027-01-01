@@ -291,7 +291,7 @@ const TicketsBoard = ({ viewMode = 'kanban', onViewModeChange, refreshNonce = 0 
     setDraggingTaskId(null);
 
     try {
-      const res = await axiosInstance.post(`/tickets/${taskId}/issue-status-transition`, {
+      const res = await axiosInstance.post(`/tickets/${taskId}/status-transition`, {
         status: normalizedNext,
         notes: '',
       });

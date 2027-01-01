@@ -12,7 +12,6 @@ import {
   getComplaintCasePermissions,
   getComplaintPermissions,
 } from '../../../../../utils/permissions';
-import { complaintsBasePath } from '../../../../../utils/admin';
 import { splitDescriptionAndMov } from '../../../../../utils/movEncoding';
 import SearchableDropdown from '../../../../common/SearchableDropdown';
 import SearchableMultiSelect from '../../../../common/SearchableMultiSelect';
@@ -865,15 +864,13 @@ const UpdateTask = ({
       .join(' ');
   };
 
-  const taskRouteBase = useMemo(() => complaintsBasePath(), []);
-
   const handleBack = useCallback(() => {
     if (isModal) {
       onClose?.();
       return;
     }
-    navigate(isComplaintCase ? '/complaints/list' : `${taskRouteBase}/list`);
-  }, [isComplaintCase, isModal, navigate, onClose, taskRouteBase]);
+    navigate('/complaints/list');
+  }, [isModal, navigate, onClose]);
 
   const taskPerms = useMemo(
     () => getComplaintPermissions(permissions || {}, user?.department, user?.role),
@@ -1609,7 +1606,7 @@ const UpdateTask = ({
           onClose?.();
           return;
         }
-        navigate(`${taskRouteBase}/view/${id}`, { replace: true });
+        navigate(`/complaints/view/${id}?request=help`, { replace: true });
       } catch (requestError) {
         const message =
           requestError.response?.data?.message || 'Failed to update Get help request.';
@@ -1720,7 +1717,7 @@ const UpdateTask = ({
         onClose?.();
         return;
       }
-      navigate(`${taskRouteBase}/view/${id}`, { replace: true });
+      navigate(`/complaints/view/${id}?request=help`, { replace: true });
     } catch (e2) {
       setError(e2.response?.data?.message || `Failed to update ${kindLower}.`);
       toast.error(e2.response?.data?.message || `Failed to update ${kindLower}.`);

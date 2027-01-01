@@ -1,7 +1,6 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import axiosInstance from '../../../../../utils/axios';
-import { complaintsBasePath } from '../../../../../utils/admin';
 import Navbar from '../../../../Navbar';
 import PageHeader from '../../../../common/PageHeader';
 import './index.css';
@@ -14,7 +13,6 @@ const TicketReceipt = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
-  const taskRouteBase = useMemo(() => complaintsBasePath(), []);
 
   useEffect(() => {
     const fetch = async () => {
@@ -198,7 +196,7 @@ const TicketReceipt = () => {
       <div className="view-wrapper">
         <PageHeader
           showBackButton={true}
-          backPath={`${taskRouteBase}/view/${task.id}`}
+          backPath={`/complaints/view/${task.id}?request=help`}
         />
         <div className="view-content">
           <div className="issue-receipt-page">

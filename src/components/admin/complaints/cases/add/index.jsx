@@ -1,4 +1,4 @@
-import React, { useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { toast } from 'react-toastify';
 import Navbar from '../../../../Navbar';
@@ -65,10 +65,15 @@ const AddComplaintCase = () => {
     () => getComplaintPermissions(permissions, user?.department, user?.role),
     [permissions, user?.department, user?.role],
   );
+  const requestedMode = new URLSearchParams(location.search).get('request');
   const [requestMode, setRequestMode] = useState(
-    new URLSearchParams(location.search).get('request') === 'complaint'
+    requestedMode === 'complaint' && casePerms.canCreate
       ? 'complaint'
-      : 'help',
+      : ticketPerms.canCreate
+        ? 'help'
+        : casePerms.canCreate
+          ? 'complaint'
+          : 'help',
   );
   const [helpForm, setHelpForm] = useState({
     queue: 'it',
@@ -97,6 +102,14 @@ const AddComplaintCase = () => {
   });
   const [selectedInvolvedPerson, setSelectedInvolvedPerson] = useState(null);
   const [submitting, setSubmitting] = useState(false);
+
+  useEffect(() => {
+    if (requestMode === 'help' && !ticketPerms.canCreate && casePerms.canCreate) {
+      setRequestMode('complaint');
+    } else if (requestMode === 'complaint' && !casePerms.canCreate && ticketPerms.canCreate) {
+      setRequestMode('help');
+    }
+  }, [requestMode, ticketPerms.canCreate, casePerms.canCreate]);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -195,7 +208,7 @@ const AddComplaintCase = () => {
         }
 
         toast.success(`Request submitted. Reference: ${created.id}`);
-        navigate(`/tickets/view/${created.id}`, { replace: true });
+        navigate(`/complaints/view/${created.id}?request=help`, { replace: true });
       } catch (err) {
         toast.error(err?.response?.data?.message || err?.message || 'Failed to submit request');
       } finally {
@@ -265,7 +278,7 @@ const AddComplaintCase = () => {
         <PageHeader
           title="New request"
           showBackButton
-          backPath={requestMode === 'help' ? '/tickets/list' : '/complaints/list'}
+          backPath="/complaints/list"
           showAdd={false}
         />
         <div className="list-content complaint-case-add">
@@ -273,33 +286,40 @@ const AddComplaintCase = () => {
             <section className="complaint-surface complaint-request-mode">
               <h3 className="complaint-section-title"><span /> What do you need?</h3>
               <div className="complaint-request-mode__choices">
-                <label className={requestMode === 'help' ? 'is-selected' : ''}>
-                  <input
-                    type="radio"
-                    name="requestMode"
-                    value="help"
-                    checked={requestMode === 'help'}
-                    onChange={() => setRequestMode('help')}
-                  />
-                  <span>
-                    <strong>Get help</strong>
-                    <small>Something is broken, or you need something from IT or Admin</small>
-                  </span>
-                </label>
-                <label className={requestMode === 'complaint' ? 'is-selected' : ''}>
-                  <input
-                    type="radio"
-                    name="requestMode"
-                    value="complaint"
-                    checked={requestMode === 'complaint'}
-                    onChange={() => setRequestMode('complaint')}
-                  />
-                  <span>
-                    <strong>Make a complaint</strong>
-                    <small>About behaviour or negligence. Kept confidential.</small>
-                  </span>
-                </label>
+                {ticketPerms.canCreate && (
+                  <label className={requestMode === 'help' ? 'is-selected' : ''}>
+                    <input
+                      type="radio"
+                      name="requestMode"
+                      value="help"
+                      checked={requestMode === 'help'}
+                      onChange={() => setRequestMode('help')}
+                    />
+                    <span>
+                      <strong>Get help</strong>
+                      <small>Something is broken, or you need something from IT or Admin</small>
+                    </span>
+                  </label>
+                )}
+                {casePerms.canCreate && (
+                  <label className={requestMode === 'complaint' ? 'is-selected' : ''}>
+                    <input
+                      type="radio"
+                      name="requestMode"
+                      value="complaint"
+                      checked={requestMode === 'complaint'}
+                      onChange={() => setRequestMode('complaint')}
+                    />
+                    <span>
+                      <strong>Make a complaint</strong>
+                      <small>About behaviour or negligence. Kept confidential.</small>
+                    </span>
+                  </label>
+                )}
               </div>
+              {!ticketPerms.canCreate && !casePerms.canCreate && (
+                <p role="alert">You do not have permission to create a request.</p>
+              )}
               <p className="complaint-request-sending-as">
                 Sending as {user?.full_name || user?.name || user?.email || 'your account'}
               </p>
@@ -669,9 +689,7 @@ const AddComplaintCase = () => {
             <div className="complaint-case-form__actions">
               <SecondaryButton
                 type="button"
-                onClick={() =>
-                  navigate(requestMode === 'help' ? '/tickets/list' : '/complaints/list')
-                }
+                onClick={() => navigate('/complaints/list')}
               >
                 Cancel
               </SecondaryButton>

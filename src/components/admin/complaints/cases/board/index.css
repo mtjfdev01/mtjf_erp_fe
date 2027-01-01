@@ -44,6 +44,10 @@
   border-top: 3px solid #64748b;
 }
 
+.complaint-case-board__column--cancelled {
+  border-top: 3px solid #94a3b8;
+}
+
 .complaint-case-board__header {
   display: flex;
   justify-content: space-between;
