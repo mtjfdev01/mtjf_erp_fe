@@ -13,7 +13,7 @@
 .complaint-case-form__hint {
   margin: -4px 0 14px;
   font-size: 13px;
-  color: var(--cc-text-soft, #64748b);
+  color: var(--complaint-text-soft, #64748b);
 }
 
 .complaint-case-form__involved-person .searchable-dropdown__clear {
@@ -23,9 +23,9 @@
 .complaint-case-form__privacy-box {
   margin-top: 14px;
   padding: 12px 14px;
-  border: 1px solid var(--cc-border, #e2e8f0);
+  border: 1px solid var(--complaint-border, #e2e8f0);
   border-radius: 9px;
-  background: var(--cc-muted, #f8fafc);
+  background: var(--complaint-muted, #f8fafc);
 }
 
 .complaint-case-form__privacy {
@@ -33,18 +33,18 @@
   align-items: flex-start;
   gap: 8px;
   margin: 0;
-  color: var(--cc-text, #1f2937);
+  color: var(--complaint-text, #1f2937);
   font-weight: 700;
 }
 
 .complaint-case-form__privacy-box p {
   margin: 6px 0 0 25px;
-  color: var(--cc-text-soft, #475569);
+  color: var(--complaint-text-soft, #475569);
   font-size: 13px;
 }
 
 .complaint-case-form__privacy input,
-.cc-comment__internal-toggle input {
+.complaint-comment__internal-toggle input {
   margin-top: 2px;
 }
 
@@ -70,22 +70,22 @@
   padding: 4px 0 12px;
 }
 
-.cc-request-form {
+.complaint-request-form {
   max-width: 860px;
 }
 
-.cc-request-form .form-label::after {
+.complaint-request-form .form-label::after {
   content: none;
 }
 
-.cc-request-form .complaint-case-form__actions {
+.complaint-request-form .complaint-case-form__actions {
   align-items: center;
   justify-content: flex-end;
   gap: 12px;
 }
 
-.cc-request-form .complaint-case-form__actions .primary_btn,
-.cc-request-form .complaint-case-form__actions .secondary_btn {
+.complaint-request-form .complaint-case-form__actions .primary_btn,
+.complaint-request-form .complaint-case-form__actions .secondary_btn {
   flex: 0 0 auto;
   grid-column: auto;
   width: auto;
@@ -100,119 +100,119 @@
   color: #fff;
 }
 
-.cc-request-mode {
+.complaint-request-mode {
   padding: 18px 20px;
 }
 
-.cc-request-mode__choices,
-.cc-request-queues {
+.complaint-request-mode__choices,
+.complaint-request-queues {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 12px;
 }
 
-.cc-request-mode__choices label,
-.cc-request-queues label {
+.complaint-request-mode__choices label,
+.complaint-request-queues label {
   display: flex;
   align-items: flex-start;
   gap: 10px;
   min-height: 60px;
   padding: 14px;
-  border: 1px solid var(--cc-border, #dbe3ee);
+  border: 1px solid var(--complaint-border, #dbe3ee);
   border-radius: 10px;
   background: #fff;
   cursor: pointer;
 }
 
-.cc-request-mode__choices label.is-selected,
-.cc-request-queues label.is-selected {
+.complaint-request-mode__choices label.is-selected,
+.complaint-request-queues label.is-selected {
   border-color: #2563eb;
   background: #eff6ff;
   box-shadow: 0 0 0 1px #2563eb inset;
 }
 
-.cc-request-mode__choices input,
-.cc-request-queues input {
+.complaint-request-mode__choices input,
+.complaint-request-queues input {
   margin: 3px 0 0;
   accent-color: #2563eb;
 }
 
-.cc-request-mode__choices span,
-.cc-request-queues span {
+.complaint-request-mode__choices span,
+.complaint-request-queues span {
   display: flex;
   flex-direction: column;
   gap: 4px;
 }
 
-.cc-request-mode__choices strong,
-.cc-request-queues strong {
-  color: var(--cc-text, #1f2937);
+.complaint-request-mode__choices strong,
+.complaint-request-queues strong {
+  color: var(--complaint-text, #1f2937);
   font-size: 14px;
 }
 
-.cc-request-mode__choices small,
-.cc-request-queues small {
-  color: var(--cc-text-soft, #64748b);
+.complaint-request-mode__choices small,
+.complaint-request-queues small {
+  color: var(--complaint-text-soft, #64748b);
   font-size: 12px;
   line-height: 1.4;
 }
 
-.cc-request-queues {
+.complaint-request-queues {
   margin-bottom: 18px;
 }
 
-.cc-request-sending-as {
+.complaint-request-sending-as {
   margin: 12px 0 0;
-  color: var(--cc-text-soft, #64748b);
+  color: var(--complaint-text-soft, #64748b);
   font-size: 13px;
 }
 
-.cc-request-field-heading {
+.complaint-request-field-heading {
   margin: 0 0 8px;
-  color: var(--cc-text, #1f2937);
+  color: var(--complaint-text, #1f2937);
   font-size: 13px;
   font-weight: 700;
 }
 
-.cc-request-impact {
+.complaint-request-impact {
   min-width: 0;
   margin: 0;
   padding: 0;
   border: 0;
 }
 
-.cc-request-impact legend {
+.complaint-request-impact legend {
   margin-bottom: 9px;
-  color: var(--cc-text, #1f2937);
+  color: var(--complaint-text, #1f2937);
   font-size: 13px;
   font-weight: 700;
 }
 
-.cc-request-impact__choices {
+.complaint-request-impact__choices {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
 }
 
-.cc-request-impact__choices label {
+.complaint-request-impact__choices label {
   display: inline-flex;
   align-items: center;
   gap: 5px;
   padding: 7px 8px;
-  border: 1px solid var(--cc-border, #dbe3ee);
+  border: 1px solid var(--complaint-border, #dbe3ee);
   border-radius: 8px;
   background: #fff;
-  color: var(--cc-text, #334155);
+  color: var(--complaint-text, #334155);
   cursor: pointer;
   font-size: 13px;
 }
 
-.cc-request-impact__choices input {
+.complaint-request-impact__choices input {
   margin: 0;
   accent-color: #2563eb;
 }
 
-.cc-sla-summary {
+.complaint-sla-summary {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
@@ -226,7 +226,7 @@
   font-size: 13px;
 }
 
-.cc-sla-summary__priority {
+.complaint-sla-summary__priority {
   padding: 4px 8px;
   border-radius: 999px;
   background: #e2e8f0;
@@ -236,46 +236,46 @@
   text-transform: capitalize;
 }
 
-.cc-sla-summary__priority--critical {
+.complaint-sla-summary__priority--critical {
   background: #fee2e2;
   color: #b91c1c;
 }
 
-.cc-sla-summary__priority--high {
+.complaint-sla-summary__priority--high {
   background: #ffedd5;
   color: #c2410c;
 }
 
-.cc-sla-summary__priority--medium {
+.complaint-sla-summary__priority--medium {
   background: #fef3c7;
   color: #a16207;
 }
 
-.cc-sla-summary__priority--low {
+.complaint-sla-summary__priority--low {
   background: #dcfce7;
   color: #15803d;
 }
 
-.cc-sla-summary small {
+.complaint-sla-summary small {
   flex-basis: 100%;
-  color: var(--cc-text-soft, #64748b);
+  color: var(--complaint-text-soft, #64748b);
   font-size: 11px;
 }
 
-.cc-involved-person-option {
+.complaint-involved-person-option {
   display: flex;
   flex-direction: column;
   gap: 3px;
   padding: 3px 0;
 }
 
-.cc-involved-person-option strong {
-  color: var(--cc-text, #1f2937);
+.complaint-involved-person-option strong {
+  color: var(--complaint-text, #1f2937);
   font-size: 13px;
 }
 
-.cc-involved-person-option span {
-  color: var(--cc-text-soft, #64748b);
+.complaint-involved-person-option span {
+  color: var(--complaint-text-soft, #64748b);
   font-size: 12px;
 }
 
@@ -288,12 +288,12 @@
     padding: 14px;
   }
 
-  .cc-request-mode {
+  .complaint-request-mode {
     padding: 14px;
   }
 
-  .cc-request-mode__choices,
-  .cc-request-queues {
+  .complaint-request-mode__choices,
+  .complaint-request-queues {
     grid-template-columns: 1fr;
   }
 }

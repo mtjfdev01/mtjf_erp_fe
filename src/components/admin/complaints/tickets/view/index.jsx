@@ -10,7 +10,6 @@ import {
   getComplaintPermissions,
   isSuperAdmin,
 } from '../../../../../utils/permissions';
-import { complaintsBasePath } from '../../../../../utils/admin';
 import { splitDescriptionAndMov } from '../../../../../utils/movEncoding';
 import {
   calculateWorkingMinutes,
@@ -33,14 +32,21 @@ const TASK_PROGRESS_STEPS = [
   { label: 'Closed', statuses: ['closed', 'cancelled'] },
 ];
 
+const TASK_STATUS_GROUPS = [
+  ...TASK_PROGRESS_STEPS.slice(0, -1),
+  { label: 'Closed', statuses: ['closed'] },
+  { label: 'Cancelled', statuses: ['cancelled'] },
+];
+
 const TASK_STATUS_TRANSITIONS = {
   standard: {
     draft: ['open'],
     open: ['in_progress', 'cancelled'],
     in_progress: ['completed', 'blocked', 'cancelled'],
-    blocked: ['in_progress', 'cancelled'],
+    blocked: ['in_progress', 'completed', 'cancelled'],
+    pending: ['in_progress', 'completed', 'cancelled'],
     completed: ['closed', 'in_progress'],
-    closed: ['in_progress', 'open'],
+    closed: [],
     cancelled: [],
   },
   approval: {
@@ -48,11 +54,12 @@ const TASK_STATUS_TRANSITIONS = {
     open: ['in_progress', 'cancelled'],
     in_progress: ['pending_approval', 'blocked', 'cancelled'],
     blocked: ['in_progress', 'cancelled'],
-    pending_approval: ['approved', 'rejected', 'in_progress'],
+    pending: ['in_progress', 'cancelled'],
+    pending_approval: ['approved', 'rejected', 'closed', 'in_progress'],
     rejected: ['in_progress', 'cancelled'],
-    approved: ['completed', 'cancelled'],
-    completed: ['closed', 'in_progress'],
-    closed: ['in_progress', 'open'],
+    approved: ['closed'],
+    completed: ['pending_approval', 'in_progress'],
+    closed: [],
     cancelled: [],
   },
 };
@@ -68,7 +75,7 @@ const getTicketProgressLabel = (status, hasAssignee = false) => {
     item.statuses.includes(progressStatus),
   );
   return (
-    step?.label ||
+    (progressStatus === 'cancelled' ? 'Cancelled' : step?.label) ||
     String(status || '')
       .split('_')
       .map((word) => (word ? word[0].toUpperCase() + word.slice(1) : ''))
@@ -363,8 +370,6 @@ const ViewTask = ({
   };
   const formatDate = (d) => d ? new Date(d).toLocaleString() : '-';
 
-  const taskRouteBase = useMemo(() => complaintsBasePath(), []);
-
   const taskPerms = useMemo(
     () => getComplaintPermissions(permissions || {}, user?.department, user?.role),
     [permissions, user?.department, user?.role],
@@ -396,23 +401,23 @@ const ViewTask = ({
   const getStatusBadge = (sVal, hasAssignee = false) => {
     const statusStr = String(sVal || '').toLowerCase();
     const statusClassMap = {
-      pending: 'sdtv-pill--warnp',
-      pending_approval: 'sdtv-pill--warnp',
-      blocked: 'sdtv-pill--warnp',
-      draft: 'sdtv-pill--info',
-      failed: 'sdtv-pill--bad',
-      rejected: 'sdtv-pill--bad',
-      completed: 'sdtv-pill--good',
-      approved: 'sdtv-pill--good',
-      registered: 'sdtv-pill--info',
-      open: 'sdtv-pill--info',
-      in_progress: 'sdtv-pill--warnp',
-      cancelled: 'sdtv-pill--bad',
-      closed: 'sdtv-pill--muted',
+      pending: 'issue-view-pill--warnp',
+      pending_approval: 'issue-view-pill--warnp',
+      blocked: 'issue-view-pill--warnp',
+      draft: 'issue-view-pill--info',
+      failed: 'issue-view-pill--bad',
+      rejected: 'issue-view-pill--bad',
+      completed: 'issue-view-pill--good',
+      approved: 'issue-view-pill--good',
+      registered: 'issue-view-pill--info',
+      open: 'issue-view-pill--info',
+      in_progress: 'issue-view-pill--warnp',
+      cancelled: 'issue-view-pill--bad',
+      closed: 'issue-view-pill--muted',
     };
-    const cls = statusClassMap[statusStr] || 'sdtv-pill--info';
+    const cls = statusClassMap[statusStr] || 'issue-view-pill--info';
     const label = getTicketProgressLabel(statusStr, hasAssignee);
-    return <span className={`sdtv-pill ${cls}`}>{label}</span>;
+    return <span className={`issue-view-pill ${cls}`}>{label}</span>;
   };
 
   const isApprovalWorkflow =
@@ -456,6 +461,14 @@ const ViewTask = ({
   const isCurrentUserApprover =
     currentUserId > 0 && approvalRequiredIds.includes(currentUserId);
   const isApproverView = isApprovalWorkflow && isCurrentUserApprover;
+  const canCloseTicket =
+    isSuperAdmin(permissions) ||
+    currentUserRole === 'admin' ||
+    currentUserRole === 'super_admin' ||
+    taskPerms.canUpdate === true ||
+    taskPerms.canApprove === true ||
+    isCurrentUserTicketReporter ||
+    isCurrentUserApprover;
 
   const approvalRows = approvalRequiredIds.map((idVal) => {
     const meta = approvalsMeta.find(
@@ -534,21 +547,36 @@ const ViewTask = ({
     taskPerms.canComplete === true ||
     isCurrentUserAssignee;
   const canManageTicketStatus =
-    (isTicketManager || isCurrentUserAssignee) &&
+    (
+      isTicketManager ||
+      isCurrentUserAssignee ||
+      isCurrentUserApprover ||
+      taskPerms.canUpdate === true ||
+      taskPerms.canApprove === true
+    ) &&
     !isCurrentUserTicketReporter;
   const taskStatusTransitions =
     isApprovalWorkflow
       ? TASK_STATUS_TRANSITIONS.approval
       : TASK_STATUS_TRANSITIONS.standard;
+  const allowedNextStatuses = (taskStatusTransitions[statusLower] || []).filter(
+    (nextStatus) =>
+      (nextStatus !== 'closed' || canCloseTicket) &&
+      (nextStatus !== 'in_progress' || hasTicketAssignee),
+  );
   const inlineStatusOptions = Array.from(
-    new Set([statusLower, ...(taskStatusTransitions[statusLower] || [])].filter(Boolean)),
+    new Set([statusLower, ...allowedNextStatuses].filter(Boolean)),
   ).map((status) => ({
     value: status,
     label: getTicketProgressLabel(status, hasTicketAssignee),
   }));
-  const inlineStatusGroups = TASK_PROGRESS_STEPS.map((step) => ({
+  const inlineStatusGroups = TASK_STATUS_GROUPS.map((step) => ({
     ...step,
-    options: inlineStatusOptions.filter((option) => option.label === step.label),
+    options: inlineStatusOptions.filter((option) =>
+      step.statuses.includes(
+        getTicketProgressStatus(option.value, hasTicketAssignee),
+      ),
+    ),
   }));
 
   const handleInlineStatusChange = async (nextStatus) => {
@@ -809,24 +837,24 @@ const ViewTask = ({
 
   if (!task && !loading) {
     const notFoundContent = (
-      <div className={`sdtv${isModal ? ' sdtv--modal' : ''}`}>
+      <div className={`issue-view-root${isModal ? ' issue-view--modal' : ''}`}>
         {isModal ? (
-          <div className="sdtv-modal-head">
-            <h2 className="sdtv-modal-title">View Ticket</h2>
-            <button type="button" className="sdtv-close" onClick={handleBack} aria-label="Close">
+          <div className="issue-view-modal-head">
+            <h2 className="issue-view-modal-title">View Ticket</h2>
+            <button type="button" className="issue-view-close" onClick={handleBack} aria-label="Close">
               ×
             </button>
           </div>
         ) : (
-          <div className="sdtv-topbar">
-            <button type="button" className="sdtv-back" onClick={handleBack}>
+          <div className="issue-view-topbar">
+            <button type="button" className="issue-view-back" onClick={handleBack}>
               <span aria-hidden="true">←</span> Back to tickets
             </button>
-            <h1 className="sdtv-title">Ticket not found</h1>
+            <h1 className="issue-view-title">Ticket not found</h1>
           </div>
         )}
-        <div className="sdtv-content">
-          <div className="sdtv-alert sdtv-alert--error">
+        <div className="issue-view-content">
+          <div className="issue-view-alert issue-view-alert--error">
             {error || 'Ticket not found'}
           </div>
         </div>
@@ -909,11 +937,11 @@ const ViewTask = ({
       : `${formatWorkingDuration(Math.abs(resolutionRemainingMinutes))} overdue`;
   const resolutionSlaPillClass = isResolvedTicket
     ? resolutionRemainingMinutes >= 0
-      ? 'sdtv-pill--good'
-      : 'sdtv-pill--bad'
+      ? 'issue-view-pill--good'
+      : 'issue-view-pill--bad'
     : resolutionRemainingMinutes >= 0
-      ? 'sdtv-pill--info'
-      : 'sdtv-pill--bad';
+      ? 'issue-view-pill--info'
+      : 'issue-view-pill--bad';
   const resolutionSlaPillLabel = isResolvedTicket
     ? resolutionRemainingMinutes >= 0
       ? 'SLA met'
@@ -934,23 +962,23 @@ const ViewTask = ({
     helpRequestFields.impact;
   const priorityPillClass = (priority) => {
     const p = String(priority || '').toLowerCase();
-    if (p === 'critical') return 'sdtv-pill--bad';
-    if (p === 'high') return 'sdtv-pill--warnp';
-    if (p === 'low') return 'sdtv-pill--muted';
-    return 'sdtv-pill--info';
+    if (p === 'critical') return 'issue-view-pill--bad';
+    if (p === 'high') return 'issue-view-pill--warnp';
+    if (p === 'low') return 'issue-view-pill--muted';
+    return 'issue-view-pill--info';
   };
 
   return (
     <>
       {!isModal && <Navbar />}
       <Loader loading={loading} />
-      <div className={`sdtv${isModal ? ' sdtv--modal' : ''}`}>
-        {error && <div className="sdtv-alert sdtv-alert--error">{error}</div>}
+      <div className={`issue-view-root${isModal ? ' issue-view--modal' : ''}`}>
+        {error && <div className="issue-view-alert issue-view-alert--error">{error}</div>}
         {!loading && task && (
           <>
-            <div className="sdtv-head">
+            <div className="issue-view-head">
               <div>
-                <button className="sdtv-back" type="button" onClick={handleBack}>
+                <button className="issue-view-back" type="button" onClick={handleBack}>
                   Back to tickets
                 </button>
                 <h1 style={{ marginTop: 6, overflowWrap: 'anywhere' }}>
@@ -962,17 +990,17 @@ const ViewTask = ({
                   {task.created_at ? new Date(task.created_at).toLocaleString() : '?'}
                 </p>
               </div>
-              <div className="sdtv-head__actions">
-                <div className="sdtv-tags">
-                  <span className={`sdtv-pill ${priorityPillClass(task.priority)}`}>
+              <div className="issue-view-head__actions">
+                <div className="issue-view-tags">
+                  <span className={`issue-view-pill ${priorityPillClass(task.priority)}`}>
                     {capitalize(task.priority) || 'Medium'}
                   </span>
                   {resolutionTargetMinutes > 0 ? (
-                    <span className={`sdtv-pill ${resolutionSlaPillClass}`}>
+                    <span className={`issue-view-pill ${resolutionSlaPillClass}`}>
                       {resolutionSlaPillLabel}
                     </span>
                   ) : (
-                    <span className={`sdtv-pill ${statusLower === 'completed' || statusLower === 'closed' || statusLower === 'approved' ? 'sdtv-pill--good' : statusLower === 'cancelled' ? 'sdtv-pill--bad' : 'sdtv-pill--info'}`}>
+                    <span className={`issue-view-pill ${statusLower === 'completed' || statusLower === 'closed' || statusLower === 'approved' ? 'issue-view-pill--good' : statusLower === 'cancelled' ? 'issue-view-pill--bad' : 'issue-view-pill--info'}`}>
                       {ticketStatusLabel}
                     </span>
                   )}
@@ -980,8 +1008,10 @@ const ViewTask = ({
                 {canUpdate && (
                   <button
                     type="button"
-                    className="sdtv-btn sdtv-edit"
-                    onClick={() => navigate(`${taskRouteBase}/update/${task.id}`)}
+                    className="issue-view-btn issue-view-edit"
+                    onClick={() =>
+                      navigate(`/complaints/update/${task.id}?request=help`)
+                    }
                   >
                     Edit ticket
                   </button>
@@ -989,38 +1019,52 @@ const ViewTask = ({
               </div>
             </div>
 
-            <ol className="sdtv-steps" aria-label="Ticket progress">
-              {TASK_PROGRESS_STEPS.map((step, index) => (
-                <li
-                  key={step.label}
-                  className={
-                    index < currentProgressStep
-                      ? 'sdtv-step--done'
-                      : index === currentProgressStep
-                        ? 'sdtv-step--now'
-                        : ''
-                  }
-                  aria-current={index === currentProgressStep ? 'step' : undefined}
-                >
-                  {step.label}
-                </li>
-              ))}
+            <ol
+              className="issue-view-steps"
+              aria-label={`Ticket progress: ${ticketStatusLabel}`}
+            >
+              {TASK_PROGRESS_STEPS.map((step, index) => {
+                const stepLabel =
+                  progressStatus === 'cancelled' &&
+                  step.statuses.includes('cancelled')
+                    ? 'Cancelled'
+                    : step.label;
+                const isCurrent = index === currentProgressStep;
+                const isComplete = index < currentProgressStep;
+                return (
+                  <li
+                    key={step.label}
+                    className={
+                      isComplete
+                        ? 'issue-view-step--done'
+                        : isCurrent
+                          ? 'issue-view-step--now'
+                          : ''
+                    }
+                    aria-label={`${stepLabel}${isCurrent ? ' (current status)' : ''}`}
+                    aria-current={isCurrent ? 'step' : undefined}
+                    title={`${stepLabel}${isCurrent ? ' — Current status' : ''}`}
+                  >
+                    {(isComplete || isCurrent) && <span>{stepLabel}</span>}
+                  </li>
+                );
+              })}
             </ol>
 
-            <div className="sdtv-det">
-              <div className="sdtv-stack">
-                <section className="sdtv-card">
+            <div className="issue-view-det">
+              <div className="issue-view-stack">
+                <section className="issue-view-card">
                   <h2>Conversation</h2>
-                  <article className="sdtv-msg">
+                  <article className="issue-view-msg">
                     <header>
                       <b>{getUserDisplayName(task.reported_by || task.created_by)}</b>
-                      <span className="sdtv-muted sdtv-sm">{formatDate(task.created_at)}</span>
+                      <span className="issue-view-muted issue-view-sm">{formatDate(task.created_at)}</span>
                     </header>
                     <p>{helpRequestFields.userDescription || 'No description provided.'}</p>
                   </article>
 
                   {initialAttachments.length > 0 && (
-                    <p className="sdtv-sm sdtv-muted" style={{ margin: '0 0 12px' }}>
+                    <p className="issue-view-sm issue-view-muted" style={{ margin: '0 0 12px' }}>
                       Attached:{' '}
                       {initialAttachments.map((file, idx) => (
                         <span key={file.id}>
@@ -1035,7 +1079,7 @@ const ViewTask = ({
                           {canDeleteAttachment && (
                             <button
                               type="button"
-                              className="sdtv-attach-remove"
+                              className="issue-view-attach-remove"
                               onClick={() => handleRemoveAttachment(file.id)}
                               aria-label={`Remove ${file.description || file.file_name}`}
                               style={{ marginLeft: 4 }}
@@ -1060,12 +1104,12 @@ const ViewTask = ({
                           return (
                             <article
                               key={comment.id}
-                              className={`sdtv-msg${comment.is_internal ? ' sdtv-msg--int' : ''}`}
+                              className={`issue-view-msg${comment.is_internal ? ' issue-view-msg--int' : ''}`}
                             >
                               <header>
                                 <b>{authorName}</b>
-                                <span className="sdtv-muted sdtv-sm">{formatDate(comment.created_at)}</span>
-                                {comment.is_internal && <span className="sdtv-pill sdtv-pill--warnp">Internal note</span>}
+                                <span className="issue-view-muted issue-view-sm">{formatDate(comment.created_at)}</span>
+                                {comment.is_internal && <span className="issue-view-pill issue-view-pill--warnp">Internal note</span>}
                               </header>
                               <p>{comment.content}</p>
                             </article>
@@ -1075,11 +1119,11 @@ const ViewTask = ({
                   )}
 
                   {['closed', 'cancelled'].includes(statusLower) ? (
-                    <p className="sdtv-muted">This ticket is closed.</p>
+                    <p className="issue-view-muted">This ticket is closed.</p>
                   ) : !isApproverView && (
                     <form onSubmit={addComment} style={{ marginTop: 16 }}>
                       {canUseInternalNotes && (
-                        <div className="sdtv-seg" role="group" aria-label="Message type" style={{ marginBottom: 10 }}>
+                        <div className="issue-view-seg" role="group" aria-label="Message type" style={{ marginBottom: 10 }}>
                           <button
                             type="button"
                             aria-pressed={!commentIsInternal}
@@ -1096,10 +1140,10 @@ const ViewTask = ({
                           </button>
                         </div>
                       )}
-                      <div className="sdtv-field">
-                        <label htmlFor="sdtv-reply" className="sdtv-sr-only">Message</label>
+                      <div className="issue-view-field">
+                        <label htmlFor="issue-view-reply" className="issue-view-sr-only">Message</label>
                         <textarea
-                          id="sdtv-reply"
+                          id="issue-view-reply"
                           name="content"
                           rows={3}
                           value={comment.content}
@@ -1111,10 +1155,10 @@ const ViewTask = ({
                               : 'Write a reply...'
                           }
                         />
-                        <div className="sdtv-acts">
+                        <div className="issue-view-acts">
                           <button
                             type="submit"
-                            className="sdtv-btn sdtv-btn--pri"
+                            className="issue-view-btn issue-view-btn--pri"
                             disabled={savingComment || !canInteractWithNotes}
                           >
                             {savingComment ? 'Posting...' : commentIsInternal ? 'Save note' : 'Send reply'}
@@ -1125,69 +1169,81 @@ const ViewTask = ({
                   )}
                 </section>
 
-                <section className="sdtv-card">
-                  <h2>Activity log</h2>
+                <section className="issue-view-card">
+                  <h2 className="issue-view-activity-title">
+                    Activity log
+                    <span className="issue-view-activity-count">
+                      {Array.isArray(task.activities) ? task.activities.length : 0}
+                    </span>
+                  </h2>
                   {Array.isArray(task.activities) && task.activities.length > 0 ? (
-                    <ul className="sdtv-log">
-                      {[...task.activities]
-                        .sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime())
-                        .map((activity, idx) => {
-                          const details = activity?.details && typeof activity.details === 'object'
-                            ? activity.details
-                            : {};
-                          const action = String(activity?.action || '').toLowerCase();
-                          let title = capitalize(action.replace(/_/g, ' ')) || 'Activity';
-                          if (action.includes('status') || details.status || details.to_status || details.new_status) {
-                            const next = details.status || details.to_status || details.new_status;
-                            title = next ? `Status updated to ${capitalize(String(next))}` : 'Status updated';
-                          } else if (action === 'created' || action === 'ticket_created') {
-                            title = 'Ticket created';
-                          } else if (action === 'reassigned') {
-                            title = 'Ticket reassigned';
-                          } else if (action.includes('comment') || action === 'note_added') {
-                            title = details.is_internal ? 'Internal note added' : 'Reply added';
-                          }
-                          const body = typeof details.notes === 'string' && details.notes.trim()
-                            ? details.notes.trim()
-                            : typeof activity?.notes === 'string' && activity.notes.trim()
-                              ? activity.notes.trim()
-                              : '';
-                          const performer = activity?.performed_by
-                            ? getUserDisplayName(activity.performed_by)
-                            : 'System';
-                          return (
-                            <li key={activity.id || `${action}-${idx}`} className="sdtv-log-item">
-                              <div className="sdtv-log-head">
-                                <b>{title}</b>
-                                <span className="sdtv-muted sdtv-sm">{formatDate(activity.created_at)}</span>
-                              </div>
-                              {body && <p className="sdtv-log-body">{body}</p>}
-                              <div className="sdtv-muted sdtv-sm">{performer}</div>
-                            </li>
-                          );
-                        })}
-                    </ul>
+                    <div
+                      className="issue-view-activity-scroll"
+                      role="region"
+                      aria-label="Activity history"
+                      tabIndex={0}
+                    >
+                      <ul className="issue-view-log">
+                        {[...task.activities]
+                          .sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime())
+                          .map((activity, idx) => {
+                            const details = activity?.details && typeof activity.details === 'object'
+                              ? activity.details
+                              : {};
+                            const action = String(activity?.action || '').toLowerCase();
+                            let title = capitalize(action.replace(/_/g, ' ')) || 'Activity';
+                            if (action.includes('status') || details.status || details.to_status || details.new_status) {
+                              const next = details.status || details.to_status || details.new_status;
+                              title = next ? `Status updated to ${capitalize(String(next))}` : 'Status updated';
+                            } else if (action === 'created' || action === 'ticket_created') {
+                              title = 'Ticket created';
+                            } else if (action === 'reassigned') {
+                              title = 'Ticket reassigned';
+                            } else if (action.includes('comment') || action === 'note_added') {
+                              title = details.is_internal ? 'Internal note added' : 'Reply added';
+                            }
+                            const body = typeof details.notes === 'string' && details.notes.trim()
+                              ? details.notes.trim()
+                              : typeof activity?.notes === 'string' && activity.notes.trim()
+                                ? activity.notes.trim()
+                                : '';
+                            const performer = activity?.performed_by
+                              ? getUserDisplayName(activity.performed_by)
+                              : 'System';
+                            return (
+                              <li key={activity.id || `${action}-${idx}`} className="issue-view-log-item">
+                                <div className="issue-view-log-head">
+                                  <b>{title}</b>
+                                  <span className="issue-view-muted issue-view-sm">{formatDate(activity.created_at)}</span>
+                                </div>
+                                {body && <p className="issue-view-log-body">{body}</p>}
+                                <div className="issue-view-muted issue-view-sm">{performer}</div>
+                              </li>
+                            );
+                          })}
+                      </ul>
+                    </div>
                   ) : (
-                    <p className="sdtv-muted">No activity yet.</p>
+                    <p className="issue-view-muted">No activity yet.</p>
                   )}
                 </section>
 
                 {activityAttachments.length > 0 && (
-                  <section className="sdtv-card">
+                  <section className="issue-view-card">
                     <h2>Activity attachments</h2>
-                    <ul className="sdtv-attach-list">
+                    <ul className="issue-view-attach-list">
                       {activityAttachments.map((a) => {
                         const rawType = a.file_type || '';
                         const shortType = rawType.includes('/') ? rawType.split('/')[1] : rawType;
                         const displayName = a.description || a.file_name;
                         return (
-                          <li key={a.id} className="sdtv-attach-row">
+                          <li key={a.id} className="issue-view-attach-row">
                             <span>
-                              <span className="sdtv-pill" style={{ marginRight: 8 }}>{shortType ? shortType.toUpperCase() : 'FILE'}</span>
+                              <span className="issue-view-pill" style={{ marginRight: 8 }}>{shortType ? shortType.toUpperCase() : 'FILE'}</span>
                               <a href={getAttachmentHref(a.file_url)} target="_blank" rel="noreferrer">{displayName}</a>
                             </span>
                             {canDeleteAttachment && (
-                              <button type="button" className="sdtv-attach-remove" onClick={() => handleRemoveAttachment(a.id)}>Remove</button>
+                              <button type="button" className="issue-view-attach-remove" onClick={() => handleRemoveAttachment(a.id)}>Remove</button>
                             )}
                           </li>
                         );
@@ -1197,10 +1253,10 @@ const ViewTask = ({
                 )}
 
                 {canDeleteAttachment && (
-                  <section className="sdtv-card">
-                    <details className="sdtv-collapsible">
+                  <section className="issue-view-card">
+                    <details className="issue-view-collapsible">
                       <summary>Add attachment</summary>
-                      <form onSubmit={addAttachment} className="sdtv-field">
+                      <form onSubmit={addAttachment} className="issue-view-field">
                         <label>Attach file</label>
                         <input
                           type="file"
@@ -1215,8 +1271,8 @@ const ViewTask = ({
                           onChange={handleAttachmentNameChange}
                           disabled={savingAttachment}
                         />
-                        <div className="sdtv-acts">
-                          <button type="submit" className="sdtv-btn" disabled={savingAttachment || !attachment.file}>
+                        <div className="issue-view-acts">
+                          <button type="submit" className="issue-view-btn" disabled={savingAttachment || !attachment.file}>
                             {savingAttachment ? 'Uploading...' : 'Upload'}
                           </button>
                         </div>
@@ -1226,15 +1282,15 @@ const ViewTask = ({
                 )}
               </div>
 
-              <aside className="sdtv-stack sdtv-side">
+              <aside className="issue-view-stack issue-view-side">
                 {canManageTicketStatus && (
-                  <section className="sdtv-card">
+                  <section className="issue-view-card">
                     <h2>Manage</h2>
                     {canManageTicketStatus && (
-                      <div className="sdtv-field">
-                        <label htmlFor="sdtv-status">Status</label>
+                      <div className="issue-view-field">
+                        <label htmlFor="issue-view-status">Status</label>
                         <select
-                          id="sdtv-status"
+                          id="issue-view-status"
                           value={statusLower}
                           onChange={(event) => handleInlineStatusChange(event.target.value)}
                           disabled={statusUpdating}
@@ -1275,13 +1331,13 @@ const ViewTask = ({
                           placeholder="Search assignees"
                           minSearchLength={1}
                           disabled={assignmentSaving}
-                          className="sdtv-assignee-select"
+                          className="issue-view-assignee-select"
                         />
                         {assignmentDirty && (
                           <button
                             type="button"
-                            className="sdtv-btn sdtv-btn--pri sdtv-assignee-save"
-                            onClick={handleSaveAssignment}
+                            className="issue-view-btn issue-view-btn--pri issue-view-assignee-save"
+                            onClick={() => handleSaveAssignment()}
                             disabled={assignmentSaving}
                           >
                             {assignmentSaving
@@ -1296,7 +1352,7 @@ const ViewTask = ({
                         {!assignmentDirty && assignmentUsers.length > 0 && (
                           <button
                             type="button"
-                            className="sdtv-btn sdtv-btn--warn sdtv-assignee-remove"
+                            className="issue-view-btn issue-view-btn--warn issue-view-assignee-remove"
                             onClick={() => handleSaveAssignment([])}
                             disabled={assignmentSaving}
                           >
@@ -1310,7 +1366,7 @@ const ViewTask = ({
                       !['completed', 'closed', 'cancelled'].includes(statusLower) && (
                         <button
                           type="button"
-                          className="sdtv-btn sdtv-btn--warn sdtv-escalate"
+                          className="issue-view-btn issue-view-btn--warn issue-view-escalate"
                           onClick={handleEscalate}
                           disabled={escalationSaving}
                         >
@@ -1320,7 +1376,7 @@ const ViewTask = ({
                   </section>
                 )}
                 {(firstResponseTargetMinutes > 0 || resolutionTargetMinutes > 0) && (
-                  <section className="sdtv-card">
+                  <section className="issue-view-card">
                     <h2>Time targets</h2>
                     <dl>
                       {firstResponseTargetMinutes > 0 && (
@@ -1344,7 +1400,7 @@ const ViewTask = ({
                     </dl>
                     {resolutionTargetMinutes > 0 && (
                       <div
-                        className={`sdtv-track${resolutionRemainingMinutes < 0 ? ' sdtv-track--late' : ''}`}
+                        className={`issue-view-track${resolutionRemainingMinutes < 0 ? ' issue-view-track--late' : ''}`}
                         role="progressbar"
                         aria-label="Resolution target progress"
                         aria-valuemin={0}
@@ -1358,7 +1414,7 @@ const ViewTask = ({
                         />
                       </div>
                     )}
-                    <p className="sdtv-sm sdtv-muted sdtv-sla-note">
+                    <p className="issue-view-sm issue-view-muted issue-view-sla-note">
                       {WAITING_TICKET_STATUSES.has(statusLower)
                         ? 'Paused while waiting on the user or vendor'
                         : 'Counted in working hours'}
@@ -1366,7 +1422,7 @@ const ViewTask = ({
                   </section>
                 )}
 
-                <section className="sdtv-card">
+                <section className="issue-view-card">
                   <h2>Details</h2>
                   <dl>
                     <dt>Department</dt>
@@ -1390,13 +1446,13 @@ const ViewTask = ({
                 </section>
 
                 {hasApprovalPanel && (
-                  <section className="sdtv-card">
+                  <section className="issue-view-card">
                     <h2>Approval</h2>
-                    <ul className="sdtv-attach-list">
+                    <ul className="issue-view-attach-list">
                       {approvalRows.map((row) => (
-                        <li key={row.id} className="sdtv-attach-row">
+                        <li key={row.id} className="issue-view-attach-row">
                           <span>{row.name}</span>
-                          <span className={`sdtv-pill ${row.decision === 'approved' ? 'sdtv-pill--good' : row.decision === 'rejected' ? 'sdtv-pill--bad' : 'sdtv-pill--warnp'}`}>
+                          <span className={`issue-view-pill ${row.decision === 'approved' ? 'issue-view-pill--good' : row.decision === 'rejected' ? 'issue-view-pill--bad' : 'issue-view-pill--warnp'}`}>
                             {row.decisionLabel}
                           </span>
                         </li>
@@ -1406,29 +1462,29 @@ const ViewTask = ({
                 )}
 
                 {!isApproverView && (relatedLoading || relatedTasks.length > 0) && (
-                  <section className="sdtv-card">
+                  <section className="issue-view-card">
                     <h2>Related tickets</h2>
-                    {relatedLoading && <p className="sdtv-muted">Loading related tickets...</p>}
+                    {relatedLoading && <p className="issue-view-muted">Loading related tickets...</p>}
                     {!relatedLoading && relatedTasks.length > 0 && (
-                      <ul className="sdtv-attach-list">
+                      <ul className="issue-view-attach-list">
                         {relatedTasks.map((t) => (
                           <li key={t.id}>
                             <button
                               type="button"
-                              className="sdtv-link"
+                              className="issue-view-link"
                               onClick={() => {
                                 if (isModal && onOpenRelatedTask) { onOpenRelatedTask(t.id); return; }
-                                navigate(`${taskRouteBase}/view/${t.id}`);
+                                navigate(`/complaints/view/${t.id}?request=help`);
                               }}
                             >
                               {t.title}
                             </button>
-                            <div className="sdtv-sm sdtv-muted">{getStatusBadge(t.status, (t.assigned_user_ids || []).length > 0 || (t.assigned_users_meta || []).length > 0)} {capitalize(t.department)}</div>
+                            <div className="issue-view-sm issue-view-muted">{getStatusBadge(t.status, (t.assigned_user_ids || []).length > 0 || (t.assigned_users_meta || []).length > 0)} {capitalize(t.department)}</div>
                           </li>
                         ))}
                       </ul>
                     )}
-                    {!relatedLoading && relatedTasks.length === 0 && <p className="sdtv-muted">No related tickets</p>}
+                    {!relatedLoading && relatedTasks.length === 0 && <p className="issue-view-muted">No related tickets</p>}
                   </section>
                 )}
               </aside>

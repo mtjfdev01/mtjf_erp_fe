@@ -145,7 +145,7 @@ const TaskReceipt = () => {
     return (
       <>
         <Navbar />
-        <div className="view-wrapper">
+        <div className="task-receipt-wrapper">
           <PageHeader
             title="Task receipt"
             showBackButton={true}
@@ -162,7 +162,7 @@ const TaskReceipt = () => {
     return (
       <>
         <Navbar />
-        <div className="view-wrapper">
+        <div className="task-receipt-wrapper">
           <PageHeader
             title="Task receipt"
             showBackButton={true}
@@ -195,7 +195,7 @@ const TaskReceipt = () => {
   return (
     <>
       <Navbar />
-      <div className="view-wrapper">
+      <div className="task-receipt-wrapper">
         <PageHeader
           showBackButton={true}
           backPath={`${taskRouteBase}/view/${task.id}`}

@@ -171,7 +171,7 @@ const MentionCommentInput = ({
           onChange={handleTextChange}
           onKeyDown={handleKeyDown}
           onClick={(e) => detectMention(e.target.value, e.target.selectionStart)}
-          className="form-input mention-comment-input__textarea"
+          className="mention-comment-input__textarea"
           placeholder={placeholder}
           disabled={disabled}
           rows={rows}

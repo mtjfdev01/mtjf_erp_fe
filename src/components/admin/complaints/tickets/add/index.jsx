@@ -14,7 +14,7 @@ import { complaintsBasePath } from '../../../../../utils/admin';
 import RequestPendingAttachments, {
   uploadPendingRequestAttachments,
 } from '../../shared/RequestPendingAttachments';
-import MovAssignmentPicker from '../../../tasks/shared/MovAssignmentPicker';
+import MovAssignmentPicker from '../shared/IssueMovAssignmentPicker';
 import '../../../../../styles/variables.css';
 import './index.css';
 
@@ -72,28 +72,28 @@ const TaskFormSelect = ({
         {label}
         {required && <span className="required-mark">*</span>}
       </label>
-      <div className="task-custom-select-container">
+      <div className="issue-custom-select-container">
         <div
-          className={`task-custom-select-display ${isOpen ? 'is-open' : ''} ${error ? 'has-error' : ''} ${disabled ? 'is-disabled' : ''}`}
+          className={`issue-custom-select-display ${isOpen ? 'is-open' : ''} ${error ? 'has-error' : ''} ${disabled ? 'is-disabled' : ''}`}
           onClick={handleToggle}
         >
-          <span className="task-custom-select-leading">
+          <span className="issue-custom-select-leading">
             {Icon && (
-              <Icon className={`task-custom-select-field-icon ${iconClassName}`} />
+              <Icon className={`issue-custom-select-field-icon ${iconClassName}`} />
             )}
-            <span className={`task-custom-select-value ${!value ? 'is-placeholder' : ''}`}>
+            <span className={`issue-custom-select-value ${!value ? 'is-placeholder' : ''}`}>
               {getDisplayLabel()}
             </span>
           </span>
-          <span className="task-custom-select-arrow">▼</span>
+          <span className="issue-custom-select-arrow">▼</span>
         </div>
 
         {isOpen && (
-          <div className="task-custom-select-dropdown">
+          <div className="issue-custom-select-dropdown">
             {showDefaultOption && (
               <button
                 type="button"
-                className={`task-custom-select-option ${!value ? 'is-selected' : ''}`}
+                className={`issue-custom-select-option ${!value ? 'is-selected' : ''}`}
                 onClick={() => handleSelect('')}
               >
                 {defaultOptionText || `Select ${label}`}
@@ -106,7 +106,7 @@ const TaskFormSelect = ({
                 <button
                   key={optValue}
                   type="button"
-                  className={`task-custom-select-option ${value === optValue ? 'is-selected' : ''}`}
+                  className={`issue-custom-select-option ${value === optValue ? 'is-selected' : ''}`}
                   onClick={() => handleSelect(optValue)}
                 >
                   {optLabel}
@@ -215,46 +215,46 @@ const ProjectProgramSelect = ({ value, onChange, error }) => {
       <label className="form-label">
         Project/Program <span className="required-mark">*</span>
       </label>
-      <div className="task-custom-select-container">
+      <div className="issue-custom-select-container">
         <div
-          className={`task-custom-select-display ${isOpen ? 'is-open' : ''} ${error ? 'has-error' : ''}`}
+          className={`issue-custom-select-display ${isOpen ? 'is-open' : ''} ${error ? 'has-error' : ''}`}
           onClick={handleToggle}
         >
           {value ? (
-            <span className="task-custom-select-value">{getDisplayValue()}</span>
+            <span className="issue-custom-select-value">{getDisplayValue()}</span>
           ) : (
-            <span className="task-custom-select-placeholder">Select Project or Program</span>
+            <span className="issue-custom-select-placeholder">Select Project or Program</span>
           )}
-          <span className="task-custom-select-arrow">▼</span>
+          <span className="issue-custom-select-arrow">▼</span>
         </div>
 
         {value && (
-          <button type="button" className="task-custom-select-clear-btn" onClick={handleClear}>✕</button>
+          <button type="button" className="issue-custom-select-clear-btn" onClick={handleClear}>✕</button>
         )}
 
         {isOpen && (
-          <div className="task-custom-select-dropdown">
-            <div className="task-custom-select-dropdown-header">
-              <span className="task-custom-select-dropdown-title">
+          <div className="issue-custom-select-dropdown">
+            <div className="issue-custom-select-dropdown-header">
+              <span className="issue-custom-select-dropdown-title">
                 {selectionStep === 'category' ? 'Select Category' : projectCategory}
               </span>
               {selectionStep === 'item' && (
-                <button type="button" className="task-custom-select-back-link" onClick={handleBack}>
+                <button type="button" className="issue-custom-select-back-link" onClick={handleBack}>
                   ← Back
                 </button>
               )}
             </div>
 
-            <div className="task-custom-select-options-list">
+            <div className="issue-custom-select-options-list">
               {selectionStep === 'category' ? (
                 <>
-                  <button type="button" className="task-custom-select-option" onClick={() => handleCategorySelect('Projects')}>
-                    <span><span className="task-custom-select-option-icon">📁</span> Projects</span>
-                    <span className="task-custom-select-option-arrow">›</span>
+                  <button type="button" className="issue-custom-select-option" onClick={() => handleCategorySelect('Projects')}>
+                    <span><span className="issue-custom-select-option-icon">📁</span> Projects</span>
+                    <span className="issue-custom-select-option-arrow">›</span>
                   </button>
-                  <button type="button" className="task-custom-select-option" onClick={() => handleCategorySelect('Programs')}>
-                    <span><span className="task-custom-select-option-icon">📋</span> Programs</span>
-                    <span className="task-custom-select-option-arrow">›</span>
+                  <button type="button" className="issue-custom-select-option" onClick={() => handleCategorySelect('Programs')}>
+                    <span><span className="issue-custom-select-option-icon">📋</span> Programs</span>
+                    <span className="issue-custom-select-option-arrow">›</span>
                   </button>
                 </>
               ) : (
@@ -262,7 +262,7 @@ const ProjectProgramSelect = ({ value, onChange, error }) => {
                   <button
                     key={item}
                     type="button"
-                    className={`task-custom-select-option ${value === item ? 'is-selected' : ''}`}
+                    className={`issue-custom-select-option ${value === item ? 'is-selected' : ''}`}
                     onClick={() => handleItemSelect(item)}
                   >
                     {item}
@@ -671,7 +671,7 @@ const AddTask = ({
         if (toUpload.length > 0) {
           const { uploaded, failed } = await uploadPendingRequestAttachments({
             axiosInstance,
-            taskId: createdTaskId,
+            ticketId: createdTaskId,
             items: toUpload,
             isInitial: true,
           });
@@ -714,14 +714,14 @@ const AddTask = ({
   return (
     <>
       {!isModal && <Navbar />}
-      <div className="add-task-page complaint-ticket-add">
-        <div className={`add-task-card${isModal ? ' add-task-card--modal' : ''}`}>
+      <div className="issue-add-task-page issue-ticket-add">
+        <div className={`issue-add-task-card${isModal ? ' issue-add-task-card--modal' : ''}`}>
           {isModal ? (
-            <div className="task-form-modal-header">
-              <h2 className="task-form-modal-title">Add {kindLabel}</h2>
+            <div className="issue-form-modal-header">
+              <h2 className="issue-form-modal-title">Add {kindLabel}</h2>
               <button
                 type="button"
-                className="task-form-modal-close"
+                className="issue-form-modal-close"
                 onClick={handleBack}
                 aria-label="Close"
               >
@@ -731,23 +731,23 @@ const AddTask = ({
           ) : (
             <PageHeader title={`Add ${kindLabel}`} showBackButton={true} onBackClick={handleBack} />
           )}
-          {error && <div className="status-message status-message--error">{error}</div>}
+          {error && <div className="issue-status-message issue-status-message--error">{error}</div>}
           {submitting && (
-            <div className="add-task-submitting-overlay">
+            <div className="issue-add-task-submitting-overlay">
               Creating {kindLower}, please wait...
             </div>
           )}
           <form onSubmit={handleSubmit}>
-            <div className="add-task-section add-task-section--compact">
-              <div className="add-task-section-title">1. Basic Details</div>
-              <div className="add-task-grid-2">
+            <div className="issue-add-task-section issue-add-task-section--compact">
+              <div className="issue-add-task-section-title">1. Basic Details</div>
+              <div className="issue-add-task-grid-2">
                 <TaskFormSelect
                   name="type"
                   label="Type"
                   value={form.type}
                   onChange={handleSelectChange}
                   icon={FiClipboard}
-                  iconClassName="task-custom-select-field-icon--task-type"
+                  iconClassName="issue-custom-select-field-icon--issue-type"
                   options={[
                     { value: 'issue', label: 'Issue' },
                     { value: 'complaint', label: 'Complaint' },
@@ -760,7 +760,7 @@ const AddTask = ({
                   value={form.scope}
                   onChange={handleSelectChange}
                   icon={FiClipboard}
-                  iconClassName="task-custom-select-field-icon--task-type"
+                  iconClassName="issue-custom-select-field-icon--issue-type"
                   options={[
                     { value: 'internal', label: 'Internal' },
                     { value: 'external', label: 'External' },
@@ -780,7 +780,7 @@ const AddTask = ({
                   required
                 />
               </div>
-              <div className="add-task-description-wrap">
+              <div className="issue-add-task-description-wrap">
                 <FormTextarea
                   name="description"
                   label="Description"
@@ -791,16 +791,16 @@ const AddTask = ({
                   maxLength={500}
                   required
                 />
-                <div className="add-task-char-count">
+                <div className="issue-add-task-char-count">
                   {(form.description || '').length}/500
                 </div>
               </div>
             </div>
 
-            <div className="add-task-section add-task-section--compact" style={{ marginBottom: '0.85rem' }}>
-              <div className="add-task-section-title">2. {kindLabel} Setup</div>
-              <div className="add-task-setup-grid">
-                <div className="add-task-setup-assignees">
+            <div className="issue-add-task-section issue-add-task-section--compact" style={{ marginBottom: '0.85rem' }}>
+              <div className="issue-add-task-section-title">2. {kindLabel} Setup</div>
+              <div className="issue-add-task-setup-grid">
+                <div className="issue-add-task-setup-assignees">
                   <SearchableMultiSelect
                     label="Assigned Users"
                     onSearch={searchAssignees}
@@ -837,7 +837,7 @@ const AddTask = ({
                   value={form.workflow_type}
                   onChange={handleSelectChange}
                   icon={FiGitBranch}
-                  iconClassName="task-custom-select-field-icon--workflow"
+                  iconClassName="issue-custom-select-field-icon--workflow"
                   options={['standard', 'approval_required'].map((w) => ({
                     value: w,
                     label: w
@@ -848,7 +848,7 @@ const AddTask = ({
                   required
                 />
                 {form.workflow_type === 'approval_required' && (
-                  <div className="add-task-conditional-block">
+                  <div className="issue-add-task-conditional-block">
                     <SearchableMultiSelect
                       label="Approvers"
                       apiEndpoint="/users/options"
@@ -885,7 +885,7 @@ const AddTask = ({
                   value={form.priority}
                   onChange={handleSelectChange}
                   icon={FiAlignJustify}
-                  iconClassName="task-custom-select-field-icon--priority"
+                  iconClassName="issue-custom-select-field-icon--priority"
                   options={['low', 'medium', 'high', 'critical'].map((p) => ({
                     value: p,
                     label: p[0].toUpperCase() + p.slice(1)
@@ -898,7 +898,7 @@ const AddTask = ({
                   value={form.task_type}
                   onChange={handleSelectChange}
                   icon={FiClipboard}
-                  iconClassName="task-custom-select-field-icon--task-type"
+                  iconClassName="issue-custom-select-field-icon--issue-type"
                   options={[
                     { value: 'one_time', label: `One-time ${kindLower}` },
                     { value: 'recurring', label: `Recurring ${kindLower}` },
@@ -908,8 +908,8 @@ const AddTask = ({
                 />
               </div>
               {form.task_type === 'recurring' && (
-                <div className="add-task-conditional-block">
-                  <div className="add-task-grid-2">
+                <div className="issue-add-task-conditional-block">
+                  <div className="issue-add-task-grid-2">
                     <TaskFormSelect
                       name="recurrence_frequency"
                       label="Recurring Frequency"
@@ -939,8 +939,8 @@ const AddTask = ({
                   </div>
 
                   <div className="recurrence-end-section" style={{ marginTop: '0.75rem' }}>
-                    <div className="add-task-conditional-label">End Condition</div>
-                    <div className="add-task-grid-2">
+                    <div className="issue-add-task-conditional-label">End Condition</div>
+                    <div className="issue-add-task-grid-2">
                       <TaskFormSelect
                         name="recurrence_end_type"
                         label="End After"
@@ -979,7 +979,7 @@ const AddTask = ({
               )}
 
               {assignedUsers.length > 0 && (
-                <div className="add-task-assignees-summary-compact">
+                <div className="issue-add-task-assignees-summary-compact">
                   <div className="assign-users-hint">
                     {'\u2713'} {assignedUsers.length}{' '}
                     {assignedUsers.length === 1 ? 'user selected' : 'users selected'}
@@ -1023,10 +1023,10 @@ const AddTask = ({
               )}
             </div>
 
-            <div className="add-task-split-row">
-              <div className="add-task-section add-task-section--compact add-task-section--schedule">
-                <div className="add-task-section-title">3. Schedule</div>
-                <div className="add-task-grid-1">
+            <div className="issue-add-task-split-row">
+              <div className="issue-add-task-section issue-add-task-section--compact issue-add-task-section--schedule">
+                <div className="issue-add-task-section-title">3. Schedule</div>
+                <div className="issue-add-task-grid-1">
                   <FormInput
                     name="start_date"
                     label="Start Date"
@@ -1048,8 +1048,8 @@ const AddTask = ({
                 </div>
               </div>
 
-              <div className="add-task-section add-task-section--compact add-task-section--mov">
-                <div className="add-task-section-title">4. Means of Verification (MOV)</div>
+              <div className="issue-add-task-section issue-add-task-section--compact issue-add-task-section--mov">
+                <div className="issue-add-task-section-title">4. Means of Verification (MOV)</div>
                 {movItems.map((item, index) => (
                   <div key={index} className="mov-item-row">
                     <FormInput
@@ -1091,25 +1091,27 @@ const AddTask = ({
               </div>
             </div>
 
-            <div className="add-task-section add-task-section--compact" style={{ marginBottom: '0.85rem' }}>
+            <div className="issue-add-task-section issue-add-task-section--compact" style={{ marginBottom: '0.85rem' }}>
               <RequestPendingAttachments
                 ref={attachmentsRef}
+                classPrefix="issue"
+                titleClassName="issue-add-task-section-title"
                 items={pendingAttachments}
                 onChange={setPendingAttachments}
                 disabled={submitting || !taskPerms.canCreate}
               />
             </div>
 
-            <div className="add-task-footer add-task-footer--actions">
+            <div className="issue-add-task-footer issue-add-task-footer--actions">
               <button
                 type="button"
-                className="add-task-cancel-btn"
+                className="issue-add-task-cancel-btn"
                 onClick={handleBack}
               >
                 Cancel
               </button>
               <button
-                className="add-task-submit primary-button"
+                className="issue-add-task-submit primary-button"
                 type="submit"
                 disabled={submitting || !taskPerms.canCreate}
                 title={createTitle}

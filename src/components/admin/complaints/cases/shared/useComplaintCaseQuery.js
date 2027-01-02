@@ -1,6 +1,10 @@
 import { useCallback, useEffect, useState } from 'react';
 import axiosInstance from '../../../../../utils/axios';
 import usePersistedFilters from '../../../../../hooks/usePersistedFilters';
+import {
+  buildTicketsSearchPayload,
+  EMPTY_TICKET_FILTERS,
+} from '../../tickets/shared/ticketListQuery';
 
 const EMPTY_FILTERS = {
   search: '',
@@ -8,12 +12,14 @@ const EMPTY_FILTERS = {
   complaint_category: '',
   department: '',
   request_type: '',
+  complaint_list_view: 'all',
 };
 
 export default function useComplaintCaseQuery({
   storagePrefix = 'complaints-case-list',
   defaultPageSize = 20,
   includeHelpRequests = false,
+  includeComplaintCases = true,
 } = {}) {
   const [filters, setFilters, clearFilters] = usePersistedFilters(
     `${storagePrefix}:filters`,
@@ -28,6 +34,7 @@ export default function useComplaintCaseQuery({
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [statusCounts, setStatusCounts] = useState({});
+  const [issueStatusCounts, setIssueStatusCounts] = useState({});
   const [pagination, setPagination] = useState({ page: 1, pageSize: defaultPageSize, total: 0, totalPages: 0 });
 
   const setFilter = useCallback(
@@ -52,8 +59,12 @@ export default function useComplaintCaseQuery({
     setLoading(true);
     setError('');
     try {
-      const requestType = includeHelpRequests ? filters.request_type || '' : '';
-      const loadComplaints = requestType !== 'help';
+      const requestedType = filters.request_type || '';
+      const isRequestTypeAvailable =
+        (requestedType === 'help' && includeHelpRequests) ||
+        (requestedType === 'complaint' && includeComplaintCases);
+      const requestType = requestedType && isRequestTypeAvailable ? requestedType : '';
+      const loadComplaints = includeComplaintCases && requestType !== 'help';
       const loadHelpRequests = includeHelpRequests && requestType !== 'complaint';
       const combineFeeds = loadComplaints && loadHelpRequests;
       const requestPageSize = combineFeeds
@@ -62,8 +73,6 @@ export default function useComplaintCaseQuery({
       const requestPage = combineFeeds ? 1 : paginationState.page;
       const complaintFilters = { ...filters };
       delete complaintFilters.request_type;
-      const helpFilters = { type: 'issue' };
-      if (filters.search) helpFilters.search = filters.search;
 
       const paginationRequest = {
         page: requestPage,
@@ -71,6 +80,18 @@ export default function useComplaintCaseQuery({
         sortField: 'created_at',
         sortOrder: 'DESC',
       };
+      const helpRequest = buildTicketsSearchPayload({
+        currentPage: requestPage,
+        pageSize: requestPageSize,
+        sortField: 'created_at',
+        sortOrder: 'DESC',
+        appliedFilters: {
+          ...EMPTY_TICKET_FILTERS,
+          search: filters.search || '',
+          type: 'issue',
+        },
+        activeTab: 'all',
+      });
       const [complaintResponse, helpResponse] = await Promise.all([
         loadComplaints
           ? axiosInstance.post('/tickets/case/search', {
@@ -79,10 +100,7 @@ export default function useComplaintCaseQuery({
             })
           : null,
         loadHelpRequests
-          ? axiosInstance.post('/tickets/search', {
-              pagination: paginationRequest,
-              filters: helpFilters,
-            })
+          ? axiosInstance.post('/tickets/search', helpRequest)
           : null,
       ]);
 
@@ -95,6 +113,7 @@ export default function useComplaintCaseQuery({
         request_type: 'help',
       }));
       const statusCounts = complaintResponse?.data?.statusCounts || {};
+      const issueStatusCounts = helpResponse?.data?.statusCounts || {};
 
       if (combineFeeds) {
         const total =
@@ -124,10 +143,12 @@ export default function useComplaintCaseQuery({
         });
       }
       setStatusCounts(statusCounts);
+      setIssueStatusCounts(issueStatusCounts);
     } catch (err) {
       setError(err?.response?.data?.message || 'Failed to load requests');
       setData([]);
       setStatusCounts({});
+      setIssueStatusCounts({});
       setPagination({
         page: paginationState.page,
         pageSize: paginationState.pageSize,
@@ -140,6 +161,7 @@ export default function useComplaintCaseQuery({
   }, [
     filters,
     includeHelpRequests,
+    includeComplaintCases,
     paginationState.page,
     paginationState.pageSize,
   ]);
@@ -161,6 +183,7 @@ export default function useComplaintCaseQuery({
     setPageSize,
     pagination,
     statusCounts,
+    issueStatusCounts,
     refresh: fetchData,
   };
 }

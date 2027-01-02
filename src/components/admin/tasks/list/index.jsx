@@ -717,7 +717,10 @@ const TasksList = ({ viewMode = 'kanban', onViewModeChange, refreshNonce = 0 }) 
                   <div
                     className="tl-avatar-circle"
                     title={displayName || 'User'}
-                    style={{ zIndex: meta.length - idx, backgroundColor: getAvatarColor(displayName) }}
+                    style={{
+                      zIndex: selectedTaskId ? 0 : meta.length - idx,
+                      backgroundColor: getAvatarColor(displayName),
+                    }}
                   >
                     {getInitials(displayName)}
                   </div>
@@ -1791,7 +1794,7 @@ const TasksList = ({ viewMode = 'kanban', onViewModeChange, refreshNonce = 0 }) 
 
             {error && <div className="tl-status-message tl-status-message--error">{error}</div>}
 
-            <div className="tlx-groups">
+            <div className={`tlx-groups${groups.length === 0 ? ' tlx-groups--empty' : ''}`}>
               {groups.length > 0 ? (
                 groups.map(renderGroup)
               ) : (

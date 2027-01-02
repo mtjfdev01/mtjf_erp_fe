@@ -1,14 +1,23 @@
-.task-pending-attachments {
+.complaint-pending-attachments,
+.issue-pending-attachments {
   margin-top: 0.5rem;
 }
 
-.task-pending-attachments__hint {
+.complaint-pending-attachments__title {
+  margin-bottom: 0.5rem;
+  font-size: 0.88rem;
+  font-weight: 700;
+}
+
+.complaint-pending-attachments .request-pending-attachments__hint,
+.issue-pending-attachments .request-pending-attachments__hint {
   margin: 0 0 0.5rem;
   font-size: 0.8rem;
   color: #64748b;
 }
 
-.task-pending-attachments__form {
+.complaint-pending-attachments .request-pending-attachments__form,
+.issue-pending-attachments .request-pending-attachments__form {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: end;
@@ -19,28 +28,33 @@
   background: #f8fafc;
 }
 
-.task-pending-attachments__form .form-group {
+.complaint-pending-attachments .request-pending-attachments__form .form-group,
+.issue-pending-attachments .request-pending-attachments__form .form-group {
   min-width: 0;
   margin: 0;
 }
 
-.task-pending-attachments__form .form-label {
+.complaint-pending-attachments .request-pending-attachments__form .form-label,
+.issue-pending-attachments .request-pending-attachments__form .form-label {
   margin-bottom: 0.25rem;
   font-size: 0.82rem;
 }
 
-.task-pending-attachments__form .form-input[type='file'] {
+.complaint-pending-attachments .request-pending-attachments__form .form-input[type='file'],
+.issue-pending-attachments .request-pending-attachments__form .form-input[type='file'] {
   min-height: 38px;
   padding: 5px 8px;
   font-size: 0.85rem;
 }
 
-.task-pending-attachments__form .form-error {
+.complaint-pending-attachments .request-pending-attachments__form .form-error,
+.issue-pending-attachments .request-pending-attachments__form .form-error {
   grid-column: 1 / -1;
   margin: 0;
 }
 
-.task-pending-attachments__form > .secondary_btn {
+.complaint-pending-attachments .request-pending-attachments__form > .secondary_btn,
+.issue-pending-attachments .request-pending-attachments__form > .secondary_btn {
   align-self: end;
   width: auto;
   min-width: 145px;
@@ -50,7 +64,8 @@
   white-space: nowrap;
 }
 
-.task-pending-attachments__list {
+.complaint-pending-attachments .request-pending-attachments__list,
+.issue-pending-attachments .request-pending-attachments__list {
   list-style: none;
   margin: 0.6rem 0 0;
   padding: 0;
@@ -59,7 +74,8 @@
   gap: 0.5rem;
 }
 
-.task-pending-attachments__item {
+.complaint-pending-attachments .request-pending-attachments__item,
+.issue-pending-attachments .request-pending-attachments__item {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -70,19 +86,22 @@
   background: #fff;
 }
 
-.task-pending-attachments__item-main {
+.complaint-pending-attachments .request-pending-attachments__item-main,
+.issue-pending-attachments .request-pending-attachments__item-main {
   display: flex;
   flex-direction: column;
   gap: 0.15rem;
   min-width: 0;
 }
 
-.task-pending-attachments__item-main strong {
+.complaint-pending-attachments .request-pending-attachments__item-main strong,
+.issue-pending-attachments .request-pending-attachments__item-main strong {
   font-size: 0.9rem;
   color: #0f172a;
 }
 
-.task-pending-attachments__remove {
+.complaint-pending-attachments .request-pending-attachments__remove,
+.issue-pending-attachments .request-pending-attachments__remove {
   border: none;
   background: #fee2e2;
   color: #b91c1c;
@@ -95,17 +114,20 @@
   cursor: pointer;
 }
 
-.task-pending-attachments__remove:disabled {
+.complaint-pending-attachments .request-pending-attachments__remove:disabled,
+.issue-pending-attachments .request-pending-attachments__remove:disabled {
   opacity: 0.5;
   cursor: not-allowed;
 }
 
 @media (max-width: 560px) {
-  .task-pending-attachments__form {
+  .complaint-pending-attachments .request-pending-attachments__form,
+  .issue-pending-attachments .request-pending-attachments__form {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .task-pending-attachments__form > .secondary_btn {
+  .complaint-pending-attachments .request-pending-attachments__form > .secondary_btn,
+  .issue-pending-attachments .request-pending-attachments__form > .secondary_btn {
     justify-self: end;
   }
 }

@@ -1,5 +1,5 @@
 import React from 'react';
-import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
+import { BrowserRouter as Router, Routes, Route, Navigate, useParams } from 'react-router-dom';
 import { ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css'; // REQUIRED
 
@@ -271,15 +271,11 @@ import UpdateTask from './components/admin/tasks/update';
 import ViewTask from './components/admin/tasks/view';
 import TaskReports from './components/admin/tasks/reports';
 import TaskReceipt from './components/admin/tasks/taskrecipt';
-import TicketsPage from './components/admin/complaints/tickets';
-import AddTicket from './components/admin/complaints/tickets/add';
 import UpdateTicket from './components/admin/complaints/tickets/update';
-import ViewTicket from './components/admin/complaints/tickets/view';
-import TicketReports from './components/admin/complaints/tickets/reports';
 import TicketReceipt from './components/admin/complaints/tickets/receipt';
 import ComplaintCasesPage from './components/admin/complaints/cases';
 import AddComplaintCase from './components/admin/complaints/cases/add';
-import ViewComplaintCase from './components/admin/complaints/cases/view/ComplaintCaseView';
+import ComplaintRequestView from './components/admin/complaints/cases/view/ComplaintRequestView';
 import TrackComplaintCase from './components/admin/complaints/cases/track';
 import PublicTrackingPage from './components/progress_tracking/public';
 import TemplatesList from './components/progress_tracking/admin/templates/list';
@@ -301,6 +297,11 @@ import CeoComplaintAdd from './components/admin/ceo_complaints/add';
 import CeoComplaintView from './components/admin/ceo_complaints/view';
 // import Reports from './components/ceo-office/reports';
 import './styles/screen-theme.css';
+
+const LegacyTicketDetailRedirect = ({ destination }) => {
+  const { id } = useParams();
+  return <Navigate to={`/complaints/${destination}/${id}?request=help`} replace />;
+};
 
 const App = () => {
   return (<React.Fragment>
@@ -873,19 +874,24 @@ const App = () => {
                                 <Route path="/timesheets/dashboard" element={<TimesheetsDashboard />} />
                                 <Route path="/timesheets" element={<TimesheetsPage />} />
 
-                                {/* Ticket routes */}
-                                <Route path="/tickets/list" element={<TicketsPage />} />
-                                <Route path="/tickets/add" element={<AddTicket />} />
-                                <Route path="/tickets/update/:id" element={<UpdateTicket />} />
-                                <Route path="/tickets/view/:id" element={<ViewTicket />} />
-                                <Route path="/tickets/dashboard" element={<TicketReports />} />
-                                <Route path="/tickets/reports" element={<Navigate to="/tickets/dashboard" replace />} />
-                                <Route path="/tickets/receipt/:id" element={<TicketReceipt />} />
+                                {/* Legacy issue entry points now use the unified request screens. */}
+                                <Route path="/tickets/list" element={<Navigate to="/complaints/list" replace />} />
+                                <Route path="/tickets/add" element={<Navigate to="/complaints/add?request=help" replace />} />
+                                <Route path="/tickets/dashboard" element={<Navigate to="/complaints/list" replace />} />
+                                <Route path="/tickets/reports" element={<Navigate to="/complaints/list" replace />} />
+
+                                {/* Legacy help-request URLs redirect to the unified request routes. */}
+                                <Route path="/tickets/update/:id" element={<LegacyTicketDetailRedirect destination="update" />} />
+                                <Route path="/tickets/view/:id" element={<LegacyTicketDetailRedirect destination="view" />} />
+                                <Route path="/tickets/receipt/:id" element={<LegacyTicketDetailRedirect destination="receipt" />} />
 
                                 {/* Complaint cases */}
-                                <Route path="/complaints/list" element={<ComplaintCasesPage />} />
+                                <Route path="/complaints/list" element={<ComplaintCasesPage complaintsOnly />} />
+                                <Route path="/complaints/issues" element={<ComplaintCasesPage issuesOnly />} />
                                 <Route path="/complaints/add" element={<AddComplaintCase />} />
-                                <Route path="/complaints/view/:id" element={<ViewComplaintCase />} />
+                                <Route path="/complaints/view/:id" element={<ComplaintRequestView />} />
+                                <Route path="/complaints/update/:id" element={<UpdateTicket />} />
+                                <Route path="/complaints/receipt/:id" element={<TicketReceipt />} />
                                 <Route path="/complaints/track" element={<TrackComplaintCase />} />
                               </Routes>
                             </main>

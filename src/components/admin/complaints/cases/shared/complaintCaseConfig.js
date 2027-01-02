@@ -8,14 +8,15 @@ export const COMPLAINT_WORKFLOW_STATUSES = [
   { value: 'decision_made', label: 'Decision Made' },
   { value: 'resolved', label: 'Resolved' },
   { value: 'closed', label: 'Closed' },
-  { value: 'closed_rejected', label: 'Closed / Rejected' },
+  { value: 'closed_rejected', label: 'Rejected' },
+  { value: 'cancelled', label: 'Cancelled' },
 ];
 
 /** Legacy values stored before workflow upgrade (display-only fallback). */
 const LEGACY_STATUS_LABELS = {
   submitted: 'Submitted',
   under_investigation: 'Investigating',
-  dismissed: 'Closed / Rejected',
+  dismissed: 'Rejected',
   closed: 'Closed',
 };
 

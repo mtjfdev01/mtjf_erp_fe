@@ -1,17 +1,17 @@
 import React, { useState, useCallback } from 'react';
 import TicketsBoard from './board';
 import TicketsList from './list';
-import { loadTasksViewMode, saveTasksViewMode } from '../../tasks/shared/taskViewMode';
+import { loadIssueViewMode, saveIssueViewMode } from './shared/issueViewMode';
 import useNotificationListRefresh from '../../../../hooks/useNotificationListRefresh';
 import { NotificationRefreshPresets } from '../../../../utils/notifications/events';
 
 export default function TicketsPage() {
-  const [viewMode, setViewMode] = useState(loadTasksViewMode);
+  const [viewMode, setViewMode] = useState(loadIssueViewMode);
   const [refreshNonce, setRefreshNonce] = useState(0);
 
   const handleViewModeChange = (mode) => {
     setViewMode(mode);
-    saveTasksViewMode(mode);
+    saveIssueViewMode(mode);
   };
 
   const bumpRefresh = useCallback(() => {

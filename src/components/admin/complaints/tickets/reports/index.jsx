@@ -150,14 +150,14 @@ const PROGRAMS_LIST = [
 ];
 
 const STATUS_DOT_CLASSNAMES = [
-  'task-progress-dot--open',
-  'task-progress-dot--in-progress',
-  'task-progress-dot--pending-approval',
-  'task-progress-dot--approved',
-  'task-progress-dot--rejected',
-  'task-progress-dot--completed',
-  'task-progress-dot--closed',
-  'task-progress-dot--cancelled'
+  'issue-progress-dot--open',
+  'issue-progress-dot--in-progress',
+  'issue-progress-dot--pending-approval',
+  'issue-progress-dot--approved',
+  'issue-progress-dot--rejected',
+  'issue-progress-dot--completed',
+  'issue-progress-dot--closed',
+  'issue-progress-dot--cancelled'
 ];
 
 const DEPARTMENT_COLORS = [
@@ -740,16 +740,16 @@ const ProjectProgramWiseReport = React.memo(({ projects }) => {
   }, [filteredProjects]);
 
   return (
-    <div className="task-report-card task-report-card--project-report">
-      <div className="task-report-card-header task-report-card-header--with-filter" ref={headerRef}>
-        <div className="task-report-header-left">
-          <FaProjectDiagram className="task-status-overview-icon" />
-          <h2 className="task-report-card-title">Project/Program-wise Complaint Report</h2>
+    <div className="issue-report-card issue-report-card--project-report">
+      <div className="issue-report-card-header issue-report-card-header--with-filter" ref={headerRef}>
+        <div className="issue-report-header-left">
+          <FaProjectDiagram className="issue-status-overview-icon" />
+          <h2 className="issue-report-card-title">Project/Program-wise Complaint Report</h2>
         </div>
-        <div className={`task-report-header-right ${showHeaderFilters ? 'task-report-header-right--visible' : ''}`}>
-          <div className="task-report-filter-inline">
+        <div className={`issue-report-header-right ${showHeaderFilters ? 'issue-report-header-right--visible' : ''}`}>
+          <div className="issue-report-filter-inline">
             <select
-              className="task-report-category-filter"
+              className="issue-report-category-filter"
               value={projectCategory}
               onChange={(e) => setProjectCategory(e.target.value)}
             >
@@ -759,7 +759,7 @@ const ProjectProgramWiseReport = React.memo(({ projects }) => {
             </select>
             {projectCategory !== 'all' && (
               <button
-                className="task-report-filter-clear-inline"
+                className="issue-report-filter-clear-inline"
                 onClick={() => setProjectCategory('all')}
                 title="Clear Filter"
               >
@@ -768,7 +768,7 @@ const ProjectProgramWiseReport = React.memo(({ projects }) => {
             )}
           </div>
           <button
-            className="task-report-export-button"
+            className="issue-report-export-button"
             onClick={handleExportProjectReport}
             title="Export report"
             type="button"
@@ -777,7 +777,7 @@ const ProjectProgramWiseReport = React.memo(({ projects }) => {
           </button>
         </div>
         <button
-          className="task-report-header-menu-button"
+          className="issue-report-header-menu-button"
           onClick={() => setShowHeaderFilters(!showHeaderFilters)}
           title={showHeaderFilters ? "Hide filters" : "Show filters"}
           type="button"
@@ -785,20 +785,20 @@ const ProjectProgramWiseReport = React.memo(({ projects }) => {
           <FaEllipsisH />
         </button>
       </div>
-      <div className="task-report-card-chart task-report-card-chart--wide" style={{ minHeight: '380px', height: 'auto', position: 'relative' }}>
-        <div className="task-report-slider-wrapper task-report-slider-wrapper--vertical">
+      <div className="issue-report-card-chart issue-report-card-chart--wide" style={{ minHeight: '380px', height: 'auto', position: 'relative' }}>
+        <div className="issue-report-slider-wrapper issue-report-slider-wrapper--vertical">
           {canScrollUp && (
             <button
-              className="task-report-slider-button task-report-slider-button--left"
+              className="issue-report-slider-button issue-report-slider-button--left"
               onClick={() => handleScroll(projectReportSliderRef, 'left', true)}
               type="button"
             >
               <FaChevronUp />
             </button>
           )}
-          <div className="task-report-slider-container task-report-slider-container--vertical" ref={projectReportSliderRef}>
+          <div className="issue-report-slider-container issue-report-slider-container--vertical" ref={projectReportSliderRef}>
             <div
-              className="task-report-chart-inner"
+              className="issue-report-chart-inner"
               style={{
                 width: '100%',
                 minWidth: '100%',
@@ -810,7 +810,7 @@ const ProjectProgramWiseReport = React.memo(({ projects }) => {
           </div>
           {canScrollDown && (
             <button
-              className="task-report-slider-button task-report-slider-button--right"
+              className="issue-report-slider-button issue-report-slider-button--right"
               onClick={() => handleScroll(projectReportSliderRef, 'right', true)}
               type="button"
             >
@@ -2431,11 +2431,11 @@ const TaskReports = () => {
     };
   }, [showFilterPopover]);
   const filterElement = (
-    <div className="task-dashboard-filters">
-      <div className="task-filter-group">
-        <span className="task-filter-label">Duration</span>
+    <div className="issue-dashboard-filters">
+      <div className="issue-filter-group">
+        <span className="issue-filter-label">Duration</span>
         <select
-          className="task-filter-select"
+          className="issue-filter-select"
           value={duration}
           onChange={(e) => setDuration(e.target.value)}
         >
@@ -2451,10 +2451,10 @@ const TaskReports = () => {
       </div>
 
       {taskScopeCaps.showTasksDropdown && (
-        <div className="task-filter-group">
-          <span className="task-filter-label">Complaints</span>
+        <div className="issue-filter-group">
+          <span className="issue-filter-label">Complaints</span>
           <select
-            className="task-filter-select"
+            className="issue-filter-select"
             value={viewType}
             onChange={(e) => setViewType(e.target.value)}
           >
@@ -2471,10 +2471,10 @@ const TaskReports = () => {
 
       {(rolePerms.isAdmin || rolePerms.scope === "org") &&
         isGeneralAdminDashboard && (
-          <div className="task-filter-group">
-            <span className="task-filter-label">Department</span>
+          <div className="issue-filter-group">
+            <span className="issue-filter-label">Department</span>
             <select
-              className="task-filter-select"
+              className="issue-filter-select"
               value={selectedDepartment}
               onChange={(e) => setSelectedDepartment(e.target.value)}
             >
@@ -2494,10 +2494,10 @@ const TaskReports = () => {
         )}
 
       {taskScopeCaps.canViewTeamToggle && (
-          <div className="task-filter-group">
-            <span className="task-filter-label">View Mode</span>
+          <div className="issue-filter-group">
+            <span className="issue-filter-label">View Mode</span>
             <button
-              className={`task-filter-toggle-btn ${showTeamPerformance ? "active" : ""
+              className={`issue-filter-toggle-btn ${showTeamPerformance ? "active" : ""
                 }`}
               onClick={() => setShowTeamPerformance(!showTeamPerformance)}
             >
@@ -2514,167 +2514,167 @@ const TaskReports = () => {
     <>
       <Navbar />
       <Loader loading={taskStatsLoading} />
-      <div className="task-report-container">
+      <div className="issue-report-container">
         <PageHeader title="Tickets Dashboard" showBackButton={true} rightElement={filterElement} />
-        <div className="task-dashboard-shell">
-          <div className="task-dashboard-layout">
-            <div className="task-dashboard-header-bottom" style={{ marginBottom: '1rem' }}>
+        <div className="issue-dashboard-shell">
+          <div className="issue-dashboard-layout">
+            <div className="issue-dashboard-header-bottom" style={{ marginBottom: '1rem' }}>
             </div>
             {taskStats && taskAggregates && (!showTeamPerformance ? (
               <>
-                <div className="task-dashboard-header">
-                  {/* <div className="task-dashboard-header-bar">
-                    <div className="task-dashboard-header-bar-time">{formattedCurrentTime}</div>
+                <div className="issue-dashboard-header">
+                  {/* <div className="issue-dashboard-header-bar">
+                    <div className="issue-dashboard-header-bar-time">{formattedCurrentTime}</div>
                   </div> */}
-                  <div className="task-dashboard-header-top">
-                    {/* <div className="task-dashboard-welcome task-dashboard-welcome-card">
-                      <div className="task-dashboard-title">
+                  <div className="issue-dashboard-header-top">
+                    {/* <div className="issue-dashboard-welcome issue-dashboard-welcome-card">
+                      <div className="issue-dashboard-title">
                         Welcome{" "}
                         {user?.first_name || user?.last_name
                           ? `${user?.first_name || ""} ${user?.last_name || ""}`.trim()
                           : user?.email || "User"}
                         .
                       </div>
-                      <div className="task-dashboard-tags">
-                        <span className="task-badge">{`Role: ${role}`}</span>
-                        <span className="task-badge">{`Scope: ${rolePerms.scope}`}</span>
+                      <div className="issue-dashboard-tags">
+                        <span className="issue-badge">{`Role: ${role}`}</span>
+                        <span className="issue-badge">{`Scope: ${rolePerms.scope}`}</span>
                       </div>
                     </div> */}
-                    <div className="task-dashboard-cards">
-                        <div className="task-stat-card task-stat-card--total">
-                          <FaLayerGroup className="task-stat-icon--total task-stat-icon" />
-                          <div className="task-stat-label">Total Complaints</div>
-                          <div className="task-stat-value">{statsSummary.total}</div>
+                    <div className="issue-dashboard-cards">
+                        <div className="issue-stat-card issue-stat-card--total">
+                          <FaLayerGroup className="issue-stat-icon--total issue-stat-icon" />
+                          <div className="issue-stat-label">Total Complaints</div>
+                          <div className="issue-stat-value">{statsSummary.total}</div>
                         </div>
-                        <div className="task-stat-card task-stat-card--pending task-stat-card--active">
-                          <FaHourglassHalf className="task-stat-icon--pending task-stat-icon" />
-                          <div className="task-stat-label">Total Pending</div>
-                          <div className="task-stat-value">
+                        <div className="issue-stat-card issue-stat-card--pending issue-stat-card--active">
+                          <FaHourglassHalf className="issue-stat-icon--pending issue-stat-icon" />
+                          <div className="issue-stat-label">Total Pending</div>
+                          <div className="issue-stat-value">
                             {statsSummary.pending}
                           </div>
                         </div>
-                        <div className="task-stat-card task-stat-card--completed">
-                          <FaCheck className="task-stat-icon--completed task-stat-icon" />
-                          <div className="task-stat-label">Total Completed</div>
-                          <div className="task-stat-value">
+                        <div className="issue-stat-card issue-stat-card--completed">
+                          <FaCheck className="issue-stat-icon--completed issue-stat-icon" />
+                          <div className="issue-stat-label">Total Completed</div>
+                          <div className="issue-stat-value">
                             {statsSummary.completedTasks}
                           </div>
                         </div>
-                        <div className="task-stat-card task-stat-card--overdue">
-                          <FaExclamationTriangle className="task-stat-icon--overdue task-stat-icon" />
-                          <div className="task-stat-label">Overdue Complaints</div>
-                          <div className="task-stat-value">
+                        <div className="issue-stat-card issue-stat-card--overdue">
+                          <FaExclamationTriangle className="issue-stat-icon--overdue issue-stat-icon" />
+                          <div className="issue-stat-label">Overdue Complaints</div>
+                          <div className="issue-stat-value">
                             {statsSummary.overdue}
                           </div>
                         </div>
-                        <div className="task-stat-card task-stat-card--completion">
-                          <FaChartLine className="task-stat-icon--completion task-stat-icon" />
-                          <div className="task-stat-label">Completion Rate</div>
-                          <div className="task-stat-value">
+                        <div className="issue-stat-card issue-stat-card--completion">
+                          <FaChartLine className="issue-stat-icon--completion issue-stat-icon" />
+                          <div className="issue-stat-label">Completion Rate</div>
+                          <div className="issue-stat-value">
                             {`${Number(statsSummary.completionRate || 0).toFixed(1)}%`}
                           </div>
                         </div>
                       </div>
                     </div>
                   </div>
-                  <div className="task-dashboard-main">
-                    <div className="task-dashboard-column">
-                      <div className="task-dashboard-bottom-left">
-                        <div className="task-report-card task-report-card--status-overview">
-                          <div className="task-report-card-header">
-                            <FaChartPie className="task-status-overview-icon" />
-                            <h2 className="task-report-card-title">Status Overview</h2>
+                  <div className="issue-dashboard-main">
+                    <div className="issue-dashboard-column">
+                      <div className="issue-dashboard-bottom-left">
+                        <div className="issue-report-card issue-report-card--issue-status-overview">
+                          <div className="issue-report-card-header">
+                            <FaChartPie className="issue-status-overview-icon" />
+                            <h2 className="issue-report-card-title">Status Overview</h2>
                           </div>
-                          <div className="task-status-grid">
-                            <div className="task-status-card task-status-card--open">
-                              <FaFolderOpen className="task-status-icon" />
-                              <div className="task-status-label">Open</div>
-                              <div className="task-status-value">
+                          <div className="issue-status-grid">
+                            <div className="issue-status-card issue-status-card--open">
+                              <FaFolderOpen className="issue-status-icon" />
+                              <div className="issue-status-label">Open</div>
+                              <div className="issue-status-value">
                                 {statsSummary.open}
                               </div>
                             </div>
-                            <div className="task-status-card task-status-card--in-progress">
-                              <FaSpinner className="task-status-icon" />
-                              <div className="task-status-label">In Progress</div>
-                              <div className="task-status-value">
+                            <div className="issue-status-card issue-status-card--in-progress">
+                              <FaSpinner className="issue-status-icon" />
+                              <div className="issue-status-label">In Progress</div>
+                              <div className="issue-status-value">
                                 {statsSummary.inProgress}
                               </div>
                             </div>
-                            <div className="task-status-card task-status-card--completed">
-                              <FaCheckCircle className="task-status-icon" />
-                              <div className="task-status-label">Completed</div>
-                              <div className="task-status-value">
+                            <div className="issue-status-card issue-status-card--completed">
+                              <FaCheckCircle className="issue-status-icon" />
+                              <div className="issue-status-label">Completed</div>
+                              <div className="issue-status-value">
                                 {statsSummary.completed}
                               </div>
                             </div>
-                            <div className="task-status-card task-status-card--closed">
-                              <FaLock className="task-status-icon" />
-                              <div className="task-status-label">Closed</div>
-                              <div className="task-status-value">
+                            <div className="issue-status-card issue-status-card--closed">
+                              <FaLock className="issue-status-icon" />
+                              <div className="issue-status-label">Closed</div>
+                              <div className="issue-status-value">
                                 {statsSummary.closed}
                               </div>
                             </div>
-                            <div className="task-status-card task-status-card--pending-approval">
-                              <FaUserClock className="task-status-icon" />
-                              <div className="task-status-label">Pending Approval</div>
-                              <div className="task-status-value">
+                            <div className="issue-status-card issue-status-card--pending-approval">
+                              <FaUserClock className="issue-status-icon" />
+                              <div className="issue-status-label">Pending Approval</div>
+                              <div className="issue-status-value">
                                 {statsSummary.pendingApproval}
                               </div>
                             </div>
-                            <div className="task-status-card task-status-card--approved">
-                              <FaCheckDouble className="task-status-icon" />
-                              <div className="task-status-label">Approved</div>
-                              <div className="task-status-value">
+                            <div className="issue-status-card issue-status-card--approved">
+                              <FaCheckDouble className="issue-status-icon" />
+                              <div className="issue-status-label">Approved</div>
+                              <div className="issue-status-value">
                                 {statsSummary.approved}
                               </div>
                             </div>
-                            <div className="task-status-card task-status-card--rejected">
-                              <FaTimesCircle className="task-status-icon" />
-                              <div className="task-status-label">Rejected</div>
-                              <div className="task-status-value">
+                            <div className="issue-status-card issue-status-card--rejected">
+                              <FaTimesCircle className="issue-status-icon" />
+                              <div className="issue-status-label">Rejected</div>
+                              <div className="issue-status-value">
                                 {statsSummary.rejected}
                               </div>
                             </div>
-                            <div className="task-status-card task-status-card--cancelled">
-                              <FaBan className="task-status-icon" />
-                              <div className="task-status-label">Cancelled</div>
-                              <div className="task-status-value">
+                            <div className="issue-status-card issue-status-card--cancelled">
+                              <FaBan className="issue-status-icon" />
+                              <div className="issue-status-label">Cancelled</div>
+                              <div className="issue-status-value">
                                 {statsSummary.cancelled}
                               </div>
                             </div>
                           </div>
                         </div>
-                        <div className="task-report-card task-report-card--priority-overview">
-                          <div className="task-report-card-header">
-                            <FaFlag className="task-status-overview-icon" />
-                            <h2 className="task-report-card-title">Priority Overview</h2>
+                        <div className="issue-report-card issue-report-card--issue-priority-overview">
+                          <div className="issue-report-card-header">
+                            <FaFlag className="issue-status-overview-icon" />
+                            <h2 className="issue-report-card-title">Priority Overview</h2>
                           </div>
-                          <div className="task-priority-grid">
-                            <div className="task-status-card task-status-card--priority-low">
-                              <FaArrowDown className="task-status-icon" />
-                              <div className="task-status-label">Low</div>
-                              <div className="task-status-value">
+                          <div className="issue-priority-grid">
+                            <div className="issue-status-card issue-status-card--issue-priority-low">
+                              <FaArrowDown className="issue-status-icon" />
+                              <div className="issue-status-label">Low</div>
+                              <div className="issue-status-value">
                                 {prioritySummary.low}
                               </div>
                             </div>
-                            <div className="task-status-card task-status-card--priority-medium">
-                              <FaGripLines className="task-status-icon" />
-                              <div className="task-status-label">Medium</div>
-                              <div className="task-status-value">
+                            <div className="issue-status-card issue-status-card--issue-priority-medium">
+                              <FaGripLines className="issue-status-icon" />
+                              <div className="issue-status-label">Medium</div>
+                              <div className="issue-status-value">
                                 {prioritySummary.medium}
                               </div>
                             </div>
-                            <div className="task-status-card task-status-card--priority-high">
-                              <FaArrowUp className="task-status-icon" />
-                              <div className="task-status-label">High</div>
-                              <div className="task-status-value">
+                            <div className="issue-status-card issue-status-card--issue-priority-high">
+                              <FaArrowUp className="issue-status-icon" />
+                              <div className="issue-status-label">High</div>
+                              <div className="issue-status-value">
                                 {prioritySummary.high}
                               </div>
                             </div>
-                            <div className="task-status-card task-status-card--priority-critical">
-                              <FaExclamationCircle className="task-status-icon" />
-                              <div className="task-status-label">Critical</div>
-                              <div className="task-status-value">
+                            <div className="issue-status-card issue-status-card--issue-priority-critical">
+                              <FaExclamationCircle className="issue-status-icon" />
+                              <div className="issue-status-label">Critical</div>
+                              <div className="issue-status-value">
                                 {prioritySummary.critical}
                               </div>
                             </div>
@@ -2682,16 +2682,16 @@ const TaskReports = () => {
                         </div>
                       </div>
                     </div>
-                    <div className="task-dashboard-column">
+                    <div className="issue-dashboard-column">
                       {/* Complaint Progress Section */}
-                      <div className="task-report-card task-report-card--task-progress">
-                        <div className="task-report-card-header">
-                          <FaChartLine className="task-status-overview-icon" />
-                          <h2 className="task-report-card-title">Complaint Progress</h2>
+                      <div className="issue-report-card issue-report-card--issue-progress">
+                        <div className="issue-report-card-header">
+                          <FaChartLine className="issue-status-overview-icon" />
+                          <h2 className="issue-report-card-title">Complaint Progress</h2>
                         </div>
-                        <div className="task-report-card-chart task-report-card-chart--wide">
+                        <div className="issue-report-card-chart issue-report-card-chart--wide">
                           <canvas ref={completionRateChartRef}></canvas>
-                          <div className="task-progress-legend--task-progress">
+                          <div className="issue-progress-legend--issue-progress">
                             {(() => {
                               const allStatusValues = [
                                 statsSummary.open || 0,
@@ -2714,7 +2714,7 @@ const TaskReports = () => {
                                 return (
                                   <div
                                     key={label}
-                                    className="task-progress-legend-item--task-progress"
+                                    className="issue-progress-legend-item--issue-progress"
                                     onClick={() => toggleDonutStatusVisibility(label)}
                                     style={{
                                       cursor: 'pointer',
@@ -2723,17 +2723,17 @@ const TaskReports = () => {
                                     }}
                                   >
                                     <span
-                                      className={`task-progress-dot ${colorClass}`}
+                                      className={`issue-progress-dot ${colorClass}`}
                                       style={{
                                         backgroundColor: STATUS_COLORS[index] || '',
                                         opacity: isHidden ? 0.4 : 1
                                       }}
                                     />
-                                    <div className="task-progress-legend-body--task-progress">
-                                      <span className="task-progress-legend-label--task-progress">
+                                    <div className="issue-progress-legend-body--issue-progress">
+                                      <span className="issue-progress-legend-label--issue-progress">
                                         {label}
                                       </span>
-                                      <span className="task-progress-legend-value--task-progress">
+                                      <span className="issue-progress-legend-value--issue-progress">
                                         {count}
                                       </span>
                                     </div>
@@ -2749,28 +2749,28 @@ const TaskReports = () => {
                     </div>
                   </div>
                   {/* ========== Reports Grid ========== */}
-                  <div className="task-dashboard-reports-grid">
+                  <div className="issue-dashboard-reports-grid">
                     {/* Project/Program-wise Complaint Report */}
                     {/* <ProjectProgramWiseReport projects={taskAggregates.projects} /> */}
                     {/* User-wise Complaint Report */}
-                    {/* <div className="task-report-card task-report-card--user-report">
-                      <div className="task-report-card-header task-report-card-header--with-filter" ref={userReportHeaderRef}>
-                        <div className="task-report-header-left">
-                          <FaUsers className="task-status-overview-icon" />
-                          <h2 className="task-report-card-title">User-wise Complaint Report</h2>
+                    {/* <div className="issue-report-card issue-report-card--user-report">
+                      <div className="issue-report-card-header issue-report-card-header--with-filter" ref={userReportHeaderRef}>
+                        <div className="issue-report-header-left">
+                          <FaUsers className="issue-status-overview-icon" />
+                          <h2 className="issue-report-card-title">User-wise Complaint Report</h2>
                         </div>
-                        <div className={`task-report-header-right ${showUserReportFilters ? 'task-report-header-right--visible' : ''}`}>
-                          <div className="task-report-filter-inline">
+                        <div className={`issue-report-header-right ${showUserReportFilters ? 'issue-report-header-right--visible' : ''}`}>
+                          <div className="issue-report-filter-inline">
                             <input
                               type="text"
-                              className="task-report-category-filter"
+                              className="issue-report-category-filter"
                               placeholder="Search users..."
                               value={userReportSearchQuery}
                               onChange={(e) => setUserReportSearchQuery(e.target.value)}
                             />
                             {userReportSearchQuery && (
                               <button
-                                className="task-report-filter-clear-inline"
+                                className="issue-report-filter-clear-inline"
                                 onClick={() => setUserReportSearchQuery('')}
                                 title="Clear Filter"
                               >
@@ -2779,7 +2779,7 @@ const TaskReports = () => {
                             )}
                           </div>
                           <button
-                            className="task-report-export-button"
+                            className="issue-report-export-button"
                             onClick={handleExportUserReport}
                             title="Export user report"
                             type="button"
@@ -2788,7 +2788,7 @@ const TaskReports = () => {
                           </button>
                         </div>
                         <button
-                          className="task-report-header-menu-button"
+                          className="issue-report-header-menu-button"
                           onClick={() => setShowUserReportFilters(!showUserReportFilters)}
                           title={showUserReportFilters ? "Hide filters" : "Show filters"}
                           type="button"
@@ -2796,20 +2796,20 @@ const TaskReports = () => {
                           <FaEllipsisH />
                         </button>
                       </div>
-                      <div className="task-report-card-chart task-report-card-chart--wide">
-                        <div className="task-report-slider-wrapper">
+                      <div className="issue-report-card-chart issue-report-card-chart--wide">
+                        <div className="issue-report-slider-wrapper">
                           {userCanScrollLeft && (
                             <button
-                              className="task-report-slider-button task-report-slider-button--left"
+                              className="issue-report-slider-button issue-report-slider-button--left"
                               onClick={() => handleScroll(userReportSliderRef, 'left', false)}
                               type="button"
                             >
                               <FaChevronLeft />
                             </button>
                           )}
-                          <div className="task-report-slider-container" ref={userReportSliderRef}>
+                          <div className="issue-report-slider-container" ref={userReportSliderRef}>
                             <div
-                              className="task-report-chart-inner"
+                              className="issue-report-chart-inner"
                               style={{
                                 width: `${Math.max(100, (filteredUserReportUsers?.length || 0) * (screenWidth < 480 ? 150 : screenWidth < 768 ? 180 : screenWidth < 1024 ? 200 : 220))}px`,
                                 minWidth: '100%',
@@ -2821,7 +2821,7 @@ const TaskReports = () => {
                           </div>
                           {userCanScrollRight && (
                             <button
-                              className="task-report-slider-button task-report-slider-button--right"
+                              className="issue-report-slider-button issue-report-slider-button--right"
                               onClick={() => handleScroll(userReportSliderRef, 'right', false)}
                               type="button"
                             >
@@ -2830,7 +2830,7 @@ const TaskReports = () => {
                           )}
                         </div>
                       </div>
-                      <div className="task-progress-legend--user-report" style={{ marginTop: '0.5rem' }}>
+                      <div className="issue-progress-legend--user-report" style={{ marginTop: '0.5rem' }}>
                         {(() => {
                           // Calculate total count for each status
                           const statusTotals = STATUS_LABELS.map((label, index) => {
@@ -2850,7 +2850,7 @@ const TaskReports = () => {
                             return (
                               <div
                                 key={label}
-                                className="task-progress-legend-item--user-report"
+                                className="issue-progress-legend-item--user-report"
                                 onClick={() => toggleUserBarStatusVisibility(label)}
                                 style={{
                                   cursor: 'pointer',
@@ -2859,13 +2859,13 @@ const TaskReports = () => {
                                 }}
                               >
                                 <span
-                                  className={`task-progress-dot ${colorClass}`}
+                                  className={`issue-progress-dot ${colorClass}`}
                                   style={{
                                     backgroundColor: STATUS_COLORS[index] || '',
                                     opacity: isHidden ? 0.4 : 1
                                   }}
                                 />
-                                <span className="task-progress-legend-label--user-report">
+                                <span className="issue-progress-legend-label--user-report">
                                   {label}: {total}
                                 </span>
                               </div>
@@ -2876,15 +2876,15 @@ const TaskReports = () => {
                     </div> */}
                     {/* Department-wise Complaint Report (Only for Admin) */}
                     {/* {rolePerms.isAdmin && (
-                      <div className="task-report-card task-report-card--department-report">
-                        <div className="task-report-card-header task-report-card-header--with-filter" ref={deptReportHeaderRef}>
-                          <div className="task-report-header-left">
-                            <FaBuilding className="task-status-overview-icon" />
-                            <h2 className="task-report-card-title">Department-wise Complaint Report</h2>
+                      <div className="issue-report-card issue-report-card--department-report">
+                        <div className="issue-report-card-header issue-report-card-header--with-filter" ref={deptReportHeaderRef}>
+                          <div className="issue-report-header-left">
+                            <FaBuilding className="issue-status-overview-icon" />
+                            <h2 className="issue-report-card-title">Department-wise Complaint Report</h2>
                           </div>
-                          <div className={`task-report-header-right ${showDeptReportFilters ? 'task-report-header-right--visible' : ''}`}>
+                          <div className={`issue-report-header-right ${showDeptReportFilters ? 'issue-report-header-right--visible' : ''}`}>
                             <button
-                              className="task-report-export-button"
+                              className="issue-report-export-button"
                               onClick={handleExportDepartmentReport}
                               title="Export department report"
                               type="button"
@@ -2893,7 +2893,7 @@ const TaskReports = () => {
                             </button>
                           </div>
                           <button
-                            className="task-report-header-menu-button"
+                            className="issue-report-header-menu-button"
                             onClick={() => setShowDeptReportFilters(!showDeptReportFilters)}
                             title={showDeptReportFilters ? "Hide filters" : "Show filters"}
                             type="button"
@@ -2901,20 +2901,20 @@ const TaskReports = () => {
                             <FaEllipsisH />
                           </button>
                         </div>
-                        <div className="task-report-card-chart task-report-card-chart--wide">
-                          <div className="task-report-slider-wrapper">
+                        <div className="issue-report-card-chart issue-report-card-chart--wide">
+                          <div className="issue-report-slider-wrapper">
                             {deptCanScrollLeft && (
                               <button
-                                className="task-report-slider-button task-report-slider-button--left"
+                                className="issue-report-slider-button issue-report-slider-button--left"
                                 onClick={() => handleScroll(deptReportSliderRef, 'left', false)}
                                 type="button"
                               >
                                 <FaChevronLeft />
                               </button>
                             )}
-                            <div className="task-report-slider-container" ref={deptReportSliderRef}>
+                            <div className="issue-report-slider-container" ref={deptReportSliderRef}>
                               <div
-                                className="task-report-chart-inner"
+                                className="issue-report-chart-inner"
                                 style={{
                                   width: `${Math.max(100, (Object.keys(taskStats?.department_breakdown || {}).length || 0) * (screenWidth < 480 ? 150 : screenWidth < 768 ? 180 : screenWidth < 1024 ? 200 : 220))}px`,
                                   minWidth: '100%',
@@ -2926,7 +2926,7 @@ const TaskReports = () => {
                             </div>
                             {deptCanScrollRight && (
                               <button
-                                className="task-report-slider-button task-report-slider-button--right"
+                                className="issue-report-slider-button issue-report-slider-button--right"
                                 onClick={() => handleScroll(deptReportSliderRef, 'right', false)}
                                 type="button"
                               >
@@ -2935,7 +2935,7 @@ const TaskReports = () => {
                             )}
                           </div>
                         </div>
-                        <div className="task-progress-legend--department-report" style={{ marginTop: '0.5rem' }}>
+                        <div className="issue-progress-legend--department-report" style={{ marginTop: '0.5rem' }}>
                           {taskStats?.department_breakdown && (() => {
                             // Create consistent color map for legend items
                             const deptColorMap = {};
@@ -2950,7 +2950,7 @@ const TaskReports = () => {
                               return (
                                 <div
                                   key={dept}
-                                  className="task-progress-legend-item--department-report"
+                                  className="issue-progress-legend-item--department-report"
                                   onClick={() => toggleBarDepartmentVisibility(dept)}
                                   style={{
                                     cursor: 'pointer',
@@ -2959,13 +2959,13 @@ const TaskReports = () => {
                                   }}
                                 >
                                   <span
-                                    className="task-progress-dot"
+                                    className="issue-progress-dot"
                                     style={{
                                       backgroundColor: deptColor,
                                       opacity: isHidden ? 0.4 : 1
                                     }}
                                   />
-                                  <span className="task-progress-legend-label--department-report">
+                                  <span className="issue-progress-legend-label--department-report">
                                     {String(dept || 'Unassigned').split('_').map(w => w ? w[0].toUpperCase() + w.slice(1) : '').join(' ')}: {count}
                                   </span>
                                 </div>

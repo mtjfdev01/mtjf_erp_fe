@@ -27,14 +27,14 @@ export default function TicketViewModal({ taskId, onClose, onTaskUpdated, onOpen
 
   return (
     <div
-      className="get-help-ticket-modal__backdrop"
+      className="issue-ticket--modal__backdrop"
       role="dialog"
       aria-modal="true"
       onMouseDown={(e) => {
         if (e.target === e.currentTarget) onClose?.();
       }}
     >
-      <div className="get-help-ticket-modal__panel">
+      <div className="issue-ticket--modal__panel">
         <ViewTask
           taskId={taskId}
           isModal

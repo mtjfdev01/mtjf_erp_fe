@@ -1,10 +1,9 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import axiosInstance from '../../../../../utils/axios';
-import { complaintsBasePath } from '../../../../../utils/admin';
 import Navbar from '../../../../Navbar';
 import PageHeader from '../../../../common/PageHeader';
-import '../../../tasks/taskrecipt/index.css';
+import './index.css';
 
 const TicketReceipt = () => {
   const { id } = useParams();
@@ -14,7 +13,6 @@ const TicketReceipt = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
-  const taskRouteBase = useMemo(() => complaintsBasePath(), []);
 
   useEffect(() => {
     const fetch = async () => {
@@ -168,7 +166,7 @@ const TicketReceipt = () => {
             showBackButton={true}
           />
           <div className="view-content">
-            <div className="status-message status-message--error">
+            <div className="issue-status-message issue-status-message--error">
               {error || 'Ticket not found'}
             </div>
           </div>
@@ -198,113 +196,113 @@ const TicketReceipt = () => {
       <div className="view-wrapper">
         <PageHeader
           showBackButton={true}
-          backPath={`${taskRouteBase}/view/${task.id}`}
+          backPath={`/complaints/view/${task.id}?request=help`}
         />
         <div className="view-content">
-          <div className="task-receipt-page">
-            <div className="receipt-container">
-              <div className="receipt-header">
-                <div className="receipt-title">
-                  <div className="receipt-logo">📋</div>
+          <div className="issue-receipt-page">
+            <div className="issue-receipt-container">
+              <div className="issue-receipt-header">
+                <div className="issue-receipt-title">
+                  <div className="issue-receipt-logo">📋</div>
                   <div>
                     <h1>{task.title || 'Ticket receipt'}</h1>
                   </div>
                 </div>
-                <div className="task-id">{formatTaskId(task)}</div>
+                <div className="issue-ticket-id">{formatTaskId(task)}</div>
               </div>
 
-              <div className="status-banner">
+              <div className="issue-receipt-status-banner">
                 <div>
                   <strong>Ticket Status:</strong>
-                  <span className="receipt-status-badge">{statusLabel}</span>
+                  <span className="issue-receipt-status-badge">{statusLabel}</span>
                 </div>
-                <button className="print-btn" onClick={handlePrint}>
+                <button className="issue-receipt-print-btn" onClick={handlePrint}>
                   🖨️ Print Receipt
                 </button>
               </div>
 
-               <div className="section section-description">
-                  <div className="section-title">
-                    <span className="icon">📝</span>
+               <div className="issue-receipt-section issue-receipt-section-description">
+                  <div className="issue-receipt-section-title">
+                    <span className="issue-receipt-icon">📝</span>
                     Description
                   </div>
-                  <div className="section-description-card">
-                    <p className="section-description-text">
+                  <div className="issue-receipt-section-description-card">
+                    <p className="issue-receipt-section-description-text">
                       {task.description || 'No description'}
                     </p>
                   </div>
                 </div>
 
-              <div className="receipt-body">
-                <div className="section">
-                  <div className="section-title">
-                    <span className="icon">📋</span>
+              <div className="issue-receipt-body">
+                <div className="issue-receipt-section">
+                  <div className="issue-receipt-section-title">
+                    <span className="issue-receipt-icon">📋</span>
                     Ticket Information
                   </div>
-                  <div className="info-grid">
-                    <div className="info-card">
-                      {/* <div className="info-row">
-                        <span className="label">Ticket Title:</span>
-                        <span className="value">{task.title}</span>
+                  <div className="issue-receipt-info-grid">
+                    <div className="issue-receipt-info-card">
+                      {/* <div className="issue-receipt-info-row">
+                        <span className="issue-receipt-label">Ticket Title:</span>
+                        <span className="issue-receipt-value">{task.title}</span>
                       </div>
-                      <div className="info-row">
-                        <span className="label">Status:</span>
-                        <span className="value">
+                      <div className="issue-receipt-info-row">
+                        <span className="issue-receipt-label">Status:</span>
+                        <span className="issue-receipt-value">
                           {statusLabel}
-                          <span className="badge completed">Status</span>
+                          <span className="issue-receipt-badge issue-receipt-completed">Status</span>
                         </span>
                       </div> */}
-                      <div className="info-row">
-                        <span className="label">Priority:</span>
-                        <span className="value">
+                      <div className="issue-receipt-info-row">
+                        <span className="issue-receipt-label">Priority:</span>
+                        <span className="issue-receipt-value">
                           {capitalize(task.priority)}
-                          <span className="badge priority-medium">
+                          <span className="issue-receipt-badge issue-receipt-priority-medium">
                             Priority
                           </span>
                         </span>
                       </div>
-                      <div className="info-row">
-                        <span className="label">Schedule:</span>
-                        <span className="value">
+                      <div className="issue-receipt-info-row">
+                        <span className="issue-receipt-label">Schedule:</span>
+                        <span className="issue-receipt-value">
                           {capitalize(task.task_type) || 'One-time'}
                         </span>
                       </div>
-                        <div className="info-row">
-                        <span className="label">Workflow:</span>
-                        <span className="value">
+                        <div className="issue-receipt-info-row">
+                        <span className="issue-receipt-label">Workflow:</span>
+                        <span className="issue-receipt-value">
                           {capitalize(task.workflow_type)}
                         </span>
                       </div>
-                        <div className="info-row">
-                          <span className="label">Tracking Code:</span>
-                          <span className="value">
+                        <div className="issue-receipt-info-row">
+                          <span className="issue-receipt-label">Tracking Code:</span>
+                          <span className="issue-receipt-value">
                             {task.ticket_tracking_code || '-'}
                           </span>
                         </div>
                     </div>
 
-                    <div className="info-card">
-                        <div className="info-row">
-                        <span className="label">Created By:</span>
-                        <span className="value">
+                    <div className="issue-receipt-info-card">
+                        <div className="issue-receipt-info-row">
+                        <span className="issue-receipt-label">Created By:</span>
+                        <span className="issue-receipt-value">
                           {getUserDisplayName(task.created_by)}
                         </span>
                       </div>
-                      {/* <div className="info-row">
-                        <span className="label">Department:</span>
-                        <span className="value">
+                      {/* <div className="issue-receipt-info-row">
+                        <span className="issue-receipt-label">Department:</span>
+                        <span className="issue-receipt-value">
                           {capitalize(task.department)}
                         </span>
                       </div> */}
-                      <div className="info-row">
-                        <span className="label">Project/Program:</span>
-                        <span className="value">
+                      <div className="issue-receipt-info-row">
+                        <span className="issue-receipt-label">Project/Program:</span>
+                        <span className="issue-receipt-value">
                           {task.project_name || '-'}
                         </span>
                       </div>
-                      <div className="info-row">
-                        <span className="label">Approvers:</span>
-                        <span className="value">
+                      <div className="issue-receipt-info-row">
+                        <span className="issue-receipt-label">Approvers:</span>
+                        <span className="issue-receipt-value">
                           {approvers.length > 0
                             ? approvers.map((u) => getUserDisplayName(u)).join(', ')
                             : '-'}
@@ -315,74 +313,74 @@ const TicketReceipt = () => {
                   </div>
                 </div>
 
-                <div className="section">
-                  <div className="section-title">
-                    <span className="icon">⏰</span>
+                <div className="issue-receipt-section">
+                  <div className="issue-receipt-section-title">
+                    <span className="issue-receipt-icon">⏰</span>
                     Timeline
                   </div>
-                  <div className="info-grid">
-                    <div className="info-card">
-                      <div className="info-row">
-                        <span className="label">Start Date:</span>
-                        <span className="value">
+                  <div className="issue-receipt-info-grid">
+                    <div className="issue-receipt-info-card">
+                      <div className="issue-receipt-info-row">
+                        <span className="issue-receipt-label">Start Date:</span>
+                        <span className="issue-receipt-value">
                           {formatDate(task.start_date)}
                         </span>
                       </div>
-                      <div className="info-row">
-                        <span className="label">Due Date:</span>
-                        <span className="value">
+                      <div className="issue-receipt-info-row">
+                        <span className="issue-receipt-label">Due Date:</span>
+                        <span className="issue-receipt-value">
                           {formatDate(task.due_date)}
                         </span>
                       </div>
-                      <div className="info-row">
-                        <span className="label">Completed Date:</span>
-                        <span className="value">
+                      <div className="issue-receipt-info-row">
+                        <span className="issue-receipt-label">Completed Date:</span>
+                        <span className="issue-receipt-value">
                           {formatDate(task.completed_date)}
                         </span>
                       </div>
                     </div>
 
-                    <div className="info-card">
-                      {/* <div className="info-row">
-                        <span className="label">Recurrence Rule:</span>
-                        <span className="value">
+                    <div className="issue-receipt-info-card">
+                      {/* <div className="issue-receipt-info-row">
+                        <span className="issue-receipt-label">Recurrence Rule:</span>
+                        <span className="issue-receipt-value">
                           {task.recurrence_rule || '-'}
                         </span>
                       </div> */}
-                      <div className="info-row">
-                        <span className="label">Next Recurrence:</span>
-                        <span className="value">
+                      <div className="issue-receipt-info-row">
+                        <span className="issue-receipt-label">Next Recurrence:</span>
+                        <span className="issue-receipt-value">
                           {formatDate(task.recurrence_next_date)}
                         </span>
                       </div>
-                      <div className="info-row">
-                        <span className="label">Duration:</span>
-                        <span className="value">{durationLabel}</span>
+                      <div className="issue-receipt-info-row">
+                        <span className="issue-receipt-label">Duration:</span>
+                        <span className="issue-receipt-value">{durationLabel}</span>
                       </div>
                     </div>
                   </div>
                 </div>
 
-                <div className="section">
-                  <div className="section-title">
-                    <span className="icon">👥</span>
+                <div className="issue-receipt-section">
+                  <div className="issue-receipt-section-title">
+                    <span className="issue-receipt-icon">👥</span>
                     Team & Assignment
                   </div>
 
-                  <div className="team-assignment-block">
-                    <h4 className="team-assignment-title">
+                  <div className="issue-receipt-team-assignment-block">
+                    <h4 className="issue-receipt-team-assignment-title">
                       Assigned To:
                     </h4>
-                    <div className="team-members">
+                    <div className="issue-receipt-team-members">
                       {assignedUsers.map((u) => {
                         const name = getUserDisplayName(u);
                         const initial = name ? name.charAt(0).toUpperCase() : '?';
                         return (
-                          <div key={u.id} className="team-member">
-                            <div className="member-avatar">{initial}</div>
-                            <div className="member-info">
-                              <div className="member-name">{name}</div>
-                              <div className="member-email">
+                          <div key={u.id} className="issue-receipt-team-member">
+                            <div className="issue-receipt-member-avatar">{initial}</div>
+                            <div className="issue-receipt-member-info">
+                              <div className="issue-receipt-member-name">{name}</div>
+                              <div className="issue-receipt-member-email">
                                 {u.department || task.department}
                               </div>
                             </div>
@@ -390,9 +388,9 @@ const TicketReceipt = () => {
                         );
                       })}
                       {assignedUsers.length === 0 && (
-                        <div className="team-member">
-                          <div className="member-info">
-                            <div className="member-name">No assignees</div>
+                        <div className="issue-receipt-team-member">
+                          <div className="issue-receipt-member-info">
+                            <div className="issue-receipt-member-name">No assignees</div>
                           </div>
                         </div>
                       )}
@@ -400,29 +398,29 @@ const TicketReceipt = () => {
                   </div>
                 </div>
 
-                <div className="section">
-                  <div className="section-title">
-                    <span className="icon">📎</span>
+                <div className="issue-receipt-section">
+                  <div className="issue-receipt-section-title">
+                    <span className="issue-receipt-icon">📎</span>
                     Attachments
                   </div>
-                  <div className="attachments-grid">
+                  <div className="issue-receipt-attachments-grid">
                     {attachments.map((a) => {
                       const rawType = a.file_type || '';
                       const shortType = rawType.includes('/')
                         ? rawType.split('/')[1]
                         : rawType;
                       return (
-                        <div key={a.id} className="attachment-card">
-                          <div className="file-icon">📄</div>
-                          <div className="file-name">{a.file_name}</div>
-                          <div className="file-type">
+                        <div key={a.id} className="issue-receipt-attachment-card">
+                          <div className="issue-receipt-file-icon">📄</div>
+                          <div className="issue-receipt-file-name">{a.file_name}</div>
+                          <div className="issue-receipt-file-type">
                             {shortType || rawType || 'File'}
                           </div>
                           <a
                             href={getAttachmentHref(a.file_url)}
                             target="_blank"
                             rel="noreferrer"
-                            className="view-btn"
+                            className="issue-receipt-view-btn"
                           >
                             👁️ VIEW FILE
                           </a>
@@ -430,15 +428,15 @@ const TicketReceipt = () => {
                       );
                     })}
                     {attachments.length === 0 && (
-                      <div className="attachment-card">
-                        <div className="file-name">No attachments</div>
+                      <div className="issue-receipt-attachment-card">
+                        <div className="issue-receipt-file-name">No attachments</div>
                       </div>
                     )}
                   </div>
                 </div>
-                <div className="section">
-                  <div className="section-title">
-                    <span className="icon">💬</span>
+                <div className="issue-receipt-section">
+                  <div className="issue-receipt-section-title">
+                    <span className="issue-receipt-icon">💬</span>
                     Comments & Activity
                   </div>
 
@@ -452,10 +450,10 @@ const TicketReceipt = () => {
                         ? authorName.charAt(0).toUpperCase()
                         : 'S';
                     return (
-                      <div key={c.id} className="comment">
-                        <div className="comment-header">
-                          <span className="comment-author">{authorName}</span>
-                          <span className="comment-time">
+                      <div key={c.id} className="issue-receipt-comment">
+                        <div className="issue-receipt-comment-header">
+                          <span className="issue-receipt-comment-author">{authorName}</span>
+                          <span className="issue-receipt-comment-time">
                             {formatDate(c.created_at)}
                           </span>
                         </div>
@@ -463,13 +461,13 @@ const TicketReceipt = () => {
                           <p>{c.content}</p>
                         </div>
                         <div className="comment-avatar">
-                          <span className="member-avatar">{initial}</span>
+                          <span className="issue-receipt-member-avatar">{initial}</span>
                         </div>
                       </div>
                     );
                   })}
                   {comments.length === 0 && (
-                    <div className="comment">
+                    <div className="issue-receipt-comment">
                       <div className="comment-body">
                         <p>No comments</p>
                       </div>
@@ -478,9 +476,9 @@ const TicketReceipt = () => {
                 </div>
               </div>
 
-              <div className="receipt-footer">
+              <div className="issue-receipt-footer">
                 <div>MTJ Foundation • Ticket Management System</div>
-                <div className="metadata">
+                <div className="issue-receipt-metadata">
                   <span>Generated: {formatDate(new Date())}</span>
                   <span>User: Ticket receipt</span>
                   <span>Document ID: {formatTaskId(task)}</span>

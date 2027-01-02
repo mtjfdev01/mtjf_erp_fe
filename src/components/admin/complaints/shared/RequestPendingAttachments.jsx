@@ -19,7 +19,15 @@ function makeItem(name, file) {
  * is included even if "Add attachment" was not clicked.
  */
 const RequestPendingAttachments = forwardRef(function RequestPendingAttachments(
-  { items = [], onChange, disabled = false, title = 'Attachments', fileInputId = 'task-pending-attachment-file' },
+  {
+    items = [],
+    onChange,
+    disabled = false,
+    title = 'Attachments',
+    fileInputId = 'request-pending-attachment-file',
+    classPrefix = 'complaint',
+    titleClassName = 'complaint-pending-attachments__title',
+  },
   ref,
 ) {
   const [file, setFile] = useState(null);
@@ -79,13 +87,13 @@ const RequestPendingAttachments = forwardRef(function RequestPendingAttachments(
   };
 
   return (
-    <div className="task-pending-attachments">
-      <div className="add-task-section-title">{title}</div>
-      <p className="task-pending-attachments__hint">
+    <div className={`${classPrefix}-pending-attachments`}>
+      <div className={titleClassName}>{title}</div>
+      <p className="request-pending-attachments__hint">
         Choose a file to attach (max 10 MB each).
       </p>
 
-      <div className="task-pending-attachments__form">
+      <div className="request-pending-attachments__form">
         <div className="form-group">
           <input
             id={fileInputId}
@@ -110,15 +118,15 @@ const RequestPendingAttachments = forwardRef(function RequestPendingAttachments(
       </div>
 
       {items.length > 0 && (
-        <ul className="task-pending-attachments__list">
+        <ul className="request-pending-attachments__list">
           {items.map((item) => (
-            <li key={item.id} className="task-pending-attachments__item">
-              <div className="task-pending-attachments__item-main">
+            <li key={item.id} className="request-pending-attachments__item">
+              <div className="request-pending-attachments__item-main">
                 <strong>{item.name}</strong>
               </div>
               <button
                 type="button"
-                className="task-pending-attachments__remove"
+                className="request-pending-attachments__remove"
                 onClick={() => handleRemove(item.id)}
                 disabled={disabled}
                 title="Remove"
@@ -138,11 +146,11 @@ export default RequestPendingAttachments;
 /** Upload pending named attachments after request create/update. */
 export async function uploadPendingRequestAttachments({
   axiosInstance,
-  taskId,
+  ticketId,
   items,
   isInitial = true,
 }) {
-  if (!taskId || !items?.length) return { uploaded: 0, failed: 0 };
+  if (!ticketId || !items?.length) return { uploaded: 0, failed: 0 };
 
   let uploaded = 0;
   let failed = 0;
@@ -156,7 +164,7 @@ export async function uploadPendingRequestAttachments({
         formData.append('description', item.name);
         formData.append('name', item.name);
       }
-      await axiosInstance.post(`/tickets/${taskId}/attachments/upload`, formData, {
+      await axiosInstance.post(`/tickets/${ticketId}/attachments/upload`, formData, {
         headers: { 'Content-Type': 'multipart/form-data' },
       });
       uploaded += 1;

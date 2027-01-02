@@ -923,7 +923,7 @@ const TaskReports = () => {
   });
 
   const role = user?.role || 'user';
-  const [duration, setDuration] = useState('this_year');
+  const [duration, setDuration] = useState('all_time');
   const [viewType, setViewType] = useState("all"); // Initial view: all tasks
   const [selectedDepartment, setSelectedDepartment] = useState('');
   const [taskStats, setTaskStats] = useState(null);
@@ -969,7 +969,7 @@ const TaskReports = () => {
   }, []);
   // Pagination & filter state for Scheduled Tasks / Tasks Overview card
   const [scheduledPage, setScheduledPage] = useState(1);
-  const [scheduledPageSize, setScheduledPageSize] = useState(20);
+  const [scheduledPageSize, setScheduledPageSize] = useState(10);
   const [scheduledSortField, setScheduledSortField] = useState('id');
   const [scheduledSortOrder, setScheduledSortOrder] = useState('DESC');
   const [scheduledSearchQuery, setScheduledSearchQuery] = useState('');
@@ -1443,6 +1443,8 @@ const TaskReports = () => {
 
   const durationLabel = useMemo(() => {
     switch (duration) {
+      case 'all_time':
+        return 'All Time';
       case 'today':
         return 'Today';
       case 'yesterday':
@@ -1661,6 +1663,9 @@ const TaskReports = () => {
     let from;
     let to;
     switch (durationValue) {
+      case 'all_time': {
+        return { from: undefined, to: undefined };
+      }
       case 'today': {
         from = formatDateToYYYYMMDD(today);
         to = from;
@@ -2901,6 +2906,7 @@ const TaskReports = () => {
           {selectedDay && !showTeamPerformance && (
             <option value="custom" disabled>Selected Day</option>
           )}
+          <option value="all_time">All Time</option>
           <option value="today">Today</option>
           <option value="yesterday">Yesterday</option>
           <option value="this_week">This Week</option>

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { FiSearch } from 'react-icons/fi';
+import { FiInfo, FiSearch } from 'react-icons/fi';
 import Navbar from '../../../../Navbar';
 import PageHeader from '../../../../common/PageHeader';
 import { PrimaryButton } from '../../../../common/buttons';
@@ -26,16 +26,17 @@ export default function TrackComplaintCase() {
     setResult(null);
     if (/^[A-Z]{2,3}-\d{4}-\d{4}$/.test(normalizedCode)) {
       setError(
-        'That is the ticket display number. Use the TKT tracking code shown on the ticket.',
+        'That is the ticket display number. Use the ISS tracking code shown on the ticket.',
       );
       return;
     }
 
     setLoading(true);
     try {
-      const endpoint = normalizedCode.startsWith('TKT-')
-        ? '/tickets/public/track'
-        : '/tickets/case/public/track';
+      const endpoint =
+        normalizedCode.startsWith('ISS-') || normalizedCode.startsWith('TKT-')
+          ? '/tickets/public/track'
+          : '/tickets/case/public/track';
       const response = await axiosInstance.post(endpoint, {
         code:
           endpoint === '/tickets/public/track'
@@ -53,55 +54,72 @@ export default function TrackComplaintCase() {
   return (
     <>
       <Navbar />
-      <div className="list-wrapper cc-shell">
+      <div className="complaint-shell trc-page">
         <PageHeader
           title="Track Complaint or Ticket"
           showBackButton
           backPath="/complaints/list"
           showAdd={false}
         />
-        <div className="list-content complaint-case-track">
-          <div className="complaint-case-track__card cc-surface">
-            <div className="complaint-case-track__intro">
-              <div className="complaint-case-track__icon">
+        <div className="list-content trc-content">
+          <div className="trc-card complaint-surface">
+            <div className="trc-intro">
+              <div className="trc-icon">
                 <FiSearch />
               </div>
-              <h2>Check complaint or ticket status</h2>
-              <p>Enter the reference code you received when the complaint or ticket was submitted.</p>
             </div>
 
-            <form onSubmit={handleTrack} className="complaint-case-track__form">
-              <label className="form-label">
-                Reference Code
-                <input
-                  className="form-input"
-                  value={code}
-                  onChange={(e) => setCode(e.target.value.toUpperCase())}
-                  placeholder="CMP-... or TKT-..."
-                  required
-                />
+            <form onSubmit={handleTrack} className="trc-form">
+              <label
+                className="trc-label"
+                htmlFor="complaint-track-code"
+              >
+                Reference code
               </label>
-              <PrimaryButton type="submit" disabled={loading}>
+              <input
+                id="complaint-track-code"
+                className="form-input trc-input"
+                value={code}
+                onChange={(e) => setCode(e.target.value.toUpperCase())}
+                placeholder="CMP-... or ISS-..."
+                required
+                autoComplete="off"
+                autoCapitalize="characters"
+                spellCheck={false}
+              />
+              <PrimaryButton
+                type="submit"
+                disabled={loading}
+                className="trc-submit"
+                icon={<FiSearch aria-hidden="true" />}
+              >
                 {loading ? 'Checking…' : 'Track Status'}
               </PrimaryButton>
             </form>
 
-            <p className="complaint-case-track__hint">
-              For tickets, use the TKT tracking code. Numbers like ADM-2026-0001 are display IDs, not tracking codes.
+            <p className="trc-hint">
+              <FiInfo aria-hidden="true" />
+              <span>
+                For tickets, use the ISS tracking code, not the display number.
+              </span>
             </p>
 
-            {error && <div className="complaint-case-track__error">{error}</div>}
+            {error && (
+              <div className="trc-error" role="alert">
+                {error}
+              </div>
+            )}
 
             {result?.record_type === 'ticket' ? (
-              <section className="complaint-case-track__result">
-                <div className="complaint-case-track__result-head">
-                  <span className="cc-code">{result.ticket_tracking_code}</span>
-                  <span className={`cc-status cc-status--${result.status}`}>
+              <section className="trc-result">
+                <div className="trc-result-head">
+                  <span className="complaint-code">{result.ticket_tracking_code}</span>
+                  <span className={`complaint-status complaint-status--${result.status}`}>
                     {formatTicketStatus(result.status)}
                   </span>
                 </div>
                 <h3>{result.title}</h3>
-                <div className="complaint-case-track__meta">
+                <div className="trc-meta">
                   <div>
                     <strong>Priority</strong>
                     <span>{formatTicketStatus(result.priority)}</span>
@@ -117,15 +135,15 @@ export default function TrackComplaintCase() {
                 </div>
               </section>
             ) : result ? (
-              <section className="complaint-case-track__result">
-                <div className="complaint-case-track__result-head">
-                  <span className="cc-code">{result.complaint_code}</span>
-                  <span className={`cc-status cc-status--${result.status}`}>
+              <section className="trc-result">
+                <div className="trc-result-head">
+                  <span className="complaint-code">{result.complaint_code}</span>
+                  <span className={`complaint-status complaint-status--${result.status}`}>
                     {getStatusLabel(result.status)}
                   </span>
                 </div>
                 <h3>{result.title}</h3>
-                <div className="complaint-case-track__meta">
+                <div className="trc-meta">
                   <div>
                     <strong>Category</strong>
                     <span>{getCategoryLabel(result.category)}</span>
@@ -136,13 +154,13 @@ export default function TrackComplaintCase() {
                   </div>
                 </div>
                 {result.resolution_summary && (
-                  <div className="complaint-case-track__resolution">
+                  <div className="trc-resolution">
                     <strong>Resolution</strong>
                     <p>{result.resolution_summary}</p>
                   </div>
                 )}
                 {result.status_history?.length > 0 && (
-                  <div className="complaint-case-track__history">
+                  <div className="trc-history">
                     <h4>Status History</h4>
                     <ul>
                       {result.status_history.map((item, idx) => (

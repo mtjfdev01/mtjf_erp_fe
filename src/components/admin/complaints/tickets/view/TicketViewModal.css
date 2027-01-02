@@ -1,4 +1,4 @@
-.get-help-ticket-modal__backdrop {
+.issue-ticket--modal__backdrop {
   position: fixed;
   inset: 0;
   z-index: 1000;
@@ -9,7 +9,7 @@
   background: rgba(15, 23, 42, 0.55);
 }
 
-.get-help-ticket-modal__panel {
+.issue-ticket--modal__panel {
   width: min(1280px, 98vw);
   max-height: 92vh;
   display: flex;
@@ -20,18 +20,18 @@
   box-shadow: 0 24px 48px rgba(15, 23, 42, 0.28);
 }
 
-.get-help-ticket-modal__panel .get-help-ticket-view {
+.issue-ticket--modal__panel .issue-ticket--view {
   margin-top: 0;
   min-height: 0;
   flex: 1;
   overflow-y: auto;
 }
 
-.get-help-ticket-modal__panel .get-help-ticket-view__content {
+.issue-ticket--modal__panel .issue-ticket--view__content {
   padding-top: 0.5rem;
 }
 
-.get-help-ticket-view__modal-header {
+.issue-ticket--view__modal-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -44,14 +44,14 @@
   z-index: 5;
 }
 
-.get-help-ticket-view__modal-title {
+.issue-ticket--view__modal-title {
   margin: 0;
   font-size: 1rem;
   font-weight: 700;
   color: #0f172a;
 }
 
-.get-help-ticket-view__close {
+.issue-ticket--view__close {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -66,10 +66,10 @@
   cursor: pointer;
 }
 
-.get-help-ticket-view__close:hover {
+.issue-ticket--view__close:hover {
   background: #e2e8f0;
 }
 
-.get-help-ticket-modal__backdrop .status-modal-backdrop {
+.issue-ticket--modal__backdrop .issue-status-modal-backdrop {
   z-index: 1100;
 }

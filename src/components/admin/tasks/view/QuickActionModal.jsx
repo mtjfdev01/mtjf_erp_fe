@@ -3,13 +3,12 @@ import { useNavigate } from 'react-router-dom';
 import axiosInstance from '../../../../utils/axios';
 import { toast } from 'react-toastify';
 import PrimaryButton from '../../../common/buttons/primary';
-import FormInput from '../../../common/FormInput';
-import FormTextarea from '../../../common/FormTextarea';
 import {
   QUICK_ACTION_LABEL_MAP,
 } from './taskStatusConfig';
 import SearchableMultiSelect from '../../../common/SearchableMultiSelect';
 import { formatBusinessDate } from '../../../../utils/pakistanTime';
+import './TaskStatusModal.css';
 
 const formatDueLabel = (value) => {
   if (!value) return 'Not set';
@@ -37,9 +36,9 @@ const QuickActionModal = ({
     dueDate: '',
     reason: '',
     priority: '',
-    // escalationNotes: '',
+    escalationNotes: '',
     project: '',
-    // tags: '',
+    tags: '',
   });
   const [loading, setLoading] = useState(false);
   const [selectedUsers, setSelectedUsers] = useState([]);
@@ -194,15 +193,15 @@ const QuickActionModal = ({
   const showReport = actionKey === 'GENERATE_REPORT';
 
   return (
-    <div className="status-modal-backdrop" role="dialog" aria-modal="true">
-      <div className="status-modal">
-        <div className="status-modal-header">
-          <h3 className="status-modal-title">
+    <div className="task-status-modal-backdrop" role="dialog" aria-modal="true">
+      <div className="task-status-modal">
+        <div className="task-status-modal-header">
+          <h3 className="task-status-modal-title">
             {title}
           </h3>
         </div>
         <form onSubmit={handleSubmit}>
-          <div className="status-modal-body">
+          <div className="task-status-modal-body">
             {showAssignee && (
               <SearchableMultiSelect
                 label="Assign users"
@@ -255,18 +254,28 @@ const QuickActionModal = ({
                     </div>
                   </div>
                 )}
-                <FormInput
-                  name="dueDate"
-                  label="Proposed new due date *"
-                  type="date"
-                  required
-                  value={formState.dueDate}
-                  onChange={(e) => handleChange('dueDate', e.target.value)}
-                />
-                <div style={{ marginTop: '12px' }}>
-                  <FormTextarea
+                <div className="task-status-modal-field">
+                  <label className="task-status-modal-label" htmlFor="task-quick-action-due-date">
+                    Proposed new due date *
+                  </label>
+                  <input
+                    id="task-quick-action-due-date"
+                    name="dueDate"
+                    type="date"
+                    className="task-status-modal-input"
+                    required
+                    value={formState.dueDate}
+                    onChange={(e) => handleChange('dueDate', e.target.value)}
+                  />
+                </div>
+                <div className="task-status-modal-field">
+                  <label className="task-status-modal-label" htmlFor="task-quick-action-reason">
+                    Reason for extension *
+                  </label>
+                  <textarea
+                    id="task-quick-action-reason"
                     name="reason"
-                    label="Reason for extension *"
+                    className="task-status-modal-textarea"
                     placeholder="Provide a clear, detailed reason for this due date change / extension..."
                     rows={3}
                     required
@@ -280,12 +289,13 @@ const QuickActionModal = ({
               </>
             )}
             {showPriority && (
-              <div className="form-group">
-                <label className="form-label">
+              <div className="task-status-modal-field">
+                <label className="task-status-modal-label" htmlFor="task-quick-action-priority">
                   Priority
                 </label>
                 <select
-                  className="form-input"
+                  id="task-quick-action-priority"
+                  className="task-status-modal-input"
                   value={formState.priority}
                   onChange={(e) => handleChange('priority', e.target.value)}
                 >
@@ -307,43 +317,61 @@ const QuickActionModal = ({
                 </select>
               </div>
             )}
-            {/* {showEscalate && (
-              <FormTextarea
-                name="escalationNotes"
-                label="Escalation notes"
-                value={formState.escalationNotes}
-                onChange={(e) => handleChange('escalationNotes', e.target.value)}
-                rows={3}
-                placeholder="Describe why this task needs escalation"
-              />
-            )} */}
-            {showProject && (
-              <FormInput
-                name="project"
-                label="New project"
-                value={formState.project}
-                onChange={(e) => handleChange('project', e.target.value)}
-                placeholder="Enter project name"
-              />
+            {showEscalate && (
+              <div className="task-status-modal-field">
+                <label className="task-status-modal-label" htmlFor="task-quick-action-escalation">
+                  Escalation notes
+                </label>
+                <textarea
+                  id="task-quick-action-escalation"
+                  name="escalationNotes"
+                  className="task-status-modal-textarea"
+                  value={formState.escalationNotes}
+                  onChange={(e) => handleChange('escalationNotes', e.target.value)}
+                  rows={3}
+                  placeholder="Describe why this task needs escalation"
+                />
+              </div>
             )}
-            {/* {showTags && (
-              <FormInput
-                name="tags"
-                label="Tags"
-                value={formState.tags}
-                onChange={(e) => handleChange('tags', e.target.value)}
-                placeholder="Comma-separated tags"
-              />
-            )} */}
+            {showProject && (
+              <div className="task-status-modal-field">
+                <label className="task-status-modal-label" htmlFor="task-quick-action-project">
+                  New project
+                </label>
+                <input
+                  id="task-quick-action-project"
+                  name="project"
+                  className="task-status-modal-input"
+                  value={formState.project}
+                  onChange={(e) => handleChange('project', e.target.value)}
+                  placeholder="Enter project name"
+                />
+              </div>
+            )}
+            {showTags && (
+              <div className="task-status-modal-field">
+                <label className="task-status-modal-label" htmlFor="task-quick-action-tags">
+                  Tags
+                </label>
+                <input
+                  id="task-quick-action-tags"
+                  name="tags"
+                  className="task-status-modal-input"
+                  value={formState.tags}
+                  onChange={(e) => handleChange('tags', e.target.value)}
+                  placeholder="Comma-separated tags"
+                />
+              </div>
+            )}
             {showReport && (
-              <div className="form-group">
-                <p className="form-label">
+              <div className="task-status-modal-field">
+                <p className="task-status-modal-text">
                   This will generate a printable task report.
                 </p>
               </div>
             )}
           </div>
-          <div className="status-modal-footer">
+          <div className="task-status-modal-footer">
             <button
               type="button"
               className="task-status-modal-cancel"

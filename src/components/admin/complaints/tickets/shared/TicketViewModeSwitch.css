@@ -1,0 +1,30 @@
+.issue-view-mode-switch {
+  display: inline-flex;
+  gap: 0.25rem;
+  padding: 0.25rem;
+  border: 1px solid #e2e8f0;
+  border-radius: 0.5rem;
+  background: #fff;
+}
+
+.issue-view-mode-switch__btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.45rem 0.7rem;
+  border: 0;
+  border-radius: 0.35rem;
+  background: transparent;
+  color: #475569;
+  cursor: pointer;
+}
+
+.issue-view-mode-switch__btn--active {
+  background: #eff6ff;
+  color: #1d4ed8;
+}
+
+.issue-view-mode-switch__btn svg {
+  width: 1rem;
+  height: 1rem;
+}

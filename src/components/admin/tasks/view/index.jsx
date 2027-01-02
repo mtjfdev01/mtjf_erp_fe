@@ -1852,7 +1852,7 @@ const ViewTask = ({
 
   if (!task && !loading) {
     const notFoundContent = (
-      <div className={isModal ? 'task-view-wrapper' : 'view-wrapper task-view-wrapper'}>
+      <div className="task-view-wrapper">
         {isModal ? (
           <div className="task-view-modal-header">
             <h2 className="task-view-modal-header-title">View Task</h2>
@@ -2015,7 +2015,7 @@ const ViewTask = ({
     <>
       {!isModal && <Navbar />}
       <Loader loading={loading} />
-      <div className={isModal ? 'task-view-wrapper' : 'view-wrapper task-view-wrapper'}>
+      <div className="task-view-wrapper">
         {!loading && task && (
           <div className="view-content2">
             {error && <div className="status-message status-message--error">{error}</div>}
@@ -2370,6 +2370,8 @@ const ViewTask = ({
                       disabled={statusActionLoading}
                       align="top"
                       hideQuickActions
+                      hideEmptyActionMenu
+                      hideFabMenu
                     />
                     {isModal && (
                       <button type="button" className="tv2-icon-btn" onClick={handleBack} aria-label="Close">
@@ -3327,19 +3329,19 @@ const ViewTask = ({
 
             {/* MOV Completion Prompt */}
             {showMovCompletionPrompt && (
-              <div className="status-modal-backdrop" role="dialog" aria-modal="true">
-                <div className="status-modal">
-                  <div className="status-modal-header">
-                    <h3 className="status-modal-title">All Deliverables / MOVs Completed</h3>
+              <div className="task-status-modal-backdrop" role="dialog" aria-modal="true">
+                <div className="task-status-modal">
+                  <div className="task-status-modal-header">
+                    <h3 className="task-status-modal-title">All Deliverables / MOVs Completed</h3>
                   </div>
-                  <div className="status-modal-body">
-                    <p className="status-modal-text">
+                  <div className="task-status-modal-body">
+                    <p className="task-status-modal-text">
                       {isApprovalWorkflow
                         ? 'All verification points (MOVs) are completed. Do you want to submit this task for formal approval?'
                         : 'All verification points (MOVs) are completed. Do you want to mark this task as Completed?'}
                     </p>
                   </div>
-                  <div className="status-modal-footer">
+                  <div className="task-status-modal-footer">
                     <button
                       type="button"
                       className="task-status-modal-cancel"
@@ -3389,17 +3391,17 @@ const ViewTask = ({
 
             {/* ---- Extension Review Decision Modal ---- */}
             {reviewExtensionModal.isOpen && (
-              <div className="status-modal-backdrop" role="dialog" aria-modal="true">
-                <div className="status-modal" style={{ maxWidth: '500px' }}>
+              <div className="task-status-modal-backdrop" role="dialog" aria-modal="true">
+                <div className="task-status-modal" style={{ maxWidth: '500px' }}>
                   <div
-                    className="status-modal-header"
+                    className="task-status-modal-header"
                     style={{
                       background: reviewExtensionModal.decision === 'approved' ? '#f0fdf4' : '#fef2f2',
                       borderBottom: `1px solid ${reviewExtensionModal.decision === 'approved' ? '#bbf7d0' : '#fecaca'}`,
                     }}
                   >
                     <h3
-                      className="status-modal-title"
+                      className="task-status-modal-title"
                       style={{
                         color: reviewExtensionModal.decision === 'approved' ? '#166534' : '#991b1b',
                         display: 'flex',
@@ -3413,7 +3415,7 @@ const ViewTask = ({
                     </h3>
                   </div>
                   <form onSubmit={handleConfirmReviewExtension}>
-                    <div className="status-modal-body" style={{ padding: '20px' }}>
+                    <div className="task-status-modal-body" style={{ padding: '20px' }}>
                       <div
                         style={{
                           background: '#f8fafc',
@@ -3457,9 +3459,9 @@ const ViewTask = ({
                         </div>
                       </div>
 
-                      <div className="form-group">
+                      <div className="task-status-modal-field">
                         <label
-                          className="form-label"
+                          className="task-status-modal-label"
                           style={{ fontWeight: 600, fontSize: '13px', color: '#334155' }}
                         >
                           {reviewExtensionModal.decision === 'approved'
@@ -3467,7 +3469,7 @@ const ViewTask = ({
                             : 'Reason for rejection *'}
                         </label>
                         <textarea
-                          className="form-textarea"
+                          className="task-status-modal-textarea"
                           rows={3}
                           value={reviewExtensionModal.note}
                           onChange={(e) =>
@@ -3496,7 +3498,7 @@ const ViewTask = ({
                     </div>
 
                     <div
-                      className="status-modal-footer"
+                      className="task-status-modal-footer"
                       style={{
                         display: 'flex',
                         justifyContent: 'flex-end',

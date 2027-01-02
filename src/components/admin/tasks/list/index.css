@@ -567,6 +567,24 @@
   margin-bottom: 0.75rem;
 }
 
+.tlx-groups--empty {
+  align-items: center;
+}
+
+.tl-empty-tab-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  padding: 1rem;
+  color: var(--tlx-muted);
+  text-align: center;
+}
+
+.tl-empty-tab-state p {
+  margin: 0;
+}
+
 .tlx-group__header {
   display: flex;
   align-items: center;
@@ -731,6 +749,90 @@
   min-width: 0;
   display: flex;
   justify-content: flex-start;
+}
+
+.tlx-page .tl-tasks-list-assignment-cell,
+.tlx-page .tl-task-card-assignees-group {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+
+.tlx-page .tl-avatar-stack {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  padding-left: 6px;
+}
+
+.tlx-page .tl-tasks-assignee-trigger {
+  position: relative;
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  cursor: pointer;
+}
+
+.tlx-page .tl-avatar-stack .tl-tasks-assignee-trigger + .tl-tasks-assignee-trigger,
+.tlx-page .tl-avatar-extra {
+  margin-left: -8px;
+}
+
+.tlx-page .tl-avatar-circle {
+  position: relative;
+  display: inline-flex;
+  flex: 0 0 30px;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  overflow: hidden;
+  border: 2px solid #ffffff;
+  border-radius: 50%;
+  color: #1f2937;
+  font-size: 0.68rem;
+  font-weight: 700;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.tlx-page .tl-avatar-extra {
+  background: #e5e7eb;
+  color: #4b5563;
+  cursor: default;
+}
+
+.tlx-page .tl-tasks-assignee-popover {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 50%;
+  z-index: 20;
+  min-width: 180px;
+  padding: 10px 12px;
+  transform: translateX(-50%);
+  border: 1px solid var(--tlx-line);
+  border-radius: 8px;
+  background: #ffffff;
+  box-shadow: 0 8px 20px rgba(15, 17, 21, 0.14);
+  color: var(--tlx-ink);
+}
+
+.tlx-page .tl-tasks-assignee-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tlx-page .tl-tasks-assignee-name {
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.tlx-page .tl-tasks-assignee-department,
+.tlx-page .tl-tasks-assignee-empty {
+  margin-top: 3px;
+  color: var(--tlx-muted);
+  font-size: 0.7rem;
 }
 
 /* Priority square */

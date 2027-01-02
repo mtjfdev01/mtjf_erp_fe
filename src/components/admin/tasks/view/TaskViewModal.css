@@ -27,6 +27,7 @@
   min-height: 0;
   flex: 1;
   overflow-y: auto;
+  padding: 0;
 }
 
 .task-view-modal-panel .view-content2 {
@@ -72,6 +73,6 @@
   background: #e2e8f0;
 }
 
-.task-view-modal-backdrop .status-modal-backdrop {
+.task-view-modal-backdrop .task-status-modal-backdrop {
   z-index: 1100;
 }

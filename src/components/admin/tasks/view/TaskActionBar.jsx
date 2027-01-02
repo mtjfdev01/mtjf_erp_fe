@@ -32,6 +32,8 @@ const TaskActionBar = ({
   incompleteSubtasksCount = 0,
   hideQuickActions = false,
   onlyQuickActions = false,
+  hideEmptyActionMenu = false,
+  hideFabMenu = false,
 }) => {
   const [isQuickOpen, setIsQuickOpen] = useState(false);
   const [isFabMenuOpen, setIsFabMenuOpen] = useState(false);
@@ -251,6 +253,10 @@ const TaskActionBar = ({
     return '';
   }, [availabilityContext, currentStatus, visibleQuickActions]);
 
+  const hasFabActions =
+    availableButtons.length > 0 ||
+    (!hideQuickActions && (visibleQuickActions.length > 0 || Boolean(disabledReassignTooltip)));
+
   const handleStatusClick = (action) => {
     console.log('TaskActionBar handleStatusClick called with action:', action);
     console.log('disabled:', disabled);
@@ -406,17 +412,19 @@ const TaskActionBar = ({
         )}
       </div>
 
-      <button
-        type="button"
-        className="task-action-fab"
-        aria-label="Task actions"
-        onClick={() => setIsFabMenuOpen((prev) => !prev)}
-        disabled={disabled}
-      >
-        ⋮
-      </button>
+      {!hideFabMenu && (!hideEmptyActionMenu || hasFabActions) && (
+        <button
+          type="button"
+          className="task-action-fab"
+          aria-label="Task actions"
+          onClick={() => setIsFabMenuOpen((prev) => !prev)}
+          disabled={disabled}
+        >
+          ⋮
+        </button>
+      )}
 
-      {isFabMenuOpen && (
+      {!hideFabMenu && isFabMenuOpen && (!hideEmptyActionMenu || hasFabActions) && (
         <div className="task-action-fab-menu">
           <div className="task-action-fab-section">
             {availableButtons.map((btn) => {
