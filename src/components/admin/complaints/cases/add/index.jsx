@@ -296,7 +296,7 @@ const AddComplaintCase = () => {
                       onChange={() => setRequestMode('help')}
                     />
                     <span>
-                      <strong>Get help</strong>
+                      <strong>Get help (Issues)</strong>
                       <small>Something is broken, or you need something from IT or Admin</small>
                     </span>
                   </label>

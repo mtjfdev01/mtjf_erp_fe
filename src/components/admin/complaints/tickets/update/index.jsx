@@ -314,7 +314,7 @@ const HelpRequestUpdateFields = ({
       <section className="issue-ticket-update__surface issue-ticket-update__section">
         <h3 className="issue-ticket-update__section-title"><span /> Request type</h3>
         <div className="issue-ticket-update__fixed-request-type">
-          <strong>Get help</strong>
+          <strong>Get help (Issues)</strong>
           <small>Update the request details while keeping this request type unchanged.</small>
         </div>
       </section>
